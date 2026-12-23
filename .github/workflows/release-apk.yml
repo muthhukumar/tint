@@ -1,0 +1,141 @@
+# release-apk.yml: build a signed release APK on every push to main and publish it as a GitHub
+# Release, which Parcel installs. Copy into <app-repo>/.github/workflows/ (see REPO_SETUP.md).
+#
+# Triggers:
+#   - push to main (code changes)     → Release "v<versionName>-<run>"
+#   - push a tag like v1.4.0          → Release "v1.4.0"
+#   - Actions tab → Run workflow      → Release from the chosen branch
+# Docs-only pushes (Markdown, design/) don't release, to save Actions minutes on private repos.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   RELEASE_KEYSTORE_BASE64   base64 of the app's release keystore file
+#   RELEASE_STORE_PASSWORD    keystore password
+#   RELEASE_KEY_ALIAS         key alias
+#   RELEASE_KEY_PASSWORD      key password
+#   GOOGLE_SERVICES_JSON      optional: contents of app/google-services.json (Firebase apps keep it git-ignored)
+#
+# Optional repo variables:
+#   ANDROID_DIR   folder with gradlew if it isn't the repo root (e.g. "android")
+#   APP_MODULE    Gradle module that builds the APK (default "app")
+
+name: Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - "design/**"
+      - ".github/ISSUE_TEMPLATE/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_DIR: ${{ vars.ANDROID_DIR || '.' }}
+      APP_MODULE: ${{ vars.APP_MODULE || 'app' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Version
+        id: version
+        run: |
+          # versionCode always goes up: minutes since 2024-01-01 (fits in an int until ~6000 AD,
+          # and is far above any hand-bumped local code).
+          CODE=$(( ($(date -u +%s) - 1704067200) / 60 ))
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            TAG="$GITHUB_REF_NAME"
+            NAME="${TAG#v}"
+          else
+            NAME="$(grep -E '^version(Major|Minor|Patch)=' "$ANDROID_DIR/version.properties" 2>/dev/null | cut -d= -f2 | paste -sd. - || true)"
+            NAME="${NAME:-0.0.0}-${GITHUB_RUN_NUMBER}"
+            TAG="v${NAME}"
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$CODE versionName=$NAME tag=$TAG"
+
+      - name: Signing
+        working-directory: ${{ env.ANDROID_DIR }}
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_B64" ]]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 is not set. Parcel can't install APKs signed with another key."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          cat > keystore.properties <<PROPS
+          storeFile=$RUNNER_TEMP/release.keystore
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          PROPS
+
+      - name: Firebase config
+        working-directory: ${{ env.ANDROID_DIR }}
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [[ -n "$GOOGLE_SERVICES_JSON" ]]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > "$APP_MODULE/google-services.json"
+            echo "Wrote $APP_MODULE/google-services.json"
+          fi
+
+      - name: Neutralize local Gradle JDK path
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: |
+          # Some repos pin org.gradle.java.home to a local Mac path in gradle.properties;
+          # CI must use its own JDK (from setup-java). Strip the line for this build only.
+          [ -f gradle.properties ] && sed -i '/^org\.gradle\.java\.home=/d' gradle.properties || true
+
+      - name: Build
+        working-directory: ${{ env.ANDROID_DIR }}
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          chmod +x gradlew
+          ./gradlew ":$APP_MODULE:assembleRelease" -PnoBump --stacktrace
+
+      - name: Collect APK
+        id: apk
+        run: |
+          APK=$(find "$ANDROID_DIR/$APP_MODULE/build/outputs/apk/release" -name '*.apk' ! -name '*unsigned*' | head -1)
+          if [[ -z "$APK" ]]; then echo "::error::No signed APK found (is signingConfig set for release?)"; exit 1; fi
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OUT="$RUNNER_TEMP/${REPO_NAME}-${{ steps.version.outputs.name }}.apk"
+          cp "$APK" "$OUT"
+          (cd "$RUNNER_TEMP" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          ls -la "$RUNNER_TEMP"/*.apk*
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256

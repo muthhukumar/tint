@@ -1,0 +1,1 @@
+__tint.openSheet('pay')

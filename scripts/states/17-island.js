@@ -1,0 +1,1 @@
+__tint.notify('Archived','Rent is due in 4 days',{undo:()=>{},hue:40,icon:'archive'})

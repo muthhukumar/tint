@@ -1,0 +1,188 @@
+package dev.tint.reference
+
+import android.os.Build
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import dev.tint.Chevron
+import dev.tint.EmptyState
+import dev.tint.ExpandingSearch
+import dev.tint.Group
+import dev.tint.HueBar
+import dev.tint.HueMark
+import dev.tint.Icon
+import dev.tint.Icons
+import dev.tint.ListRow
+import dev.tint.ObjectCard
+import dev.tint.Page
+import dev.tint.PullToRefresh
+import dev.tint.SectionLabel
+import dev.tint.Text
+import dev.tint.Tint
+import dev.tint.TintIcon
+import dev.tint.bleed
+import dev.tint.pressable
+import dev.tint.surface
+import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TodayScreen(state: AppState) {
+    val c = Tint.colors
+    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    LaunchedEffect(refreshing) {
+        if (refreshing) {
+            delay(1400)
+            refreshing = false
+            state.notices.show("Up to date", "Synced just now", c.userHue, Icons.Refresh)
+        }
+    }
+    val blur by animateDpAsState(if (refreshing) 10.dp else 0.dp, label = "blur")
+    val dim by animateFloatAsState(if (refreshing) .55f else 1f, label = "dim")
+    val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
+    val screenW = LocalConfiguration.current.screenWidthDp.dp
+    val matches = state.things.filter { query.isBlank() || it.title.contains(query, true) || it.kind.contains(query, true) }
+
+    PullToRefresh(refreshing = refreshing, onRefresh = { refreshing = true }, indicatorTop = 96.dp) {
+        Page(
+            title = "Today",
+            state = list,
+            showLargeTitle = false,
+            listModifier = Modifier
+                .graphicsLayer { alpha = dim }
+                .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(blur) else Modifier),
+        ) {
+            item(key = "head") {
+                ExpandingSearch(
+                    title = "Today", subtitle = today, titleStyle = Tint.type.largeTitle,
+                    query = query, onQuery = { query = it },
+                    expanded = searching, onExpandedChange = { searching = it },
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+            }
+            if (searching && query.isNotBlank()) {
+                item(key = "results") {
+                    if (matches.isEmpty()) EmptyState("Nothing called “$query”", "Try another word, or make it now.", Icons.Search, c.userHue, action = "Create “$query”", onAction = { state.createOpen = true })
+                    else Group {
+                        matches.forEachIndexed { i, t -> ThingRow(state, t, divider = i > 0) }
+                    }
+                }
+                return@Page
+            }
+            item(key = "featured") {
+                val featured = state.things.filter { it.featured }
+                LazyRow(
+                    modifier = Modifier.bleed(16.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap),
+                ) {
+                    items(featured, key = { it.id }) { t ->
+                        ObjectCard(
+                            hue = t.hue, icon = t.icon, kind = t.kind, title = t.title, big = true,
+                            modifier = Modifier.width(screenW * .78f).animateItem(),
+                            onLongClick = { state.menuFor = t.id },
+                            onClick = { state.push(Route.ThingPage(t.id)) },
+                        ) {
+                            Text(t.detail, style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
+                            Spacer(Modifier.height(18.dp))
+                            if (t.tasks.isNotEmpty()) {
+                                HueBar(t.progress, t.hue)
+                                Text("${t.tasks.count { it.done }} of ${t.tasks.size} done", style = Tint.type.label, color = c.ink2, modifier = Modifier.padding(top = 8.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "everything-label") { SectionLabel("Everything") }
+            item(key = "everything") {
+                Group {
+                    state.things.forEachIndexed { i, t -> ThingRow(state, t, divider = i > 0) }
+                }
+            }
+            item(key = "shortcuts-label") { SectionLabel("Shortcuts") }
+            item(key = "shortcuts") {
+                Column(verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
+                        Shortcut("Calendar", "3 today", Icons.Calendar, 200f, Modifier.weight(1f)) { state.push(Route.Calendar) }
+                        Shortcut("Insights", "Up 12%", Icons.Chart, 150f, Modifier.weight(1f)) { state.push(Route.Insights) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
+                        Shortcut("Chat", "2 unread", Icons.Chat, 320f, Modifier.weight(1f)) { state.push(Route.Chat) }
+                        Shortcut("Pay", "Split a bill", Icons.Card, 35f, Modifier.weight(1f)) { state.payOpen = true }
+                    }
+                    Shortcut("Components", "All 22, live", Icons.Layers, c.userHue, Modifier.fillMaxWidth()) { state.push(Route.Components) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ThingRow(state: AppState, t: Thing, divider: Boolean) {
+    val c = Tint.colors
+    ListRow(
+        title = t.title,
+        subtitle = t.detail,
+        divider = divider,
+        leading = { HueMark(t.hue, t.icon) },
+        trailing = {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                if (t.pinned) Icon(Icons.Pin, tint = c.ink3, size = 16.dp, modifier = Modifier.padding(end = 6.dp))
+                Chevron()
+            }
+        },
+        onLongClick = { state.menuFor = t.id },
+        onClick = { state.push(Route.ThingPage(t.id)) },
+    )
+}
+
+@Composable
+private fun Shortcut(title: String, detail: String, icon: TintIcon, hue: Float, modifier: Modifier, onClick: () -> Unit) {
+    val c = Tint.colors
+    Row(
+        modifier
+            .pressable(scale = .96f, onClick = onClick)
+            .surface(c.surface, c.line, Tint.shapes.group)
+            .padding(14.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HueMark(hue, icon, size = 38.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Tint.type.rowStrong, maxLines = 1)
+            Text(detail, style = Tint.type.caption, color = c.ink2, maxLines = 1)
+        }
+        Box { }
+    }
+}

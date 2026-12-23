@@ -1,0 +1,50 @@
+# Tint
+
+A design system for Android (Compose), and a reference app that uses every part of it.
+
+- `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material), so it can move to its own repo later without changes.
+- `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
+- `design/` holds the HTML showcase where the design was chosen, and `design/BRIEF.md` lists every pick.
+
+## The design in one paragraph
+
+Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the picks locked after round 3. Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
+
+## Using the library
+
+```kotlin
+TintTheme(TintConfig()) {            // defaults = the locked picks
+    Page(title = "Today") {
+        item { Group { ListRow("Trip to Lisbon", subtitle = "12–18 March") } }
+    }
+}
+```
+
+Read tokens with `Tint.colors`, `Tint.type`, `Tint.shapes`, `Tint.spacing` and `Tint.motion`. Colour for an object comes from `Tint.colors.hue(h)`.
+
+| File | What is in it |
+|---|---|
+| `Color.kt` | `oklch()`, hue palettes, neutral sets for light and the three dark styles |
+| `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs |
+| `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme |
+| `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons, switch, segmented, chips, avatar, hue mark |
+| `Structure.kt` | Page with a collapsing title, groups and rows, object card with edge accent, dock |
+| `Overlays.kt` | Heads-up notices with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
+| `Inputs.kt` | Outlined field, expanding search, inline select, chip tabs, thin slider, stepper row, time input, PIN pad |
+| `Feedback.kt` | Inline message, empty state, permission card, badges, gauge, steps bar, update button, task row, checkbox, timer, flashcard |
+| `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
+| `Gestures.kt` | Hold to confirm, swipe a row, `bleed` for edge-to-edge carousels |
+
+## Build, test, run
+
+Needs JDK 17 and the Android SDK with platform 37.1 (the Compose BOM requires it).
+
+```bash
+./gradlew :app:assembleDebug          # debug APK
+./gradlew :tint:testDebugUnitTest     # colour maths and contrast tests
+scripts/run-app.sh                    # build and open in apksim
+scripts/run-app.sh release            # minified build: judge motion here, not in debug
+DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text
+```
+
+Fonts (Funnel Display, Funnel Sans, Inter) are bundled under the SIL Open Font License; see `licenses/OFL-fonts.txt`.

@@ -1,0 +1,1 @@
+__tint.openSheet('create');setTimeout(()=>{const i=document.getElementById('ntitle');i.value='Garden';i.dispatchEvent(new Event('input'));document.querySelector('[data-hue="150"]').click();document.getElementById('dueRow').click()},300)

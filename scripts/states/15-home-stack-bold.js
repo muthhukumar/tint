@@ -1,0 +1,1 @@
+__tint.selGroup('home');__tint.pick('stack');__tint.selGroup('card');__tint.pick('bold')
