@@ -184,7 +184,7 @@ private fun PicksHeader(state: AppState) {
     val line = picksLine(state.config)
     Column(Modifier.padding(top = 8.dp)) {
         Heading("Round 5")
-        Text("Your picks are the defaults now. Card close is still open: the arrow at the top of a page used to skip the close animation, so Melt and Settle looked alike. Try the three again, then copy the line and send it to me.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
+        Text("All seven are picked and are the defaults now. The switches stay so you can compare; Copy picks gives the line for what’s on.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
         Column(Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).padding(16.dp)) {
             Text(line, style = Tint.type.caption, color = c.ink)
             Button("Copy picks", {
