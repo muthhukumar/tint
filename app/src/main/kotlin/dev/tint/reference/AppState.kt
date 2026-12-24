@@ -136,7 +136,13 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     /** Cards and rows that pages grow out of. */
     val origins = dev.tint.MorphOrigins()
     fun push(route: Route, origin: String? = null) { stack.add(Entry(seq++, route, origin)) }
-    fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    /**
+     * Closes the top page with its animation (StackHost sets [animatedPop]). Every back arrow calls
+     * this; removing the page directly skipped the close, so Melt, Settle and Slide all looked alike.
+     */
+    fun pop() { animatedPop?.invoke() ?: removeTop() }
+    internal var animatedPop: (() -> Unit)? = null
+    internal fun removeTop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
 
     /* --- things --- */
     fun thing(id: Int) = things.firstOrNull { it.id == id }

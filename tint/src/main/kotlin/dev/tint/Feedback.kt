@@ -79,7 +79,7 @@ import androidx.compose.ui.unit.dp
 enum class MessageKind(val hue: Float, val icon: TintIcon) { Info(250f, Icons.Info), Success(150f, Icons.Check), Warning(75f, Icons.Warn), Error(25f, Icons.Warn) }
 
 /**
- * How an inline message looks (round 5, 25 December):
+ * How an inline message looks (round 5, 24 December):
  * - [Tinted]: a soft fill in the message's colour, its icon in a round chip, and a small action button.
  * - [Outline]: one compact line in an outline; tap it to open the detail.
  * - [Wash]: a wash of colour fading across the card, with a big icon and a bolder title.
@@ -198,7 +198,7 @@ fun EmptyState(
 /* ---------------- permission ask ---------------- */
 
 /**
- * How the app asks before the system permission prompt (round 5, 25 December):
+ * How the app asks before the system permission prompt (round 5, 24 December):
  * - [Spotlight]: the icon in the middle with soft rings pulsing out, the reason under it, Allow full width.
  * - [Row]: one compact row with a small Allow button that turns into a tick once granted.
  * - [Preview]: shows the system dialog that comes next, so the real one is no surprise.

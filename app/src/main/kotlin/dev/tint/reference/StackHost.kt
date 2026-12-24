@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,7 +75,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         if (state.stack.size < 2) return
         val e = state.stack.last()
         leaving = e
-        state.pop()
+        state.removeTop()
         scope.launch {
             val a = enter.getOrPut(e.id) { Animatable(from) }
             a.snapTo(from)
@@ -88,6 +90,11 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
             back = 0f
         }
     }
+
+    // Back arrows (state.pop()) close with the same animation as the system Back. Set on every
+    // composition, so the close style is always the current one.
+    SideEffect { state.animatedPop = { popAnimated(1f) } }
+    DisposableEffect(state) { onDispose { state.animatedPop = null } }
 
     PredictiveBackHandler(enabled = entries.size > 1) { events ->
         try {
@@ -152,11 +159,12 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                             }
                             if (settling) {
                                 // Sink back from wherever the back gesture left it, and fade.
-                                // It is gone by halfway, so the two pages are never both readable for long.
+                                // It fades over the first 70% of the way, long enough to see it sink, short
+                                // enough that the two pages are never both readable for long.
                                 val s = (1f - .1f * back) * (.86f + .14f * progress)
                                 scaleX = s; scaleY = s
                                 translationX = (if (backEdgeLeft) 1f else -1f) * back * 24.dp.toPx() * progress
-                                alpha = ((progress - .5f) / .5f).coerceIn(0f, 1f)
+                                alpha = ((progress - .3f) / .7f).coerceIn(0f, 1f)
                                 shape = RoundedCornerShape(34.dp * (1f - progress * (1f - back)))
                                 clip = true
                                 return@graphicsLayer

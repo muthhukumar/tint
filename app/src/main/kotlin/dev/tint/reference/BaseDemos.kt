@@ -1,5 +1,11 @@
 package dev.tint.reference
 
+import androidx.compose.runtime.key
+import androidx.compose.animation.AnimatedVisibility
+import dev.tint.rememberAnimatedEntries
+import dev.tint.shrinkOut
+import dev.tint.growIn
+import dev.tint.SelectableRow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +67,6 @@ import dev.tint.Quote
 import dev.tint.RadioGroup
 import dev.tint.RadioRow
 import dev.tint.RatingNumbers
-import dev.tint.SelectCheck
 import dev.tint.SelectionAction
 import dev.tint.SelectionBar
 import dev.tint.SelectionHeader
@@ -148,23 +153,21 @@ fun LazyListScope.baseComponentDemos(state: AppState) {
             var items by remember { mutableStateOf(listOf("Oat milk", "Lemons", "Sourdough", "Tomatoes", "Coffee beans")) }
             val sel = rememberSelection<String>()
             Box(Modifier.fillMaxWidth().heightIn(min = 360.dp)) {
-                Column(Modifier.padding(bottom = 64.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    if (sel.active) SelectionHeader(sel.count, items.size, { sel.end() }, { sel.selectAll(items) }, { sel.clear() }, Modifier.padding(bottom = 6.dp))
-                    else Text("Press and hold a row to select", style = Tint.type.caption, color = Tint.colors.ink2, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp).height(46.dp))
-                    items.forEach { t ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 50.dp)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                                .background(if (sel.isSelected(t)) androidx.compose.ui.graphics.lerp(Tint.colors.surface2, Tint.colors.accent, .14f) else Tint.colors.surface2)
-                                .pressable(scale = .98f, onLongClick = { sel.start(t) }) { if (sel.active) sel.toggle(t) }
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (sel.active) SelectCheck(sel.isSelected(t))
-                            Text(t, style = Tint.type.row)
+                Column(Modifier.padding(bottom = 64.dp)) {
+                    SelectionHeader(
+                        sel.count, items.size, { sel.end() }, { sel.selectAll(items) }, { sel.clear() }, Modifier.padding(bottom = 6.dp),
+                        active = sel.active,
+                    ) { Text("Press and hold a row to select", style = Tint.type.caption, color = Tint.colors.ink2, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp).height(46.dp)) }
+                    // Archived and deleted rows shrink away instead of vanishing.
+                    val enter = growIn()
+                    val exit = shrinkOut()
+                    rememberAnimatedEntries(items).forEach { e ->
+                        key(e.item) {
+                            AnimatedVisibility(e.visibility, enter = enter, exit = exit) {
+                                SelectableRow(sel.active, sel.isSelected(e.item), { sel.start(e.item) }, { if (sel.active) sel.toggle(e.item) }, Modifier.padding(bottom = 3.dp)) {
+                                    Text(e.item, style = Tint.type.row)
+                                }
+                            }
                         }
                     }
                     if (items.isEmpty()) TextButton("Bring them back", { items = listOf("Oat milk", "Lemons", "Sourdough", "Tomatoes", "Coffee beans") })

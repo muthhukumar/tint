@@ -80,13 +80,13 @@ internal fun picksLine(c: TintConfig): String =
     "Tint picks, round 5: " + SPECS.joinToString(", ") { "${it.name} ${it.chosen(c)}" } + "."
 
 /**
- * Round 5 (25 December): seven components, three new variants each, tried live. A choice applies
+ * Round 5 (24 December): seven components, three new variants each, tried live. A choice applies
  * across the whole app at once (search on Today, ticks in forms, every card's close), and is saved.
  */
 fun LazyListScope.roundFivePicks(state: AppState) {
     item(key = "p-head") { PicksHeader(state) }
     item(key = "p-close") {
-        Pick(state, SPECS[0], "Open the card, then go back (the Back button or a back swipe).", bare = true) {
+        Pick(state, SPECS[0], "Open the card, then go back: try the arrow at the top and a back swipe.", bare = true) {
             val t = state.things.first()
             ObjectCard(
                 hue = t.hue, icon = t.icon, kind = t.kind, title = t.title, big = true,
@@ -100,7 +100,7 @@ fun LazyListScope.roundFivePicks(state: AppState) {
         }
     }
     item(key = "p-skel") {
-        Pick(state, SPECS[1], "It loads for two seconds; tap Load again to watch it once more.") {
+        Pick(state, SPECS[1], "Frost now has Glow’s colour, with one sweeping sheen and no pulsing. Load again to watch it once more.") {
             var loading by remember { mutableStateOf(true) }
             LaunchedEffect(loading) { if (loading) { delay(2200); loading = false } }
             Skeleton(loading) {
@@ -183,8 +183,8 @@ private fun PicksHeader(state: AppState) {
     val scope = rememberCoroutineScope()
     val line = picksLine(state.config)
     Column(Modifier.padding(top = 8.dp)) {
-        Heading("Pick one of three")
-        Text("Seven components were redone. Switch between the three versions of each; your choice applies across the app straight away. When you're happy, copy the line and send it to me.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
+        Heading("Round 5")
+        Text("Your picks are the defaults now. Card close is still open: the arrow at the top of a page used to skip the close animation, so Melt and Settle looked alike. Try the three again, then copy the line and send it to me.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
         Column(Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).padding(16.dp)) {
             Text(line, style = Tint.type.caption, color = c.ink)
             Button("Copy picks", {

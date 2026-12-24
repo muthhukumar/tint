@@ -162,7 +162,7 @@ fun OutlinedField(
 /* ---------------- search header ---------------- */
 
 /**
- * How search sits in a page header (round 5, 25 December):
+ * How search sits in a page header (round 5, 24 December):
  * - [Bar]: a flat bar always under the title. Focusing it folds the title away and slides in Cancel;
  *   recent searches show as chips under it.
  * - [Lifted]: a raised capsule under the title. Focusing it widens it to the edges and drops recent

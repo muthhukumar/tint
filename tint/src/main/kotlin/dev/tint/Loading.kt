@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.remember
@@ -81,9 +80,10 @@ fun LoadingBar(modifier: Modifier = Modifier, color: Color = Tint.colors.ink, he
 }
 
 /**
- * How content shows that it's loading (round 5, 25 December; the plain blurred content looked broken).
+ * How content shows that it's loading (round 5, 24 December; the plain blurred content looked broken).
  * All three keep the blur idea but blur a placeholder, never the real text:
- * - [Frost]: the placeholder sits under frosted glass with a slow sheen; when ready the frost wipes away from the top.
+ * - [Frost] (picked, then reworked 24 December): Glow's colour without its pulsing. A blurred placeholder in the
+ *   user's hue, with one soft sheen sweeping across it; when ready the frost wipes away from the top.
  * - [Focus]: crisp placeholder bars breathe; the content then pulls into focus from a blur, row by row.
  * - [Glow]: the placeholder is soft, coloured glows that drift; the content resolves out of them.
  */
@@ -157,19 +157,33 @@ fun Skeleton(
                 .padding(BlurRoom),
         ) {
             when (style) {
-                SkeletonStyle.Frost -> Box {
-                    Box(Modifier.blurRoom(BlurRoom).blur(5.dp, BlurredEdgeTreatment.Unbounded).padding(BlurRoom)) { placeholder() }
-                    // Frosted glass: a pale veil and a light band sweeping across it.
-                    Box(
-                        Modifier.matchParentSize().drawBehind {
-                            drawRect(c.surface.copy(alpha = .4f))
-                            // A highlight on dark surfaces, a faint shade on light ones, so the sheen shows in both.
+                SkeletonStyle.Frost -> Box(
+                    Modifier
+                        .blurRoom(BlurRoom)
+                        .blur(7.dp, BlurredEdgeTreatment.Unbounded)
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            // Everything below paints only on the placeholder's shapes (SrcAtop), never as a
+                            // box of its own, so nothing square shows against the card behind it.
+                            // The user's hue and its neighbours, held still.
+                            drawRect(
+                                Brush.linearGradient(
+                                    listOf(c.hue(c.userHue).accent, c.hue(c.userHue + 50f).accent, c.hue(c.userHue - 40f).accent),
+                                    start = Offset.Zero, end = Offset(size.width, size.height),
+                                ),
+                                alpha = if (c.isDark) .5f else .42f, blendMode = BlendMode.SrcAtop,
+                            )
+                            // Frost: one soft sheen sweeping across, no pulsing.
                             val x = -size.width + loop * size.width * 2.6f
-                            val band = if (c.isDark) Color.White.copy(alpha = .08f) else c.ink.copy(alpha = .06f)
-                            drawRect(Brush.linearGradient(listOf(Color.Transparent, band, Color.Transparent), start = Offset(x, 0f), end = Offset(x + size.width * .6f, size.height)))
-                        },
-                    )
-                }
+                            val band = Color.White.copy(alpha = if (c.isDark) .16f else .55f)
+                            drawRect(
+                                Brush.linearGradient(listOf(Color.Transparent, band, Color.Transparent), start = Offset(x, 0f), end = Offset(x + size.width * .6f, size.height)),
+                                blendMode = BlendMode.SrcAtop,
+                            )
+                        }
+                        .padding(BlurRoom),
+                ) { placeholder() }
                 SkeletonStyle.Focus -> Box(Modifier.graphicsLayer { alpha = .55f + .45f * loop }) { placeholder() }
                 SkeletonStyle.Glow -> Box(
                     Modifier

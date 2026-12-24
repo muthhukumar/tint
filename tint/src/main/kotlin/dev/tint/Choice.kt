@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 /* ---------------- choices: checkbox and radio rows, and a number rating ---------------- */
 
 /**
- * How a chosen option shows (round 5, 25 December; the tick alone was not clear enough):
+ * How a chosen option shows (round 5, 24 December; the tick alone was not clear enough):
  * - [Tinted]: the chosen row fills with your colour, its label turns bold and a tick draws in at the end.
  * - [Filled]: a box (or ring) at the start fills with your colour and the tick draws itself in it.
  * - [Tiles]: every option is its own tile; the chosen one gets a ring in your colour and a filled tick.

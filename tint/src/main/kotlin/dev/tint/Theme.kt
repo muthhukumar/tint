@@ -48,15 +48,15 @@ data class TintConfig(
     val type: TypeStyle = TypeStyle.Mixed,
     /** Picked 24 December: Soft. */
     val buttons: ButtonStyle = ButtonStyle.Soft,
-    // Round 5 (25 December): three new variants each, tried live on the phone. These defaults are
-    // provisional until the user picks; then they become the locked picks like the rest.
+    // Round 5, picked 24 December on the phone. Card close is still open: the back arrow skipped the
+    // close animation, so the user is trying the three again (Settle is their first pick).
     val skeleton: SkeletonStyle = SkeletonStyle.Frost,
-    val search: SearchStyle = SearchStyle.Bar,
-    val message: MessageStyle = MessageStyle.Tinted,
+    val search: SearchStyle = SearchStyle.Lifted,
+    val message: MessageStyle = MessageStyle.Wash,
     val permission: PermissionStyle = PermissionStyle.Spotlight,
-    val choice: ChoiceStyle = ChoiceStyle.Tinted,
-    val reorder: ReorderStyle = ReorderStyle.Lift,
-    val morphClose: MorphClose = MorphClose.Melt,
+    val choice: ChoiceStyle = ChoiceStyle.Filled,
+    val reorder: ReorderStyle = ReorderStyle.Ranked,
+    val morphClose: MorphClose = MorphClose.Settle,
 )
 
 /* ---------------- tokens ---------------- */

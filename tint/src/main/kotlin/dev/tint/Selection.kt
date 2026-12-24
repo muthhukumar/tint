@@ -1,5 +1,10 @@
 package dev.tint
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onPlaced
@@ -101,18 +106,75 @@ fun SelectCheck(selected: Boolean, modifier: Modifier = Modifier) {
     ) { Icon(Icons.Check, tint = c.onAccent, size = 15.dp, modifier = Modifier.graphicsLayer { scaleX = s; scaleY = s }) }
 }
 
-/** The header while selecting: close, how many are chosen, and All or None. */
+/**
+ * The header while selecting: close, how many are chosen, and All or None. With [active] false it
+ * shows [idle] instead (the screen's usual header); the selection header slides down over it.
+ */
 @Composable
-fun SelectionHeader(count: Int, total: Int, onClose: () -> Unit, onSelectAll: () -> Unit, onSelectNone: () -> Unit, modifier: Modifier = Modifier) {
+fun SelectionHeader(
+    count: Int,
+    total: Int,
+    onClose: () -> Unit,
+    onSelectAll: () -> Unit,
+    onSelectNone: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = true,
+    idle: @Composable () -> Unit = {},
+) {
     val c = Tint.colors
+    val page = Tint.motion.page<Float>()
+    val move = Tint.motion.page<IntOffset>()
+    AnimatedContent(
+        active, modifier,
+        transitionSpec = {
+            if (targetState) (slideInVertically(move) { -it / 2 } + fadeIn(page)) togetherWith fadeOut(tween(120))
+            else fadeIn(page) togetherWith (slideOutVertically(move) { -it / 2 } + fadeOut(tween(160)))
+        },
+        label = "selectionHeader",
+    ) { on ->
+        // Both states fill the width, so the swap never clips the header from the side.
+        if (!on) Box(Modifier.fillMaxWidth()) { idle() } else Row(
+            Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(18.dp)).background(lerp(c.surface, c.accent, .14f)).padding(end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(Icons.Close, "Stop selecting", onClose)
+            RollingText(if (count == 0) "Select items" else "$count selected", style = Tint.type.rowStrong, modifier = Modifier.weight(1f))
+            val all = count == total && total > 0
+            TextButton(if (all) "None" else "All", if (all) onSelectNone else onSelectAll, color = c.ink)
+        }
+    }
+}
+
+/**
+ * A row that can be selected with a long press. When selecting starts its check grows in from the
+ * edge and the text moves over to make room; a chosen row takes a tint. Tap toggles while selecting.
+ */
+@Composable
+fun SelectableRow(
+    selecting: Boolean,
+    selected: Boolean,
+    onLongClick: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val c = Tint.colors
+    val bg by animateColorAsState(if (selected) lerp(c.surface2, c.accent, .14f) else c.surface2, Tint.motion.page(), label = "selRow")
+    val enter = growIn(horizontal = true)
+    val exit = shrinkOut(horizontal = true)
     Row(
-        modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(18.dp)).background(lerp(c.surface, c.accent, .14f)).padding(end = 4.dp),
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(bg)
+            .semantics { if (selecting) this.selected = selected }
+            .pressable(scale = .98f, onLongClick = onLongClick, onClick = onClick)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(Icons.Close, "Stop selecting", onClose)
-        RollingText(if (count == 0) "Select items" else "$count selected", style = Tint.type.rowStrong, modifier = Modifier.weight(1f))
-        val all = count == total && total > 0
-        TextButton(if (all) "None" else "All", if (all) onSelectNone else onSelectAll, color = c.ink)
+        AnimatedVisibility(selecting, enter = enter, exit = exit) { SelectCheck(selected, Modifier.padding(end = 12.dp)) }
+        content()
     }
 }
 
@@ -156,7 +218,7 @@ fun reorderTarget(from: Int, dragY: Float, heights: List<Float>, gap: Float): In
 }
 
 /**
- * How a list is put in order (round 5, 25 December):
+ * How a list is put in order (round 5, 24 December):
  * - [Lift]: press and hold anywhere on a row; it lifts, tilts a little and follows your finger.
  * - [Ranked]: each row shows its place; drag the handle and the numbers roll as rows make room.
  * - [Arrows]: up and down buttons on every row; the rows glide to their new places.

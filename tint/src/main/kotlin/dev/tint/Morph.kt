@@ -52,7 +52,7 @@ fun Modifier.morphOrigin(origins: MorphOrigins, key: String, radius: Dp): Modifi
 }
 
 /**
- * How a page that grew out of a card closes (round 5, 25 December; playing the opening backwards looked bad):
+ * How a page that grew out of a card closes (round 5, 24 December; playing the opening backwards looked bad):
  * - [Melt]: the page's content fades out at once, the bare surface shrinks into the card, and the real
  *   card shows through at the end, so nothing pops.
  * - [Settle]: the page sinks back a little and fades while the page under it brightens; the card then
