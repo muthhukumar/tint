@@ -1,5 +1,7 @@
 package dev.tint
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,6 +74,25 @@ fun Text(
     )
 }
 
+/** Text with styled spans (a bold name inside a sentence, inline code). */
+@Composable
+fun Text(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle = Tint.type.body,
+    color: Color = LocalContentColor.current,
+    maxLines: Int = Int.MAX_VALUE,
+    align: TextAlign? = null,
+) {
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = style.merge(TextStyle(color = color, textAlign = align ?: TextAlign.Unspecified)),
+        maxLines = maxLines,
+        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+    )
+}
+
 @Composable
 fun ProvideContentColor(color: Color, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalContentColor provides color, content = content)
@@ -111,6 +132,37 @@ fun Modifier.pressable(
 
 enum class ButtonKind { Primary, Secondary, Quiet, Danger }
 
+/**
+ * How buttons are filled, app-wide (a [TintConfig] pick). Soft, picked 24 December: the main
+ * action gets a soft wash of the accent and the others are outlined.
+ */
+enum class ButtonStyle { Solid, Soft, Outline }
+
+private data class ButtonLook(val bg: Color, val fg: Color, val edge: Color?)
+
+@Composable
+private fun buttonLook(kind: ButtonKind, style: ButtonStyle): ButtonLook {
+    val c = Tint.colors
+    return when (kind) {
+        ButtonKind.Primary -> when (style) {
+            ButtonStyle.Solid -> ButtonLook(c.accent, c.onAccent, null)
+            ButtonStyle.Soft -> ButtonLook(lerp(c.surface2, c.accent, .22f), c.ink, null)
+            ButtonStyle.Outline -> ButtonLook(Color.Transparent, c.ink, c.ink)
+        }
+        ButtonKind.Secondary -> if (style == ButtonStyle.Solid) ButtonLook(c.surface2, c.ink, null) else ButtonLook(Color.Transparent, c.ink, c.line2)
+        ButtonKind.Quiet -> ButtonLook(Color.Transparent, c.ink, c.line2)
+        ButtonKind.Danger -> when (style) {
+            ButtonStyle.Solid -> ButtonLook(c.error, Color.White, null)
+            ButtonStyle.Soft -> ButtonLook(c.error.copy(alpha = .14f), c.error, null)
+            ButtonStyle.Outline -> ButtonLook(Color.Transparent, c.error, c.error.copy(alpha = .6f))
+        }
+    }
+}
+
+/**
+ * A button. [loading] swaps the icon for the loading bar, ignores taps and tells TalkBack it is
+ * busy; keep [text] short and say what is happening ("Saving").
+ */
 @Composable
 fun Button(
     text: String,
@@ -120,32 +172,32 @@ fun Button(
     small: Boolean = false,
     icon: TintIcon? = null,
     enabled: Boolean = true,
+    loading: Boolean = false,
 ) {
-    val c = Tint.colors
-    val (bg, fg) = when (kind) {
-        ButtonKind.Primary -> c.accent to c.onAccent
-        ButtonKind.Secondary -> c.surface2 to c.ink
-        ButtonKind.Quiet -> Color.Transparent to c.ink
-        ButtonKind.Danger -> c.error to Color.White
-    }
+    val look = buttonLook(kind, Tint.config.buttons)
+    val bg by animateColorAsState(look.bg, label = "btnBg")
     val shape = Tint.shapes.button
     Row(
         modifier
             .height(if (small) 40.dp else 50.dp)
             .graphicsLayer { alpha = if (enabled) 1f else .38f }
-            .pressable(enabled = enabled, onClick = onClick)
+            .semantics { if (loading) stateDescription = "Busy" }
+            .pressable(enabled = enabled && !loading, onClick = onClick)
             .clip(shape)
             .background(bg)
-            .then(if (kind == ButtonKind.Quiet) Modifier.border(1.5.dp, c.line2, shape) else Modifier)
+            .then(if (look.edge != null) Modifier.border(1.5.dp, look.edge, shape) else Modifier)
             .padding(horizontal = if (small) 16.dp else 22.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Icon(icon, tint = fg, size = 18.dp)
+        if (loading) {
+            LoadingBar(Modifier.width(24.dp), color = look.fg)
+            Box(Modifier.width(10.dp))
+        } else if (icon != null) {
+            Icon(icon, tint = look.fg, size = 18.dp)
             Box(Modifier.width(8.dp))
         }
-        Text(text, style = Tint.type.button, color = fg, maxLines = 1)
+        Text(text, style = Tint.type.button, color = look.fg, maxLines = 1)
     }
 }
 

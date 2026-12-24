@@ -170,7 +170,7 @@ fun TodayScreen(state: AppState) {
                         Shortcut(state, "Chat", "2 unread", Icons.Chat, 320f, Modifier.weight(1f)) { state.push(Route.Chat, it) }
                         Shortcut(state, "Pay", "Split a bill", Icons.Card, 35f, Modifier.weight(1f)) { state.payOpen = true }
                     }
-                    Shortcut(state, "Components", "All 22, live", Icons.Layers, c.userHue, Modifier.fillMaxWidth()) { state.push(Route.Components, it) }
+                    Shortcut(state, "Components", "All 46, live", Icons.Layers, c.userHue, Modifier.fillMaxWidth()) { state.push(Route.Components, it) }
                 }
             }
         }

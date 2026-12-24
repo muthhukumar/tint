@@ -58,12 +58,12 @@ import dev.tint.Chip
 import dev.tint.surface
 import kotlinx.coroutines.delay
 
-/** Every lab component, in the variant picked in round 3, live and interactive. */
+/** Every lab component, in the variant picked (round 3, and the base components on 24 December), live and interactive. */
 @Composable
 fun ComponentsPage(state: AppState) {
     val c = Tint.colors
     val uh = c.userHue
-    Page(title = "Components", subtitle = "22 picks, live", onBack = { state.pop() }) {
+    Page(title = "Components", subtitle = "46 picks, live", onBack = { state.pop() }) {
         item(key = "s-inputs") { Heading("Inputs") }
         item(key = "field") {
             Demo("Text field", "Outlined") {
@@ -259,6 +259,7 @@ fun ComponentsPage(state: AppState) {
                 }
             }
         }
+        baseComponentDemos(state)
         item(key = "end") {
             Text("Change the look in You → Appearance; every component follows.", style = Tint.type.caption, color = c.ink3, modifier = Modifier.padding(top = 18.dp, start = 4.dp))
         }
@@ -266,11 +267,11 @@ fun ComponentsPage(state: AppState) {
 }
 
 @Composable
-private fun Heading(text: String) =
+internal fun Heading(text: String) =
     Text(text, style = Tint.type.sectionTitle, modifier = Modifier.padding(top = 26.dp, bottom = 4.dp, start = 2.dp))
 
 @Composable
-private fun Demo(name: String, variant: String, bare: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+internal fun Demo(name: String, variant: String, bare: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = Tint.colors
     Column(Modifier.padding(top = 10.dp)) {
         Row(Modifier.padding(start = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

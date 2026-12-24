@@ -61,6 +61,7 @@ import dev.tint.Group
 import dev.tint.HueBar
 import dev.tint.HueMark
 import dev.tint.IconButton
+import dev.tint.ChatMessage
 import dev.tint.Icons
 import dev.tint.InlineMessage
 import dev.tint.LineChart
@@ -377,18 +378,11 @@ fun ChatPage(state: AppState) {
             item(key = "day") { Text("Today", style = Tint.type.label, color = c.ink3, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), align = androidx.compose.ui.text.style.TextAlign.Center) }
             bubbles.forEachIndexed { i, b ->
                 item(key = "b$i") {
-                    Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (b.mine) Alignment.CenterEnd else Alignment.CenterStart) {
-                        val shape = if (b.mine) RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp) else RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp)
+                    // Flat chat (picked 24 December): theirs is plain text, yours a soft grey bubble.
+                    // One to one, so the name is only read by TalkBack, not shown.
+                    Box {
                         val anchor = rememberMenuAnchor()
-                        Text(
-                            b.text, style = Tint.type.body,
-                            color = if (b.mine) c.onAccent else c.ink,
-                            modifier = Modifier
-                                .widthIn(max = 290.dp)
-                                .then(anchor.modifier)
-                                .pressable(scale = .97f, role = null, onLongClick = { held = i; heldAt = anchor.bounds }) {}
-                                .clip(shape).background(if (b.mine) c.accent else c.surface).padding(horizontal = 16.dp, vertical = 10.dp),
-                        )
+                        ChatMessage(b.text, b.mine, anchor.modifier, sender = "Maya", showSender = false, onLongClick = { held = i; heldAt = anchor.bounds })
                         PopupMenu(held == i, { held = null }, anchor = heldAt, alignEnd = b.mine) {
                             MenuItem("Copy", Icons.Copy) {
                                 held = null

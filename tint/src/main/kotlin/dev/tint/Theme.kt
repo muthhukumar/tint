@@ -46,6 +46,8 @@ data class TintConfig(
     val icons: IconWeight = IconWeight.Thin,
     val strength: ColourStrength = ColourStrength.Soft,
     val type: TypeStyle = TypeStyle.Mixed,
+    /** Picked 24 December: Soft. */
+    val buttons: ButtonStyle = ButtonStyle.Soft,
 )
 
 /* ---------------- tokens ---------------- */

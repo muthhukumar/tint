@@ -29,16 +29,30 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Color.kt` | `oklch()`, hue palettes, neutral sets for light and the three dark styles |
 | `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs (`motionFor`) |
 | `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme |
-| `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons, switch, segmented, chips, avatar, hue mark |
+| `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons (Solid, Soft, Outline; a loading state), switch, segmented, chips, avatar, hue mark |
 | `Structure.kt` | Page with a collapsing title, `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
-| `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists |
+| `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists; the pinned capsule that names the section under the top bar |
 | `Menu.kt` | `PopupMenu` anchored to the thing pressed (items, dividers, a choice row, colour swatches); `rememberMenuAnchor` |
 | `Overlays.kt` | Heads-up notice (Pill) with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
-| `Inputs.kt` | Outlined field, expanding search, inline select, chip tabs, thin slider, stepper row, time input, PIN pad |
+| `Inputs.kt` | Outlined field, expanding search, inline and menu select, chip tabs, thin slider, stepper row, time input, PIN pad |
 | `Feedback.kt` | Inline message, empty state, permission card, badges, gauge, steps bar, update button, task row, checkbox, timer, flashcard |
 | `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
 | `Micro.kt` | `appear` (fade and lift in, staggered), `popOn` (swell when something is ticked or chosen), `RollingText` (digits roll when a count changes) |
 | `Gestures.kt` | Hold to confirm, swipe a row, `bleed` for edge-to-edge carousels |
+| `Morph.kt` | `morphOrigin` and `morphFrom`: a page grows out of the card that opened it and shrinks back on Back |
+| `Loading.kt` | `LoadingBar` (the picked loading indicator), `SkeletonBlur` (content blurred while it loads) |
+| `Choice.kt` | Tick-only `CheckRow` and `RadioRow`, `RadioGroup`, `RatingNumbers` |
+| `Fields.kt` | `PasswordField` with a strength meter, `CodeField` (capsule), `NoteField` (grows), `TagsField` with suggestions; all on `TextFieldState` |
+| `Dates.kt` | `DatePicker`: a month grid with today ringed |
+| `Steps.kt` | `PageDots` (stretch), `StepsHeader` (bar and "Step x of n"), `AccordionItem` (opens into a card) |
+| `Selection.kt` | Selection mode (`rememberSelection`, header, floating action bar) and `ReorderColumn` (drag by the handle, Move up/down for TalkBack) |
+| `Tooltip.kt` | `TooltipCard`: a first-run tip pointing at a control |
+| `StopsSheet.kt` | `StopsSheet`: a bottom sheet that settles at Peek, Half or Full |
+| `People.kt` | `AvatarStack`, compact activity feed rows |
+| `Media.kt` | `MediaCard` (text on the picture), `FileTile` and `AddFileTile`, `DrawnPicture` placeholder |
+| `Chat.kt` | `ChatMessage` in the flat style |
+| `Details.kt` | `DetailsList` with dotted leaders |
+| `RichText.kt` | Outlined `CodeBlock` and `Quote`, `codeSpan` for inline code |
 
 ## Build, test, run
 
@@ -50,6 +64,7 @@ Needs JDK 17 and the Android SDK with platform 37.1 (the Compose BOM requires it
 scripts/ui-test.sh                    # instrumented UI tests (app/src/androidTest) in apksim
 scripts/run-app.sh                    # build and open in apksim
 scripts/run-app.sh release            # minified build: judge motion here, not in debug
+scripts/motion-frames.sh /tmp/open "tap 179 300" 0.3 0.8   # slow animations 10x, act, capture frames; --reset restores speed
 DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text
 ```
 
