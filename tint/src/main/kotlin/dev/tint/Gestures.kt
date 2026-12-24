@@ -144,10 +144,10 @@ fun SwipeRow(
                     },
                     onDragStopped = { v ->
                         if (abs(offset.value) > width * .4f || v < -1800f) {
-                            offset.animateTo(-width, motion.spec())
+                            offset.animateTo(-width, motion.page())
                             onSwiped()
                             offset.snapTo(0f)
-                        } else offset.animateTo(0f, motion.spec())
+                        } else offset.animateTo(0f, motion.page())
                         armed = false
                     },
                 ),

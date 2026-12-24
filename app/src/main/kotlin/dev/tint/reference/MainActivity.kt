@@ -87,7 +87,7 @@ private fun Tabs(state: AppState) {
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             state.tab,
-            transitionSpec = { fadeIn(motion.spec()) togetherWith fadeOut(motion.spec()) },
+            transitionSpec = { fadeIn(motion.page()) togetherWith fadeOut(motion.page()) },
             label = "tabs",
         ) { t ->
             when (t) {

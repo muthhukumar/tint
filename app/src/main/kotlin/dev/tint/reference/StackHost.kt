@@ -50,7 +50,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
 
     LaunchedEffect(top.id) {
         val a = enter.getOrPut(top.id) { Animatable(if (entries.size == 1) 1f else 0f) }
-        a.animateTo(1f, motion.spec())
+        a.animateTo(1f, motion.page())
     }
 
     fun popAnimated(from: Float) {
@@ -61,7 +61,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         scope.launch {
             val a = enter.getOrPut(e.id) { Animatable(from) }
             a.snapTo(from)
-            a.animateTo(0f, motion.spec())
+            a.animateTo(0f, motion.page())
             enter.remove(e.id)
             holder.removeState(e.id)
             if (leaving?.id == e.id) leaving = null
@@ -79,7 +79,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         } catch (e: CancellationException) {
             val start = back
             scope.launch {
-                Animatable(start).animateTo(0f, motion.spec()) { back = value }
+                Animatable(start).animateTo(0f, motion.page()) { back = value }
             }
             throw e
         }

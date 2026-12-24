@@ -270,7 +270,7 @@ fun TaskRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(Modifier.size(26.dp).clip(CircleShape).background(fill).border(1.8.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(26.dp).popOn(done, active = done).clip(CircleShape).background(fill).border(1.8.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Check, tint = p.onAccent, size = 16.dp, modifier = Modifier.graphicsLayer { scaleX = tick; scaleY = tick; alpha = tick })
             }
             Column(Modifier.weight(1f)) {
@@ -293,6 +293,7 @@ fun Checkbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mod
             .size(24.dp)
             .semantics { role = Role.Checkbox; stateDescription = if (checked) "Checked" else "Not checked" }
             .pressable(scale = .88f, role = Role.Checkbox) { onCheckedChange(!checked) }
+            .popOn(checked, active = checked)
             .clip(RoundedCornerShape(8.dp))
             .background(bg)
             .border(1.8.dp, if (checked) c.accent else c.ink3, RoundedCornerShape(8.dp)),
@@ -336,7 +337,7 @@ fun Flashcard(question: String, answer: String, revealed: Boolean, onReveal: () 
     Column(modifier.fillMaxWidth().clip(Tint.shapes.card).background(p.surface).padding(22.dp)) {
         Text("Question", style = Tint.type.label, color = p.accent)
         Text(question, style = Tint.type.cardTitle, color = p.ink, modifier = Modifier.padding(top = 8.dp))
-        AnimatedVisibility(revealed, enter = expandVertically(Tint.motion.spec()) + fadeIn(), exit = shrinkVertically(Tint.motion.spec()) + fadeOut()) {
+        AnimatedVisibility(revealed, enter = expandVertically(Tint.motion.page()) + fadeIn(), exit = shrinkVertically(Tint.motion.page()) + fadeOut()) {
             Column {
                 Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(p.ink.copy(alpha = .12f)))
                 Text("Answer", style = Tint.type.label, color = p.accent)

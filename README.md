@@ -22,17 +22,20 @@ TintTheme(TintConfig()) {            // defaults = the locked picks
 
 Read tokens with `Tint.colors`, `Tint.type`, `Tint.shapes`, `Tint.spacing` and `Tint.motion`. Colour for an object comes from `Tint.colors.hue(h)`.
 
+Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets, dialogs, notices, expanding content) and never overshoots; `Tint.motion.spec()` is the character spring for small things (indicators, toggles) and may bounce, depending on the motion style.
+
 | File | What is in it |
 |---|---|
 | `Color.kt` | `oklch()`, hue palettes, neutral sets for light and the three dark styles |
-| `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs |
+| `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs (`motionFor`) |
 | `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme |
 | `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons, switch, segmented, chips, avatar, hue mark |
-| `Structure.kt` | Page with a collapsing title, groups and rows, object card with edge accent, dock |
+| `Structure.kt` | Page with a collapsing title, groups and rows, object card with icon chip, dock |
 | `Overlays.kt` | Heads-up notices with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
 | `Inputs.kt` | Outlined field, expanding search, inline select, chip tabs, thin slider, stepper row, time input, PIN pad |
 | `Feedback.kt` | Inline message, empty state, permission card, badges, gauge, steps bar, update button, task row, checkbox, timer, flashcard |
 | `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
+| `Micro.kt` | `appear` (fade and lift in, staggered), `popOn` (swell when something is ticked or chosen), `RollingText` (digits roll when a count changes) |
 | `Gestures.kt` | Hold to confirm, swipe a row, `bleed` for edge-to-edge carousels |
 
 ## Build, test, run

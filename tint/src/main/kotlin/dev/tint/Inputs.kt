@@ -216,7 +216,7 @@ fun InlineSelect(
             }
             Icon(Icons.ChevronDown, tint = c.ink2, modifier = Modifier.graphicsLayer { rotationZ = rot })
         }
-        AnimatedVisibility(open, enter = expandVertically(Tint.motion.spec()) + fadeIn(), exit = shrinkVertically(Tint.motion.spec()) + fadeOut()) {
+        AnimatedVisibility(open, enter = expandVertically(Tint.motion.page()) + fadeIn(), exit = shrinkVertically(Tint.motion.page()) + fadeOut()) {
             Column(Modifier.padding(top = 6.dp)) {
                 options.forEach { o ->
                     val on = o.code == selected

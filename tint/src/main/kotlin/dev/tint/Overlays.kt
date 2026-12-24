@@ -111,8 +111,8 @@ fun BoxScope.NoticeHost(state: NoticeState) {
     AnimatedVisibility(
         visible = n != null,
         modifier = Modifier.align(Alignment.TopCenter),
-        enter = slideInVertically(Tint.motion.spec()) { -it * 2 },
-        exit = slideOutVertically(Tint.motion.spec()) { -it * 2 },
+        enter = slideInVertically(Tint.motion.page()) { -it * 2 },
+        exit = slideOutVertically(Tint.motion.page()) { -it * 2 },
     ) {
         val s = shown ?: return@AnimatedVisibility
         val p = c.hue(s.hue)
@@ -169,8 +169,8 @@ fun FullScreenSheet(
     BackHandler(visible, onClose)
     AnimatedVisibility(
         visible,
-        enter = slideInVertically(Tint.motion.spec()) { it },
-        exit = slideOutVertically(Tint.motion.spec()) { it },
+        enter = slideInVertically(Tint.motion.page()) { it },
+        exit = slideOutVertically(Tint.motion.page()) { it },
     ) {
         val c = Tint.colors
         Column(
@@ -220,8 +220,8 @@ fun BottomDialog(
         AnimatedVisibility(
             visible,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(Tint.motion.spec()) { it },
-            exit = slideOutVertically(Tint.motion.spec()) { it },
+            enter = slideInVertically(Tint.motion.page()) { it },
+            exit = slideOutVertically(Tint.motion.page()) { it },
         ) {
             val c = Tint.colors
             Column(
@@ -266,8 +266,8 @@ fun ActionSheet(
         AnimatedVisibility(
             visible,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(Tint.motion.spec()) { it },
-            exit = slideOutVertically(Tint.motion.spec()) { it },
+            enter = slideInVertically(Tint.motion.page()) { it },
+            exit = slideOutVertically(Tint.motion.page()) { it },
         ) {
             val c = Tint.colors
             Column(

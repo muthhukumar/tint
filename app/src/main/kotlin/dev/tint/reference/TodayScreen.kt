@@ -1,5 +1,7 @@
 package dev.tint.reference
 
+import dev.tint.RollingText
+import dev.tint.appear
 import android.os.Build
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -110,7 +112,7 @@ fun TodayScreen(state: AppState) {
                     items(featured, key = { it.id }) { t ->
                         ObjectCard(
                             hue = t.hue, icon = t.icon, kind = t.kind, title = t.title, big = true,
-                            modifier = Modifier.width(screenW * .78f).animateItem(),
+                            modifier = Modifier.width(screenW * .78f).animateItem().appear(featured.indexOf(t)),
                             onLongClick = { state.menuFor = t.id },
                             onClick = { state.push(Route.ThingPage(t.id)) },
                         ) {
@@ -118,7 +120,7 @@ fun TodayScreen(state: AppState) {
                             Spacer(Modifier.height(18.dp))
                             if (t.tasks.isNotEmpty()) {
                                 HueBar(t.progress, t.hue)
-                                Text("${t.tasks.count { it.done }} of ${t.tasks.size} done", style = Tint.type.label, color = c.ink2, modifier = Modifier.padding(top = 8.dp))
+                                RollingText("${t.tasks.count { it.done }} of ${t.tasks.size} done", style = Tint.type.label, color = c.ink2, modifier = Modifier.padding(top = 8.dp))
                             }
                         }
                     }
@@ -126,13 +128,13 @@ fun TodayScreen(state: AppState) {
             }
             item(key = "everything-label") { SectionLabel("Everything") }
             item(key = "everything") {
-                Group {
+                Group(Modifier.appear(1)) {
                     state.things.forEachIndexed { i, t -> ThingRow(state, t, divider = i > 0) }
                 }
             }
             item(key = "shortcuts-label") { SectionLabel("Shortcuts") }
             item(key = "shortcuts") {
-                Column(verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
+                Column(Modifier.appear(2), verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
                         Shortcut("Calendar", "3 today", Icons.Calendar, 200f, Modifier.weight(1f)) { state.push(Route.Calendar) }
                         Shortcut("Insights", "Up 12%", Icons.Chart, 150f, Modifier.weight(1f)) { state.push(Route.Insights) }

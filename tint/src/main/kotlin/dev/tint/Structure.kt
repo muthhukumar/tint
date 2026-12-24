@@ -1,5 +1,6 @@
 package dev.tint
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -137,6 +137,8 @@ fun Group(modifier: Modifier = Modifier, inSheet: Boolean = false, content: @Com
         modifier
             .fillMaxWidth()
             .surface(if (inSheet) c.sheetGroup else c.surface, c.line, Tint.shapes.group)
+            // Rows added or removed grow and close smoothly instead of jumping.
+            .animateContentSize(Tint.motion.page())
             .padding(horizontal = 16.dp, vertical = 2.dp),
         content = content,
     )
@@ -178,7 +180,7 @@ fun ListRow(
 @Composable
 fun Chevron() = Icon(Icons.Chevron, tint = Tint.colors.ink3, size = 16.dp)
 
-/* ---------------- object card (quiet, with edge accent) ---------------- */
+/* ---------------- object card (quiet: the icon sits in a soft chip of the object's colour; never a side strip) ---------------- */
 
 @Composable
 fun ObjectCard(
@@ -199,11 +201,12 @@ fun ObjectCard(
         modifier
             .then(if (onClick != null) Modifier.pressable(scale = .965f, onLongClick = onLongClick, onClick = onClick) else Modifier)
             .surface(c.surface, c.line, shape)
-            .drawBehind { drawRect(p.accent, size = Size(4.dp.toPx(), size.height)) }
-            .padding(start = Tint.spacing.cardPad + 4.dp, end = Tint.spacing.cardPad, top = Tint.spacing.cardPad, bottom = Tint.spacing.cardPad),
+            .padding(Tint.spacing.cardPad),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(icon, tint = p.accent, size = 15.dp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(28.dp).clip(CircleShape).background(p.surface2), contentAlignment = Alignment.Center) {
+                Icon(icon, tint = p.accent, size = 15.dp)
+            }
             Text(kind, style = Tint.type.label, color = p.accent)
         }
         Text(title, style = if (big) Tint.type.sectionTitle.copy(fontSize = Tint.type.pageTitle.fontSize * .7f) else Tint.type.cardTitle, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
@@ -250,7 +253,7 @@ fun Dock(items: List<DockItem>, selected: Int, onSelect: (Int) -> Unit, onPlus: 
                             .semantics { contentDescription = item.label; this.selected = on }
                             .pressable(scale = .88f) { onSelect(i) },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(item.icon, tint = tint, size = 22.dp) }
+                    ) { Icon(item.icon, tint = tint, size = 22.dp, modifier = Modifier.popOn(selected, active = on, amount = .16f)) }
                 }
             }
         }
@@ -271,5 +274,5 @@ fun Dock(items: List<DockItem>, selected: Int, onSelect: (Int) -> Unit, onPlus: 
 @Composable
 fun Pill(text: String, modifier: Modifier = Modifier, bg: Color = Tint.colors.surface2, fg: Color = Tint.colors.ink) =
     Box(modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 3.dp)) {
-        Text(text, style = Tint.type.label, color = fg, maxLines = 1)
+        RollingText(text, style = Tint.type.label, color = fg)
     }

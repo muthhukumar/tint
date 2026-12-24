@@ -207,7 +207,10 @@ fun Switch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modif
             .clip(CircleShape)
             .background(track),
     ) {
-        Box(Modifier.offset(x = x, y = 3.dp).size(22.dp).clip(CircleShape).background(knob))
+        // The knob stretches mid-travel and is round again at either end.
+        val travel = ((x - 3.dp) / 20.dp).coerceIn(0f, 1f)
+        val stretch = 6.dp * (1f - kotlin.math.abs(2f * travel - 1f))
+        Box(Modifier.offset(x = x - stretch * travel, y = 3.dp).size(22.dp + stretch, 22.dp).clip(CircleShape).background(knob))
     }
 }
 

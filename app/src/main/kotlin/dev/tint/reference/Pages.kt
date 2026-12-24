@@ -1,5 +1,7 @@
 package dev.tint.reference
 
+import dev.tint.RollingText
+import dev.tint.appear
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,7 +97,7 @@ fun ThingPage(state: AppState, id: Int) {
                 Text(t.detail, style = Tint.type.body, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
                 if (t.tasks.isNotEmpty()) {
                     Box(Modifier.padding(top = 20.dp)) { HueBar(t.progress, t.hue, height = 8.dp) }
-                    Text("${t.tasks.count { it.done }} of ${t.tasks.size} done", style = Tint.type.label, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+                    RollingText("${t.tasks.count { it.done }} of ${t.tasks.size} done", style = Tint.type.label, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }
@@ -103,7 +105,7 @@ fun ThingPage(state: AppState, id: Int) {
         item(key = "tasks") {
             Group {
                 t.tasks.forEachIndexed { i, task ->
-                    TaskRow(task.title, task.done, { state.toggleTask(id, i) }, hue = t.hue, divider = i > 0)
+                    TaskRow(task.title, task.done, { state.toggleTask(id, i) }, hue = t.hue, divider = i > 0, modifier = Modifier.appear(i))
                 }
                 if (t.tasks.isNotEmpty()) Divider()
                 Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -194,8 +196,8 @@ fun CalendarPage(state: AppState) {
         if (d.events.isEmpty()) item(key = "empty") {
             EmptyState("Nothing planned", "A good day for a long walk.", Icons.Calendar, 200f, action = "Add event", onAction = { state.createOpen = true })
         }
-        d.events.forEach { e ->
-            item(key = "${d.date}-${e.time}") { AgendaItem(e, onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) }) }
+        d.events.forEachIndexed { i, e ->
+            item(key = "${d.date}-${e.time}") { AgendaItem(e, Modifier.appear(i), onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) }) }
         }
     }
 }

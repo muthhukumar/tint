@@ -92,10 +92,16 @@ data class TintType(
     val button: TextStyle,
 )
 
-/** Springs, written the way the showcase tuned them: stiffness and damping ratio. */
+/**
+ * Springs, written the way the showcase tuned them: stiffness and damping ratio.
+ * [spec] is the character spring for small things (indicators, toggles, chips) and may overshoot.
+ * [page] moves whole surfaces (pages, sheets, dialogs, notices, expanding content): it is
+ * critically damped, so it settles without swinging past its target in every motion style.
+ */
 @Immutable
-data class TintMotion(val stiffness: Float, val damping: Float) {
+data class TintMotion(val stiffness: Float, val damping: Float, val pageStiffness: Float) {
     fun <T> spec(): FiniteAnimationSpec<T> = spring(dampingRatio = damping, stiffness = stiffness)
+    fun <T> page(): FiniteAnimationSpec<T> = spring(dampingRatio = 1f, stiffness = pageStiffness)
     /** Quick, nearly critically damped spring for presses. */
     fun <T> press(): FiniteAnimationSpec<T> = spring(dampingRatio = .9f, stiffness = 1400f)
 }
@@ -160,6 +166,13 @@ private fun type(cfg: TintConfig): TintType {
     )
 }
 
+/** The springs behind each motion style. Pages always settle without overshoot (see [TintMotion.page]). */
+fun motionFor(style: Motion): TintMotion = when (style) {
+    Motion.Snappy -> TintMotion(700f, .82f, pageStiffness = 620f)
+    Motion.Gentle -> TintMotion(420f, 1f, pageStiffness = 420f)
+    Motion.Bouncy -> TintMotion(380f, .5f, pageStiffness = 520f)
+}
+
 @Composable
 fun TintTheme(config: TintConfig = TintConfig(), content: @Composable () -> Unit) {
     val tokens = remember(config) {
@@ -174,11 +187,7 @@ fun TintTheme(config: TintConfig = TintConfig(), content: @Composable () -> Unit
             Density.Comfortable -> TintSpacing(10.dp, 14.dp, 54.dp)
             Density.Roomy -> TintSpacing(14.dp, 18.dp, 62.dp)
         }
-        val motion = when (config.motion) {
-            Motion.Snappy -> TintMotion(700f, .82f)
-            Motion.Gentle -> TintMotion(170f, 1f)
-            Motion.Bouncy -> TintMotion(380f, .5f)
-        }
+        val motion = motionFor(config.motion)
         val stroke = when (config.icons) { IconWeight.Thin -> 1.35f; IconWeight.Regular -> 1.7f; IconWeight.Bold -> 2.15f }
         TintTokens(config, buildColors(config), shapes, spacing, type(config), motion, stroke)
     }

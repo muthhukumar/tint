@@ -1,5 +1,7 @@
 package dev.tint.reference
 
+import androidx.compose.animation.animateContentSize
+import dev.tint.appear
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,9 +57,9 @@ fun InboxScreen(state: AppState) {
         listOf(true to "Today", false to "Earlier").forEach { (isToday, label) ->
             val group = shown.filter { it.today == isToday }
             if (group.isNotEmpty()) {
-                item(key = "label-$label") { SectionLabel(label) }
+                item(key = "label-$label") { SectionLabel(label, Modifier.animateItem()) }
                 item(key = "group-$label") {
-                    Column(Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group)) {
+                    Column(Modifier.animateItem().appear(if (isToday) 0 else 1).fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).animateContentSize(Tint.motion.page())) {
                         group.forEachIndexed { i, m ->
                             if (i > 0) Divider(Modifier.padding(horizontal = 16.dp))
                             SwipeRow("Archive", Icons.Archive, c.hue(150f).mark, onSwiped = { state.archiveMessage(m.id) }) {

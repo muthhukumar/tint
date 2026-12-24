@@ -51,8 +51,6 @@ body[data-mode=dark] .scr[data-card=bold] :is(.oc,.page){--tb:oklch(.52 calc(.13
 .scr[data-card=quiet] .oc{box-shadow:inset 0 0 0 1px var(--NL),var(--sh)}
 .scr[data-card=quiet] .oc .k,.scr[data-card=quiet] .page .k{color:var(--ta)}
 .scr[data-card=quiet][data-qa=chip] .oc .k .ic{width:28px;height:28px;padding:6px;margin:-4px 2px -4px -2px;border-radius:50%;background:color-mix(in oklch,var(--ta) 18%,transparent)}
-.scr[data-card=quiet][data-qa=edge] .oc{box-shadow:inset 4px 0 0 var(--ta),inset 0 0 0 1px var(--NL),var(--sh)}
-.scr[data-card=quiet][data-qa=edge] .oc{padding-left:calc(var(--cp) + 4px)}
 .scr[data-card=quiet][data-qa=glow] .oc{background:radial-gradient(120% 90% at 0% 0%,color-mix(in oklch,var(--ta) 22%,var(--N1)) 0%,var(--N1) 60%)}
 
 /* ================= base ================= */
@@ -405,7 +403,7 @@ body:not([data-accent]) .ptr svg,body[data-accent=ink] .ptr svg{stroke:var(--NI)
 .tl{position:relative;height:528px;margin:8px 0 0 46px}
 .hr{position:absolute;left:-46px;right:0;height:0;border-top:1px solid var(--line)}
 .hr span{position:absolute;left:0;top:-8px;font:500 11px var(--fb);color:var(--ink3);background:var(--bg);padding-right:6px}
-.ev{position:absolute;left:4px;right:0;display:flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border:0;border-radius:12px;box-shadow:inset 3px 0 0 var(--ta);text-align:left;overflow:hidden;transition:transform var(--sd) var(--se)}
+.ev{position:absolute;left:4px;right:0;display:flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border:0;border-radius:12px;text-align:left;overflow:hidden;transition:transform var(--sd) var(--se)}
 .ev:active{transform:scale(.97)}
 .ev b{font:600 13px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ev small{font:500 11.5px var(--fb);color:var(--ti2)}
@@ -879,7 +877,9 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
 .xal .xax{width:34px;height:34px;margin-top:-6px;color:var(--ti2)}
 .xal .xax .ic{width:18px;height:18px}
 .xal.v-outline{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in oklch,var(--ta) 60%,transparent)}
-.xal.v-edge{background:var(--N1);color:var(--NI);--ti2:var(--NI2);box-shadow:inset 4px 0 0 var(--ta),inset 0 0 0 1px var(--NL);padding-left:18px}
+.xal.v-chip{background:var(--N1);color:var(--NI);--ti2:var(--NI2);box-shadow:inset 0 0 0 1px var(--NL)}
+.xal.v-chip .xai{width:34px;height:34px;margin:-6px 0 0 -4px;place-items:center;border-radius:50%;background:color-mix(in oklch,var(--ta) 18%,transparent)}
+.xal.v-chip .xai .ic{width:18px;height:18px}
 /* empty */
 .xem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 6px}
 .xem>b,.xem .tx>b{font:var(--dw) 22px/1.15 var(--fd);letter-spacing:var(--dls2);margin-top:6px}
@@ -1049,8 +1049,8 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
 .cd .wk{margin:0 -8px}
 .xevl{display:flex;flex-direction:column;gap:6px}
 .xcalh{font:600 13.5px var(--fb);margin:4px 2px 2px}
-.xev{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:min(var(--rc),16px);background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
-.xev>i{width:4px;align-self:stretch;border-radius:2px;background:oklch(.66 .15 var(--h))}
+/* colour alone marks an event: no side strip (2026-12-24) */
+.xev{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:min(var(--rc),16px);background:color-mix(in oklch,oklch(.66 .15 var(--h)) 16%,var(--s1))}
 .xev b{display:block;font:600 14px var(--fb)}
 .xev small{font:12.5px var(--fb);color:var(--ink2)}
 .xmh b{font:600 15px var(--fb)}
@@ -1333,7 +1333,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
       <h2>What changed</h2>
       <ul class="news">
         <li><svg class="ic"><use href="#android"/></svg><span><b>Android again.</b> There's a punch-hole camera and a top bar with a back arrow and a left-aligned title. The full-screen sheet has a close button and Add. Dialogs, the action sheet and the date picker are Android-style. <b>Predictive back</b>: swipe in from either edge and the page shrinks as you drag, then let go to leave.</span></li>
-        <li><svg class="ic"><use href="#check"/></svg><span><b>Your round-three picks are now the defaults</b>, for the phone and for all 22 components. Compared with before, that means heads-up notices, an edge accent on quiet cards, a sheet for the hold menu, slide-over pages, bottom dialogs, blur loading, roomy spacing and thin icons.</span></li>
+        <li><svg class="ic"><use href="#check"/></svg><span><b>Your round-three picks are now the defaults</b>, for the phone and for all 22 components. Compared with before, that means heads-up notices, an icon chip on quiet cards (the edge stripe was withdrawn on 24 December), a sheet for the hold menu, slide-over pages, bottom dialogs, blur loading, roomy spacing and thin icons.</span></li>
         
         <li><svg class="ic"><use href="#layers"/></svg><span><b>Component lab.</b> I went through 32 of your apps (Tide, Northstar, Parcel, Seal, Recall, Cadense and others) and listed the components they share: fields, selects, time pickers, PIN pads, progress, timers, charts, flashcards and more. Each one is live with three variants. <a href="#lab" style="color:var(--link);font-weight:600">Jump to the lab</a></span></li>
         <li><svg class="ic"><use href="#refresh"/></svg><span><b>New interactions:</b> pull down on Today to refresh. Hold a card to select it (in Select mode). There's a calendar date picker and slide to pay.</span></li>
@@ -1432,7 +1432,7 @@ const G=[
  {k:'dark',n:'Dark style',o:[['graphite','Graphite','Soft near-black. The default.'],['black','Black','True black. Saves battery on OLED screens.'],['tinted','Tinted','A dark that carries a hint of your colour from the You screen.']]},
  {k:'accent',n:'Accent',o:[['ink','Ink','Plain ink for buttons, the dock and switches. The quietest option.'],['colour','Your colour','Buttons, the dock and switches use your colour from the You screen.'],['tonal','Tonal','A soft fill of your colour with coloured text and icons.']]},
  {k:'car',n:'Featured row',o:[['peek','Peek','One big card, with the next one peeking in.'],['multi','Two up','Two cards side by side, with the next one peeking in.'],['hero','Hero','One full-width card with page dots.']]},
- {k:'qa',n:'Quiet accent',o:[['chip','Icon chip','A soft coloured circle behind each card’s icon.'],['edge','Edge','A coloured stripe down the left side of each card.'],['glow','Glow','A faint wash of colour from the top corner.']]},
+ {k:'qa',n:'Quiet accent',o:[['chip','Icon chip','A soft coloured circle behind each card’s icon.'],['glow','Glow','A faint wash of colour from the top corner.']]},
  {k:'menu',n:'Hold menu',o:[['popup','Popup','The card lifts and a menu appears next to it.'],['sheet','Sheet','A list of actions slides up from the bottom.'],['select','Select','The card gets selected and the top bar turns into actions. Tap more cards to add them.']]},
  {k:'nav',n:'Page motion',o:[['axis','Shared axis','The new page slides in a short way and fades, as Android does.'],['slide','Slide over','The new page slides over the old one from the edge.'],['fade','Fade through','The old page fades out and the new one grows in.']]},
  {k:'dialog',n:'Dialogs',o:[['center','Centre','A rounded card in the middle with text buttons.'],['bottom','Bottom','Slides up from the bottom, with big buttons in thumb reach.']]},
@@ -1460,7 +1460,7 @@ const CG=[
  {k:'c_step',sec:0,n:'Stepper',apps:'Northstar, Braine, Atlas, Tide, Lumen',o:[['pill','Pill','Minus, the number and plus in one capsule.'],['split','Big number','A large number between two round buttons.'],['row','Settings row','A compact control at the end of a settings row.']]},
  {k:'c_time',sec:0,n:'Time picker',apps:'Cadense, Northstar, Recall, Daybook, Kindling',o:[['chips','Presets','A big time with quick choices underneath.'],['dial','Clock','Tap the hour or the minutes, then choose on a clock face.'],['input','Type it','Two big boxes you type the time into.']]},
  {k:'c_pin',sec:0,n:'PIN pad',apps:'Seal, Tide, Ledger, Sefira, Braine',o:[['round','Round','Round keys and dots that fill in.'],['flat','Boxes','Full-width keys and a box for each digit.'],['minimal','Minimal','Keys with no background, and dashes that turn into dots.']]},
- {k:'c_alert',sec:1,n:'Inline message',apps:'Sweepr, Recall, Seal, Northstar, Parcel',o:[['tinted','Tinted','A soft coloured card.'],['outline','Outlined','A coloured outline around the message.'],['edge','Edge','A neutral card with a coloured stripe down the left.']]},
+ {k:'c_alert',sec:1,n:'Inline message',apps:'Sweepr, Recall, Seal, Northstar, Parcel',o:[['tinted','Tinted','A soft coloured card.'],['outline','Outlined','A coloured outline around the message.'],['chip','Icon chip','A neutral card with the icon in a soft coloured circle.']]},
  {k:'c_empty',sec:1,n:'Empty state',apps:'Parcel, Seal, Northstar, Pocket, Ledger',o:[['art','Illustrated','Small coloured cards fan out above the message.'],['simple','Icon','An icon in a circle, a line of text and a button.'],['inline','Inline','A slim dashed box that fits inside a page.']]},
  {k:'c_perm',sec:1,n:'Permission ask',apps:'Cadense, Echo, Hex Bridge, Recall, Sweepr',o:[['card','Card','A card in the page that explains why, then asks.'],['row','Row','One compact row with a button to turn it on.'],['full','Full page','A full explainer with reasons and one big button.']]},
  {k:'c_badge',sec:1,n:'Badges',apps:'Parcel, Seal, Tide, Tower, Pocket',o:[['dot','Dot','A small dot. It says something is new without a number.'],['count','Count','A red number.'],['soft','Soft','A quiet number in the accent tone.']]},
@@ -1474,10 +1474,12 @@ const CG=[
  {k:'c_timer',sec:2,n:'Timer',apps:'Cadense, Nownext, Memorise, Lumen, Northstar',o:[['ring','Ring','A ring that empties as time runs down.'],['digits','Digits','Huge digits that roll as they change.'],['bar','Bar','A wide bar that drains from right to left.']]},
  {k:'c_flash',sec:2,n:'Flashcard',apps:'Recall, Fluency, Memorise, Braine',o:[['flip','Flip','Tap and the card turns over to show the answer.'],['reveal','Reveal','The answer slides open under the question.'],['swipe','Swipe','Swipe right if you knew it and left if you didn’t.']]}
 ];
-const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'edge',menu:'sheet',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
+const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'chip',menu:'sheet',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
   sheet:'full',notice:'banner',home:'feature',card:'quiet',rows:'grouped',tint:'soft',shape:'capsule',type:'mix',
   c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal'};
 let P={...DEF};try{Object.assign(P,JSON.parse(st.get('tint4-picks','{}')))}catch(e){}
+// Edge accents were withdrawn on 2026-12-24: no left strips anywhere.
+if(P.qa==='edge')P.qa='chip';if(P.c_alert==='edge')P.c_alert='chip';
 for(const g of [...G,...CG])if(!g.o.some(o=>o[0]===P[g.k]))P[g.k]=DEF[g.k];
 const savePicks=()=>st.set('tint4-picks',JSON.stringify(P));
 let curG='dark';
@@ -2019,7 +2021,7 @@ LR.c_stat=(el,v)=>{
   el.querySelectorAll('.xstt').forEach(fadeIn)};
 
 const dayT=x=>x===23?'Today':x===24?'Tomorrow':`${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][(x+1)%7]} ${x} December`;
-const evRow=([hh,mm,dur,t,h])=>`<div class="xev" style="--h:${h}"><i></i><span><b>${esc(t)}</b><small>${fmt(hh,mm)} · ${dur<60?dur+' min':(dur/60)+(dur===60?' hour':' hours')}</small></span></div>`;
+const evRow=([hh,mm,dur,t,h])=>`<div class="xev" style="--h:${h}"><span><b>${esc(t)}</b><small>${fmt(hh,mm)} · ${dur<60?dur+' min':(dur/60)+(dur===60?' hour':' hours')}</small></span></div>`;
 LR.c_cal=(el,v)=>{const d=LS.cal,evs=x=>EV[x]||[];
   const list=x=>`<p class="xcalh">${dayT(x)}</p>`+(evs(x).length?evs(x).slice(0,3).map(evRow).join(''):'<p class="xnote" style="padding:0 2px">Nothing planned</p>');
   if(v==='week')el.innerHTML=`<div class="wk">${DAYS.map(([x,l])=>`<button class="dy${x===23?' td':''}${x===d?' on':''}" data-cd2="${x}"><span>${l}</span><b>${x}</b><span class="dd">${evs(x).slice(0,3).map(e=>`<i style="--h:${e[4]}"></i>`).join('')}</span></button>`).join('')}</div><div class="xevl">${list(d)}</div>`;

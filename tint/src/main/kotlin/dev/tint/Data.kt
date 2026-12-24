@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -174,11 +175,11 @@ fun AgendaItem(e: AgendaEvent, modifier: Modifier = Modifier, onClick: () -> Uni
     Row(modifier.fillMaxWidth().pressable(scale = .98f, onClick = onClick).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(e.time, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.width(52.dp).padding(top = 12.dp))
         Row(
-            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(p.surface).padding(end = 14.dp),
+            // Height still follows the length of the event; colour alone marks it, never a side strip.
+            Modifier.weight(1f).heightIn(min = (40 + e.minutes / 3).dp).clip(RoundedCornerShape(18.dp)).background(p.surface).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.width(4.dp).height((40 + e.minutes / 3).dp).background(p.accent))
-            Column(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp)) {
+            Column {
                 Text(e.title, style = Tint.type.rowStrong, color = p.ink, maxLines = 1)
                 Text("${e.place} · ${e.minutes} min", style = Tint.type.caption, color = p.ink2, maxLines = 1)
             }
