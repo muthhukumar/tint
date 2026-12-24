@@ -1,6 +1,12 @@
 package dev.tint.reference
 
 import dev.tint.StackColumn
+import dev.tint.PopupMenu
+import dev.tint.MenuItem
+import dev.tint.MenuDivider
+import dev.tint.MenuChoice
+import dev.tint.IconButton
+import androidx.compose.runtime.mutableIntStateOf
 import dev.tint.rememberSectionState
 import dev.tint.section
 import dev.tint.RollingText
@@ -80,6 +86,14 @@ fun TodayScreen(state: AppState) {
     val dim by animateFloatAsState(if (refreshing) .55f else 1f, label = "dim")
     val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
     val screenW = LocalConfiguration.current.screenWidthDp.dp
+    var sort by rememberSaveable { mutableIntStateOf(0) }
+    var pinnedFirst by rememberSaveable { mutableStateOf(true) }
+    var sortMenu by rememberSaveable { mutableStateOf(false) }
+    val sorted = when (sort) {
+        1 -> state.things.sortedBy { it.title.lowercase() }
+        2 -> state.things.sortedBy { it.hue }
+        else -> state.things.toList()
+    }.let { if (pinnedFirst) it.sortedByDescending { t -> t.pinned } else it }
     val matches = state.things.filter { query.isBlank() || it.title.contains(query, true) || it.kind.contains(query, true) }
 
     PullToRefresh(refreshing = refreshing, onRefresh = { refreshing = true }, indicatorTop = 96.dp) {
@@ -98,6 +112,16 @@ fun TodayScreen(state: AppState) {
                     query = query, onQuery = { query = it },
                     expanded = searching, onExpandedChange = { searching = it },
                     modifier = Modifier.padding(bottom = 10.dp),
+                    actions = {
+                        Box {
+                            IconButton(Icons.Sort, "Sort your things", { sortMenu = true }, size = 52.dp)
+                            PopupMenu(sortMenu, { sortMenu = false }) {
+                                MenuChoice("Sort", listOf("Recent", "A–Z", "Colour"), sort, { sort = it })
+                                MenuDivider()
+                                MenuItem(if (pinnedFirst) "Pinned first: on" else "Pinned first: off", Icons.Pin) { pinnedFirst = !pinnedFirst }
+                            }
+                        }
+                    },
                 )
             }
             if (searching && query.isNotBlank()) {
@@ -134,7 +158,7 @@ fun TodayScreen(state: AppState) {
                 }
             }
             // Small lists stay one card; longer ones become a stack (see Sections.kt).
-            section("everything", "Everything", state.things, sections, itemKey = { it.id }) { t -> ThingRow(state, t, divider = false) }
+            section("everything", "Everything", sorted, sections, itemKey = { it.id }) { t -> ThingRow(state, t, divider = false) }
             item(key = "shortcuts-label") { SectionLabel("Shortcuts") }
             item(key = "shortcuts") {
                 Column(Modifier.appear(2), verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {

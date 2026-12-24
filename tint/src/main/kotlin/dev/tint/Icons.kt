@@ -80,6 +80,14 @@ object Icons {
     val Pen = icon("pen", "M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z", "m13 7 4 4")
     val Filter = icon("filter", "M4 7h16M7 12h10M10 17h4")
     val Palette = icon("palette", "M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5z", c(7.5f, 11f, 1f), c(10f, 7.5f, 1f), c(14.5f, 7.5f, 1f))
+    val Sort = icon("sort", "M5 7h14M7.5 12h9M10 17h4")
+    val BellOff = icon("belloff", "M8.5 5.4A6 6 0 0 1 18 11v5l.6.8M15.5 18h-11L6 16v-5c0-.8.2-1.6.5-2.3", "M10 20.5a2 2 0 0 0 4 0", "M4 4l16 16")
+    val Download = icon("download", "M12 4v11", "m7 10.5 5 4.5 5-4.5", "M5 19.5h14")
+    val EyeOff = icon("eyeoff", "M10.6 5.6A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.5M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.9 0 3.5-.6 4.9-1.5", "M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17")
+    val Star = icon("star", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z")
+    val StarFilled = iconF("starfilled", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" to true)
+    val Grip = icon("grip", "M5 9h14M5 15h14")
+    val File = icon("file", "M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z", "M13.5 3.5v5h5")
 }
 
 /** Draws a [TintIcon] with the theme's stroke weight. */

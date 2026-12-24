@@ -1,5 +1,6 @@
 package dev.tint.reference
 
+import dev.tint.MenuSelect
 import dev.tint.IconButton
 import dev.tint.MenuChoice
 import dev.tint.MenuDivider
@@ -81,6 +82,8 @@ fun ComponentsPage(state: AppState) {
             Demo("Select", "Inline") {
                 var cur by rememberSaveable { mutableStateOf("EUR") }
                 InlineSelect("Currency", listOf(SelectOption("EUR", "Euro", "€"), SelectOption("USD", "US dollar", "$"), SelectOption("GBP", "British pound", "£")), cur, { cur = it })
+                Text("Menu variant", style = Tint.type.caption, color = Tint.colors.ink2, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+                MenuSelect("Currency", listOf(SelectOption("EUR", "Euro", "€"), SelectOption("USD", "US dollar", "$"), SelectOption("GBP", "British pound", "£")), cur, { cur = it })
             }
         }
         item(key = "chips") {

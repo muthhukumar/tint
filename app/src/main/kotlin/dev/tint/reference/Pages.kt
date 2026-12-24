@@ -1,6 +1,14 @@
 package dev.tint.reference
 
 import dev.tint.StackColumn
+import dev.tint.pressable
+import dev.tint.PopupMenu
+import dev.tint.MenuItem
+import dev.tint.MenuDivider
+import dev.tint.MenuChoice
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.ClipEntry
+import android.content.ClipData
 import dev.tint.rememberMenuAnchor
 import dev.tint.RollingText
 import dev.tint.appear
@@ -191,15 +199,63 @@ private val week = listOf(
 @Composable
 fun CalendarPage(state: AppState) {
     var day by rememberSaveable { mutableIntStateOf(2) }
-    val d = week[day]
-    Page(title = "Calendar", subtitle = "December", onBack = { state.pop() }) {
-        item(key = "strip") { AgendaStrip(week, day, { day = it }, Modifier.padding(bottom = 6.dp)) }
-        item(key = "label") { SectionLabel(if (d.events.isEmpty()) "Free day" else "${d.events.size} on ${d.weekday} ${d.date}") }
-        if (d.events.isEmpty()) item(key = "empty") {
+    var menu by rememberSaveable { mutableStateOf(false) }
+    // Events deleted from the menu, by key; Undo puts them back.
+    var removed by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var held by remember { mutableStateOf<String?>(null) }
+    var heldAt by remember { mutableStateOf<androidx.compose.ui.unit.IntRect?>(null) }
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    // Deleted events leave the strip's dots too.
+    val days = week.map { w -> w.copy(events = w.events.filter { "${w.date}-${it.time}" !in removed }) }
+    val todayIndex = week.indexOfFirst { it.date == 24 }
+    val d = days[day]
+    val events = d.events
+    Page(
+        title = "Calendar", subtitle = "December", onBack = { state.pop() },
+        actions = {
+            Box {
+                IconButton(Icons.More, "Calendar options", { menu = true })
+                PopupMenu(menu, { menu = false }) {
+                    MenuItem("Go to today", Icons.Calendar, trailing = "${week[todayIndex].weekday} ${week[todayIndex].date}") { menu = false; day = todayIndex }
+                    MenuItem("New event", Icons.Plus) { menu = false; state.createOpen = true }
+                    if (removed.isNotEmpty()) {
+                        MenuDivider()
+                        MenuItem("Restore deleted", Icons.Refresh, trailing = "${removed.size}") { menu = false; removed = emptyList() }
+                    }
+                }
+            }
+        },
+    ) {
+        item(key = "strip") { AgendaStrip(days, day, { day = it }, Modifier.padding(bottom = 6.dp)) }
+        item(key = "label") { SectionLabel(if (events.isEmpty()) "Free day" else "${events.size} on ${d.weekday} ${d.date}") }
+        if (events.isEmpty()) item(key = "empty") {
             EmptyState("Nothing planned", "A good day for a long walk.", Icons.Calendar, 200f, action = "Add event", onAction = { state.createOpen = true })
         }
-        d.events.forEachIndexed { i, e ->
-            item(key = "${d.date}-${e.time}") { AgendaItem(e, Modifier.appear(i), onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) }) }
+        events.forEachIndexed { i, e ->
+            val k = "${d.date}-${e.time}"
+            item(key = k) {
+                val anchor = rememberMenuAnchor()
+                AgendaItem(
+                    e, Modifier.animateItem().appear(i).then(anchor.modifier),
+                    onLongClick = { held = k; heldAt = anchor.bounds },
+                    onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) },
+                )
+                PopupMenu(held == k, { held = null }, anchor = heldAt) {
+                    MenuItem("Remind me 10 minutes before", Icons.Bell) { held = null; state.notices.show("Reminder set", "${e.title} at ${e.time}", e.hue, Icons.Bell) }
+                    MenuItem("Copy details", Icons.Copy) {
+                        held = null
+                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("event", "${e.title}, ${d.weekday} ${d.date} December at ${e.time}, ${e.place}"))) }
+                        state.notices.show("Copied", e.title, e.hue, Icons.Copy)
+                    }
+                    MenuDivider()
+                    MenuItem("Delete", Icons.Trash, danger = true) {
+                        held = null
+                        removed = removed + k
+                        state.notices.show("Event deleted", e.title, e.hue, Icons.Trash) { removed = removed - k }
+                    }
+                }
+            }
         }
     }
 }
@@ -211,7 +267,21 @@ fun InsightsPage(state: AppState) {
     var range by rememberSaveable { mutableIntStateOf(0) }
     val week = listOf(3.2f, 4.1f, 3.8f, 5.6f, 4.9f, 6.3f, 7.1f)
     val month = listOf(18f, 22f, 19f, 26f)
-    Page(title = "Insights", onBack = { state.pop() }) {
+    var menu by rememberSaveable { mutableStateOf(false) }
+    Page(
+        title = "Insights", onBack = { state.pop() },
+        actions = {
+            Box {
+                IconButton(Icons.More, "Insights options", { menu = true })
+                PopupMenu(menu, { menu = false }) {
+                    MenuChoice("Range", listOf("Week", "Month"), range, { range = it })
+                    MenuDivider()
+                    MenuItem("Share summary", Icons.Send) { menu = false; state.notices.show("Summary ready to share", if (range == 0) "This week" else "This month", 150f, Icons.Send) }
+                    MenuItem("Export as CSV", Icons.Download) { menu = false; state.notices.show("Exported", "insights-${if (range == 0) "week" else "month"}.csv", 150f, Icons.Download) }
+                }
+            }
+        },
+    ) {
         item(key = "range") { Segmented(listOf("Week", "Month"), range, { range = it }, Modifier.padding(bottom = 16.dp)) }
         item(key = "chart") {
             Column(Modifier.fillMaxWidth().surface(Tint.colors.surface, Tint.colors.line, Tint.shapes.card).padding(18.dp)) {
@@ -271,6 +341,11 @@ fun ChatPage(state: AppState) {
         )
     }
     var draft by rememberSaveable { mutableStateOf("") }
+    var menu by rememberSaveable { mutableStateOf(false) }
+    var muted by rememberSaveable { mutableStateOf(false) }
+    var held by remember { mutableStateOf<Int?>(null) }
+    var heldAt by remember { mutableStateOf<androidx.compose.ui.unit.IntRect?>(null) }
+    val clipboard = LocalClipboard.current
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(bubbles.size) { list.animateScrollToItem(bubbles.size) }
@@ -278,18 +353,57 @@ fun ChatPage(state: AppState) {
         Page(
             title = "Maya Chen", onBack = { state.pop() }, state = list, showLargeTitle = false, alwaysCollapsed = true,
             bottomPadding = 100.dp,
-            actions = { Avatar("MC", 35f, size = 32.dp) },
+            actions = {
+                Avatar("MC", 35f, size = 32.dp)
+                Box {
+                    IconButton(Icons.More, "Chat options", { menu = true })
+                    PopupMenu(menu, { menu = false }) {
+                        MenuItem(if (muted) "Unmute" else "Mute for 1 hour", if (muted) Icons.Bell else Icons.BellOff) {
+                            menu = false; muted = !muted
+                            state.notices.show(if (muted) "Muted for 1 hour" else "Notifications on", "Maya Chen", 35f, if (muted) Icons.BellOff else Icons.Bell)
+                        }
+                        MenuItem("Search in chat", Icons.Search) { menu = false; state.notices.show("Search in chat", "Coming in the next round", 35f, Icons.Search) }
+                        MenuDivider()
+                        MenuItem("Clear chat", Icons.Trash, danger = true, enabled = bubbles.isNotEmpty()) {
+                            menu = false
+                            val before = bubbles.toList()
+                            bubbles.clear()
+                            state.notices.show("Chat cleared", "${before.size} messages", 35f, Icons.Trash) { bubbles.clear(); bubbles.addAll(before) }
+                        }
+                    }
+                }
+            },
         ) {
             item(key = "day") { Text("Today", style = Tint.type.label, color = c.ink3, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), align = androidx.compose.ui.text.style.TextAlign.Center) }
             bubbles.forEachIndexed { i, b ->
                 item(key = "b$i") {
                     Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (b.mine) Alignment.CenterEnd else Alignment.CenterStart) {
                         val shape = if (b.mine) RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp) else RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp)
+                        val anchor = rememberMenuAnchor()
                         Text(
                             b.text, style = Tint.type.body,
                             color = if (b.mine) c.onAccent else c.ink,
-                            modifier = Modifier.widthIn(max = 290.dp).clip(shape).background(if (b.mine) c.accent else c.surface).padding(horizontal = 16.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .widthIn(max = 290.dp)
+                                .then(anchor.modifier)
+                                .pressable(scale = .97f, role = null, onLongClick = { held = i; heldAt = anchor.bounds }) {}
+                                .clip(shape).background(if (b.mine) c.accent else c.surface).padding(horizontal = 16.dp, vertical = 10.dp),
                         )
+                        PopupMenu(held == i, { held = null }, anchor = heldAt, alignEnd = b.mine) {
+                            MenuItem("Copy", Icons.Copy) {
+                                held = null
+                                scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("message", b.text))) }
+                                state.notices.show("Copied", b.text.take(40), 35f, Icons.Copy)
+                            }
+                            MenuItem("Delete", Icons.Trash, danger = true) {
+                                held = null
+                                val at = bubbles.indexOf(b)
+                                if (at >= 0) {
+                                    bubbles.removeAt(at)
+                                    state.notices.show("Message deleted", b.text.take(40), 35f, Icons.Trash) { bubbles.add(at.coerceAtMost(bubbles.size), b) }
+                                }
+                            }
+                        }
                     }
                 }
             }

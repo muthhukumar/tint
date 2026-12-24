@@ -1,5 +1,10 @@
 package dev.tint
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -141,6 +146,8 @@ fun ExpandingSearch(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = Tint.type.sectionTitle,
     subtitle: String? = null,
+    /** Buttons next to the search icon, such as a sort menu. They hide while searching. */
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Tint.colors
     val focus = remember { FocusRequester() }
@@ -148,9 +155,12 @@ fun ExpandingSearch(
         val full = maxWidth
         val w by animateDpAsState(if (expanded) full else 52.dp, Tint.motion.spec(), label = "search")
         val titleAlpha by animateFloatAsState(if (expanded) 0f else 1f, label = "st")
-        Column(Modifier.fillMaxWidth().fillMaxHeight().padding(end = 56.dp).graphicsLayer { alpha = titleAlpha }, verticalArrangement = Arrangement.Center) {
-            if (subtitle != null) Text(subtitle, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
-            Text(title, style = titleStyle, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
+        Row(Modifier.fillMaxWidth().fillMaxHeight().padding(end = 52.dp).graphicsLayer { alpha = titleAlpha }, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (subtitle != null) Text(subtitle, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
+                Text(title, style = titleStyle, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
+            }
+            if (!expanded) Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         Row(
             Modifier
@@ -181,10 +191,37 @@ fun ExpandingSearch(
     }
 }
 
-/* ---------------- select: options open inline under the field ---------------- */
+/* ---------------- select: inline (the pick) or in a menu under the field ---------------- */
 
 data class SelectOption(val code: String, val name: String, val symbol: String)
 
+/** The closed select: the symbol, the label and the chosen name, with a chevron that turns when open. */
+@Composable
+private fun SelectField(label: String, cur: SelectOption, open: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = Tint.colors
+    val rot by animateFloatAsState(if (open) 180f else 0f, Tint.motion.spec(), label = "rot")
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(62.dp)
+            .semantics(mergeDescendants = true) { role = Role.DropdownList; stateDescription = if (open) "Open" else "Closed" }
+            .pressable(scale = .98f, onClick = onClick)
+            .clip(Tint.shapes.field)
+            .background(c.surface2)
+            .padding(start = 10.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface), contentAlignment = Alignment.Center) { Text(cur.symbol, style = Tint.type.bodyStrong) }
+        Column(Modifier.weight(1f)) {
+            Text(label, style = Tint.type.caption.copy(fontSize = Tint.type.label.fontSize), color = c.ink2)
+            Text(cur.name, style = Tint.type.bodyStrong)
+        }
+        Icon(Icons.ChevronDown, tint = c.ink2, modifier = Modifier.graphicsLayer { rotationZ = rot })
+    }
+}
+
+/** Select whose options open right under the field and push the rest down (the picked style). */
 @Composable
 fun InlineSelect(
     label: String,
@@ -196,26 +233,8 @@ fun InlineSelect(
     val c = Tint.colors
     var open by remember { mutableStateOf(false) }
     val cur = options.firstOrNull { it.code == selected } ?: options.first()
-    val rot by animateFloatAsState(if (open) 180f else 0f, Tint.motion.spec(), label = "rot")
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(62.dp)
-                .pressable(scale = .98f) { open = !open }
-                .clip(Tint.shapes.field)
-                .background(c.surface2)
-                .padding(start = 10.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface), contentAlignment = Alignment.Center) { Text(cur.symbol, style = Tint.type.bodyStrong) }
-            Column(Modifier.weight(1f)) {
-                Text(label, style = Tint.type.caption.copy(fontSize = Tint.type.label.fontSize), color = c.ink2)
-                Text(cur.name, style = Tint.type.bodyStrong)
-            }
-            Icon(Icons.ChevronDown, tint = c.ink2, modifier = Modifier.graphicsLayer { rotationZ = rot })
-        }
+        SelectField(label, cur, open) { open = !open }
         AnimatedVisibility(open, enter = expandVertically(Tint.motion.page()) + fadeIn(), exit = shrinkVertically(Tint.motion.page()) + fadeOut()) {
             Column(Modifier.padding(top = 6.dp)) {
                 options.forEach { o ->
@@ -236,6 +255,30 @@ fun InlineSelect(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Select whose options open in a popup menu anchored under the field, as wide as the field.
+ * Use it where pushing the page down would be jarring, such as near the bottom of a sheet.
+ */
+@Composable
+fun MenuSelect(
+    label: String,
+    options: List<SelectOption>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var open by remember { mutableStateOf(false) }
+    var width by remember { mutableIntStateOf(0) }
+    val anchor = rememberMenuAnchor()
+    val cur = options.firstOrNull { it.code == selected } ?: options.first()
+    Box(modifier.fillMaxWidth()) {
+        SelectField(label, cur, open, anchor.modifier.onSizeChanged { width = it.width }) { open = !open }
+        PopupMenu(open, { open = false }, anchor = anchor.bounds, alignEnd = false, width = with(LocalDensity.current) { width.toDp() }) {
+            options.forEach { o -> MenuOption(o.name, o.code == selected, leading = o.symbol, trailing = o.code) { onSelect(o.code); open = false } }
         }
     }
 }

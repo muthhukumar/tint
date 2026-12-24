@@ -85,6 +85,8 @@ fun PopupMenu(
     modifier: Modifier = Modifier,
     anchor: IntRect? = null,
     alignEnd: Boolean = true,
+    /** A fixed width, such as the field's for a select; otherwise the menu fits its items (220 to 300dp). */
+    width: Dp? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val progress = remember { Animatable(0f) }
@@ -125,8 +127,7 @@ fun PopupMenu(
                     .clip(shape)
                     .background(c.elevated)
                     .border(1.dp, c.line, shape)
-                    .width(IntrinsicSize.Max)
-                    .widthIn(min = 220.dp, max = 300.dp)
+                    .then(if (width != null) Modifier.width(width) else Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 300.dp))
                     .padding(vertical = 8.dp),
                 content = content,
             )
@@ -136,14 +137,15 @@ fun PopupMenu(
 
 /** One action. [danger] paints it in the error colour (delete, remove). */
 @Composable
-fun MenuItem(label: String, icon: TintIcon? = null, danger: Boolean = false, trailing: String? = null, onClick: () -> Unit) {
+fun MenuItem(label: String, icon: TintIcon? = null, danger: Boolean = false, trailing: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val c = Tint.colors
     val ink = if (danger) c.error else c.ink
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .pressable(scale = .97f, onClick = onClick)
+            .graphicsLayer { alpha = if (enabled) 1f else .4f }
+            .pressable(enabled = enabled, scale = .97f, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -151,6 +153,34 @@ fun MenuItem(label: String, icon: TintIcon? = null, danger: Boolean = false, tra
         if (icon != null) Icon(icon, tint = if (danger) c.error else c.ink2, size = 21.dp)
         Text(label, style = Tint.type.row, color = ink, maxLines = 1, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, style = Tint.type.caption, color = c.ink3, maxLines = 1)
+    }
+}
+
+/**
+ * One option of a choice, with a tick on the chosen one (used by [MenuSelect]). [leading] is a
+ * short symbol drawn in a small circle, such as a currency sign.
+ */
+@Composable
+fun MenuOption(label: String, selected: Boolean, leading: String? = null, trailing: String? = null, onClick: () -> Unit) {
+    val c = Tint.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .semantics(mergeDescendants = true) { role = Role.RadioButton; this.selected = selected }
+            .pressable(scale = .97f, onClick = onClick)
+            .padding(start = 12.dp, end = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (leading != null) Box(Modifier.size(32.dp).clip(CircleShape).background(c.surface2), contentAlignment = Alignment.Center) {
+            Text(leading, style = Tint.type.rowStrong)
+        }
+        Text(label, style = if (selected) Tint.type.rowStrong else Tint.type.row, maxLines = 1, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(trailing, style = Tint.type.caption, color = c.ink3, maxLines = 1)
+        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+            if (selected) Icon(Icons.Check, tint = c.link, size = 20.dp, modifier = Modifier.popOn(selected, active = true))
+        }
     }
 }
 

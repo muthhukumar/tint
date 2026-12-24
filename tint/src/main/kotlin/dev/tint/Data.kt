@@ -169,10 +169,10 @@ fun AgendaStrip(days: List<AgendaDay>, selected: Int, onSelect: (Int) -> Unit, m
 }
 
 @Composable
-fun AgendaItem(e: AgendaEvent, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+fun AgendaItem(e: AgendaEvent, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit = {}) {
     val c = Tint.colors
     val p = c.hue(e.hue)
-    Row(modifier.fillMaxWidth().pressable(scale = .98f, onClick = onClick).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(modifier.fillMaxWidth().pressable(scale = .98f, onLongClick = onLongClick, onClick = onClick).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(e.time, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.width(52.dp).padding(top = 12.dp))
         Row(
             // Height still follows the length of the event; colour alone marks it, never a side strip.
