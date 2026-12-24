@@ -33,8 +33,8 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Structure.kt` | Page with a collapsing title, `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
 | `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists; the pinned capsule that names the section under the top bar |
 | `Menu.kt` | `PopupMenu` anchored to the thing pressed (items, dividers, a choice row, colour swatches); `rememberMenuAnchor` |
-| `Overlays.kt` | Heads-up notice (Pill) with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
-| `Inputs.kt` | Outlined field, expanding search, inline and menu select, chip tabs, thin slider, stepper row, time input, PIN pad |
+| `Overlays.kt` | Heads-up notice (Pill) with Undo that swipes away, full-screen sheet, bottom dialog, action sheet, pull to refresh |
+| `Inputs.kt` | Outlined field and expanding search (both on `TextFieldState`), inline and menu select, chip tabs, thin slider, stepper row, time input, PIN pad |
 | `Feedback.kt` | Inline message, empty state, permission card, badges, gauge, steps bar, update button, task row, checkbox, timer, flashcard |
 | `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
 | `Micro.kt` | `appear` (fade and lift in, staggered), `popOn` (swell when something is ticked or chosen), `RollingText` (digits roll when a count changes) |

@@ -69,6 +69,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.sign
 
 /* ---------------- notices (heads-up) ---------------- */
 
@@ -96,10 +107,24 @@ class NoticeState {
     }
 }
 
+internal enum class NoticeSwipe { Up, Sideways }
+
+/**
+ * Whether a drag of the notice by ([dx], [dy]) px, let go at ([vx], [vy]) px/s, sends it away: sideways
+ * past a third of its [width] or flung sideways, or up past half its [height] or flung up. Anything
+ * else springs back.
+ */
+internal fun noticeSwipe(dx: Float, dy: Float, vx: Float, vy: Float, width: Float, height: Float, fling: Float): NoticeSwipe? = when {
+    abs(dx) > width * .35f || (abs(vx) > fling && abs(vx) > abs(vy) && (dx == 0f || sign(vx) == sign(dx))) -> NoticeSwipe.Sideways
+    dy < -height * .5f || vy < -fling -> NoticeSwipe.Up
+    else -> null
+}
+
 /**
  * Heads-up notice, "Pill" style (picked 2026-12-24): a small capsule just under the camera with
  * the thing's colour chip, a short title, an optional muted detail and Undo. It drops in and
- * settles without overshoot, swelling slightly into place. Place it last in a Box.
+ * settles without overshoot, swelling slightly into place. Swipe it up or sideways to send it away
+ * (it waits while held); TalkBack offers Dismiss. Place it last in a Box.
  */
 @Composable
 fun BoxScope.NoticeHost(state: NoticeState) {
@@ -107,8 +132,14 @@ fun BoxScope.NoticeHost(state: NoticeState) {
     var shown by remember { mutableStateOf<Notice?>(null) }
     val n = state.current
     if (n != null) shown = n
-    LaunchedEffect(n?.id) {
-        if (n != null) {
+    var held by remember { mutableStateOf(false) }
+    val drag = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    val settle = Tint.motion.page<Offset>()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(n?.id) { drag.snapTo(Offset.Zero) }
+    // The timer waits while a finger is on the notice, and starts again when it lets go.
+    LaunchedEffect(n?.id, held) {
+        if (n != null && !held) {
             delay(if (n.undo != null) 4500 else 2800)
             state.dismiss(n.id)
         }
@@ -123,6 +154,38 @@ fun BoxScope.NoticeHost(state: NoticeState) {
         val p = c.hue(s.hue)
         Row(
             Modifier
+                .pointerInput(s.id) {
+                    val tracker = VelocityTracker()
+                    val fling = 700.dp.toPx()
+                    detectDragGestures(
+                        onDragStart = { held = true; tracker.resetTracking() },
+                        onDragCancel = { held = false; scope.launch { drag.animateTo(Offset.Zero, settle) } },
+                        onDragEnd = {
+                            held = false
+                            val v = tracker.calculateVelocity()
+                            val o = drag.value
+                            when (noticeSwipe(o.x, o.y, v.x, v.y, size.width.toFloat(), size.height.toFloat(), fling)) {
+                                NoticeSwipe.Sideways -> scope.launch {
+                                    drag.animateTo(Offset((if (o.x != 0f) sign(o.x) else sign(v.x)) * size.width * 1.3f, o.y), settle)
+                                    state.dismiss(s.id)
+                                }
+                                NoticeSwipe.Up -> state.dismiss(s.id)
+                                null -> scope.launch { drag.animateTo(Offset.Zero, settle) }
+                            }
+                        },
+                    ) { change, d ->
+                        change.consume()
+                        tracker.addPosition(change.uptimeMillis, change.position)
+                        // Up and sideways move freely; down resists, since there is nowhere to go.
+                        scope.launch { val o = drag.value; drag.snapTo(Offset(o.x + d.x, if (o.y + d.y > 0f) o.y + d.y * .25f else o.y + d.y)) }
+                    }
+                }
+                .graphicsLayer {
+                    translationX = drag.value.x
+                    translationY = drag.value.y
+                    alpha = 1f - (abs(drag.value.x) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f) * .7f
+                }
+                .semantics { customActions = listOf(CustomAccessibilityAction("Dismiss") { state.dismiss(s.id); true }) }
                 .shadow(20.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
                 .clip(CircleShape)
                 .background(c.elevated)

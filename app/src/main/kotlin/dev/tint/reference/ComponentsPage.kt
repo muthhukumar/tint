@@ -1,5 +1,6 @@
 package dev.tint.reference
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import dev.tint.MenuSelect
 import dev.tint.IconButton
 import dev.tint.MenuChoice
@@ -67,15 +68,16 @@ fun ComponentsPage(state: AppState) {
         item(key = "s-inputs") { Heading("Inputs") }
         item(key = "field") {
             Demo("Text field", "Outlined") {
-                var v by rememberSaveable { mutableStateOf("") }
-                OutlinedField("Email", v, { v = it }, placeholder = "you@example.com", error = if (v.isNotEmpty() && '@' !in v) "That doesn’t look like an email" else null, helper = "We never share it", background = c.surface)
+                val email = rememberTextFieldState()
+                val v = email.text
+                OutlinedField("Email", email, placeholder = "you@example.com", error = if (v.isNotEmpty() && '@' !in v) "That doesn’t look like an email" else null, helper = "We never share it", background = c.surface)
             }
         }
         item(key = "search") {
             Demo("Search", "Icon that expands") {
-                var q by rememberSaveable { mutableStateOf("") }
+                val q = rememberTextFieldState()
                 var open by rememberSaveable { mutableStateOf(false) }
-                ExpandingSearch("Library", q, { q = it }, open, { open = it })
+                ExpandingSearch("Library", q, open, { open = it })
             }
         }
         item(key = "select") {

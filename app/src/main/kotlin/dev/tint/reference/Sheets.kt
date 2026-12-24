@@ -1,5 +1,8 @@
 package dev.tint.reference
 
+import dev.tint.decimalOnly
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import dev.tint.MenuSwatches
 import dev.tint.MenuDivider
 import dev.tint.MenuItem
@@ -72,7 +75,8 @@ private val kinds: List<Pair<String, TintIcon>> = listOf(
 @Composable
 fun CreateSheet(state: AppState) {
     val c = Tint.colors
-    var name by rememberSaveable { mutableStateOf("") }
+    val nameState = rememberTextFieldState()
+    val name = nameState.text.toString()
     var kind by rememberSaveable { mutableIntStateOf(0) }
     var hue by rememberSaveable { mutableFloatStateOf(265f) }
     var remind by rememberSaveable { mutableStateOf(false) }
@@ -81,7 +85,7 @@ fun CreateSheet(state: AppState) {
     var pm by rememberSaveable { mutableStateOf(false) }
     var every by rememberSaveable { mutableIntStateOf(1) }
     var tried by rememberSaveable { mutableStateOf(false) }
-    fun close() { state.createOpen = false; name = ""; tried = false }
+    fun close() { state.createOpen = false; nameState.clearText(); tried = false }
     fun create() {
         tried = true
         if (name.isBlank()) return
@@ -95,7 +99,7 @@ fun CreateSheet(state: AppState) {
         action = { TextButton("Create", ::create) },
     ) {
         OutlinedField(
-            "Name", name, { name = it },
+            "Name", nameState,
             placeholder = "What is it?",
             error = if (tried && name.isBlank()) "Give it a name first" else null,
             helper = "You can rename it any time",
@@ -148,7 +152,8 @@ private val currencies = listOf(SelectOption("EUR", "Euro", "€"), SelectOption
 @Composable
 fun PaySheet(state: AppState) {
     val c = Tint.colors
-    var amount by rememberSaveable { mutableStateOf("84.60") }
+    val amountState = rememberTextFieldState("84.60")
+    val amount = amountState.text.toString()
     var cur by rememberSaveable { mutableStateOf("EUR") }
     var people by rememberSaveable { mutableIntStateOf(3) }
     var paid by remember { mutableStateOf(false) }
@@ -166,7 +171,7 @@ fun PaySheet(state: AppState) {
     }
     FullScreenSheet(visible = state.payOpen, title = "Split a bill", onClose = { state.payOpen = false }) {
         OutlinedField(
-            "Amount", amount, { amount = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(9) },
+            "Amount", amountState, inputTransformation = decimalOnly(9),
             prefix = sym, keyboardType = KeyboardType.Decimal,
             error = if (total == null) "Enter an amount like 24.50" else null,
             background = c.sheet,

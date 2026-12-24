@@ -1,5 +1,6 @@
 package dev.tint.reference
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import dev.tint.StackColumn
 import dev.tint.PopupMenu
 import dev.tint.MenuItem
@@ -70,7 +71,8 @@ import java.util.Locale
 @Composable
 fun TodayScreen(state: AppState) {
     val c = Tint.colors
-    var query by rememberSaveable { mutableStateOf("") }
+    val queryState = rememberTextFieldState()
+    val query = queryState.text.toString()
     var searching by rememberSaveable { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
@@ -109,7 +111,7 @@ fun TodayScreen(state: AppState) {
             item(key = "head") {
                 ExpandingSearch(
                     title = "Today", subtitle = today, titleStyle = Tint.type.largeTitle,
-                    query = query, onQuery = { query = it },
+                    query = queryState,
                     expanded = searching, onExpandedChange = { searching = it },
                     modifier = Modifier.padding(bottom = 10.dp),
                     actions = {

@@ -1,5 +1,7 @@
 package dev.tint.reference
 
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import dev.tint.StackColumn
 import dev.tint.pressable
 import dev.tint.PopupMenu
@@ -86,7 +88,7 @@ import kotlinx.coroutines.launch
 fun ThingPage(state: AppState, id: Int) {
     val c = Tint.colors
     val t = state.thing(id)
-    var newTask by rememberSaveable { mutableStateOf("") }
+    val newTask = rememberTextFieldState()
     Page(
         title = t?.title ?: "Gone",
         onBack = { state.pop() },
@@ -116,13 +118,15 @@ fun ThingPage(state: AppState, id: Int) {
         item(key = "tasks") {
             StackColumn(t.tasks.size, footer = {
                 Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedField("New task", newTask, { newTask = it }, Modifier.weight(1f), placeholder = "Add a step", background = c.surface)
-                    IconButton(Icons.Plus, "Add task", {
-                        if (newTask.isNotBlank()) {
-                            state.update(id) { it.copy(tasks = it.tasks + Task(newTask.trim())) }
-                            newTask = ""
+                    val add = {
+                        val text = newTask.text.toString().trim()
+                        if (text.isNotEmpty()) {
+                            state.update(id) { it.copy(tasks = it.tasks + Task(text)) }
+                            newTask.clearText()
                         }
-                    }, filled = true, modifier = Modifier.padding(top = 8.dp))
+                    }
+                    OutlinedField("New task", newTask, Modifier.weight(1f), placeholder = "Add a step", onSubmit = add, background = c.surface)
+                    IconButton(Icons.Plus, "Add task", add, filled = true, modifier = Modifier.padding(top = 8.dp))
                 }
             }) { i ->
                 val task = t.tasks[i]
@@ -341,7 +345,7 @@ fun ChatPage(state: AppState) {
             Bubble(false, "Want me to book it for the 12th to the 18th?"),
         )
     }
-    var draft by rememberSaveable { mutableStateOf("") }
+    val draft = rememberTextFieldState()
     var menu by rememberSaveable { mutableStateOf(false) }
     var muted by rememberSaveable { mutableStateOf(false) }
     var held by remember { mutableStateOf<Int?>(null) }
@@ -413,23 +417,23 @@ fun ChatPage(state: AppState) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(Modifier.weight(1f).height(48.dp).clip(Tint.shapes.field).background(c.surface2).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
-                if (draft.isEmpty()) Text("Message", style = Tint.type.body, color = c.ink3)
+                if (draft.text.isEmpty()) Text("Message", style = Tint.type.body, color = c.ink3)
                 BasicTextField(
-                    draft, { draft = it }, singleLine = true,
+                    state = draft, lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
                     textStyle = Tint.type.body.copy(color = c.ink), cursorBrush = SolidColor(c.accent),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Message" },
                 )
             }
             Button("Send", {
-                if (draft.isNotBlank()) {
-                    bubbles.add(Bubble(true, draft.trim()))
-                    draft = ""
+                if (draft.text.isNotBlank()) {
+                    bubbles.add(Bubble(true, draft.text.toString().trim()))
+                    draft.clearText()
                     scope.launch {
                         kotlinx.coroutines.delay(900)
                         bubbles.add(Bubble(false, "Booked! Sending the details now."))
                     }
                 }
-            }, icon = Icons.Send, small = true, enabled = draft.isNotBlank())
+            }, icon = Icons.Send, small = true, enabled = draft.text.isNotBlank())
         }
     }
 }

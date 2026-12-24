@@ -38,6 +38,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -78,14 +88,17 @@ import kotlin.math.roundToInt
 @Composable
 fun OutlinedField(
     label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     placeholder: String = "",
     prefix: String? = null,
     helper: String? = null,
     error: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
+    /** Filters or limits what can be typed, such as [decimalOnly]. */
+    inputTransformation: InputTransformation? = null,
+    /** Runs on the keyboard's Done key; the key shows Done when this is set. */
+    onSubmit: (() -> Unit)? = null,
     /** The colour behind the field, so the label's cut-out matches it. */
     background: Color = Tint.colors.bg,
 ) {
@@ -109,15 +122,16 @@ fun OutlinedField(
             ) {
                 if (prefix != null) Text(prefix, style = Tint.type.body.copy(fontSize = Tint.type.bodyStrong.fontSize), color = c.ink2, modifier = Modifier.padding(end = 4.dp))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, style = Tint.type.body, color = c.ink3)
+                    if (state.text.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, style = Tint.type.body, color = c.ink3)
                     BasicTextField(
-                        value = value,
-                        onValueChange = onValueChange,
-                        singleLine = true,
+                        state = state,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        inputTransformation = inputTransformation,
                         interactionSource = source,
                         textStyle = Tint.type.body.copy(color = c.ink, fontSize = Tint.type.body.fontSize),
                         cursorBrush = SolidColor(c.accent),
-                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = if (onSubmit != null) ImeAction.Done else ImeAction.Default),
+                        onKeyboardAction = onSubmit?.let { submit -> KeyboardActionHandler { submit() } },
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                     )
                 }
@@ -139,8 +153,8 @@ fun OutlinedField(
 @Composable
 fun ExpandingSearch(
     title: String,
-    query: String,
-    onQuery: (String) -> Unit,
+    /** What is typed; closing the search clears it. */
+    query: TextFieldState,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -172,17 +186,18 @@ fun ExpandingSearch(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (expanded) {
-                IconButton(Icons.Back, "Close search", { onQuery(""); onExpandedChange(false) })
+                IconButton(Icons.Back, "Close search", { query.clearText(); onExpandedChange(false) })
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Search your things", style = Tint.type.body, color = c.ink3, maxLines = 1)
+                    if (query.text.isEmpty()) Text("Search your things", style = Tint.type.body, color = c.ink3, maxLines = 1)
                     BasicTextField(
-                        value = query, onValueChange = onQuery, singleLine = true,
+                        state = query, lineLimits = TextFieldLineLimits.SingleLine,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         textStyle = Tint.type.body.copy(color = c.ink),
                         cursorBrush = SolidColor(c.accent),
                         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search" },
                     )
                 }
-                if (query.isNotEmpty()) IconButton(Icons.Close, "Clear", { onQuery("") })
+                if (query.text.isNotEmpty()) IconButton(Icons.Close, "Clear", { query.clearText() })
                 androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
             } else {
                 IconButton(Icons.Search, "Search", { onExpandedChange(true) }, size = 52.dp)
@@ -405,18 +420,28 @@ private fun StepButton(icon: TintIcon, desc: String, enabled: Boolean, onClick: 
 @Composable
 fun TimeInput(hour: Int, minute: Int, pm: Boolean, onChange: (h: Int, m: Int, pm: Boolean) -> Unit, modifier: Modifier = Modifier) {
     val c = Tint.colors
-    var hText by remember(hour) { mutableStateOf(hour.toString()) }
-    var mText by remember(minute) { mutableStateOf(minute.toString().padStart(2, '0')) }
+    val hState = remember { TextFieldState(hour.toString()) }
+    val mState = remember { TextFieldState(minute.toString().padStart(2, '0')) }
+    val latest by rememberUpdatedState(Triple(hour, minute, pm))
+    val change by rememberUpdatedState(onChange)
+    // Typing a valid hour or minute reports it; a half-typed or empty box waits.
+    LaunchedEffect(hState, mState) {
+        launch { snapshotFlow { hState.text.toString() }.collect { t -> t.toIntOrNull()?.takeIf { it in 1..12 && it != latest.first }?.let { change(it, latest.second, latest.third) } } }
+        snapshotFlow { mState.text.toString() }.collect { t -> t.toIntOrNull()?.takeIf { it in 0..59 && it != latest.second }?.let { change(latest.first, it, latest.third) } }
+    }
+    // A change from outside (another control, a reset) shows in the boxes.
+    LaunchedEffect(hour) { if (hState.text.toString().toIntOrNull() != hour) hState.setTextAndPlaceCursorAtEnd(hour.toString()) }
+    LaunchedEffect(minute) { if (mState.text.toString().toIntOrNull() != minute) mState.setTextAndPlaceCursorAtEnd(minute.toString().padStart(2, '0')) }
     val box = TextStyle(fontFamily = Tint.type.display, fontWeight = Tint.type.bigNumber.fontWeight, fontSize = Tint.type.pageTitle.fontSize, color = c.ink, textAlign = TextAlign.Center)
     @Composable
-    fun Field(text: String, desc: String, caption: String, onText: (String) -> Unit) {
+    fun Field(state: TextFieldState, desc: String, caption: String) {
         val source = remember { MutableInteractionSource() }
         val focused by source.collectIsFocusedAsState()
         val bg by animateColorAsState(if (focused) c.accent else c.surface2, label = "tb")
         Column(horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(80.dp, 72.dp).clip(RoundedCornerShape(18.dp)).background(bg), contentAlignment = Alignment.Center) {
                 BasicTextField(
-                    value = text, onValueChange = { onText(it.filter(Char::isDigit).take(2)) }, singleLine = true,
+                    state = state, inputTransformation = digitsOnly(2), lineLimits = TextFieldLineLimits.SingleLine,
                     interactionSource = source,
                     textStyle = box.copy(color = if (focused) c.onAccent else c.ink),
                     cursorBrush = SolidColor(if (focused) c.onAccent else c.accent),
@@ -428,9 +453,9 @@ fun TimeInput(hour: Int, minute: Int, pm: Boolean, onChange: (h: Int, m: Int, pm
         }
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
-        Field(hText, "Hour", "Hour") { t -> hText = t; t.toIntOrNull()?.takeIf { it in 1..12 }?.let { onChange(it, minute, pm) } }
+        Field(hState, "Hour", "Hour")
         Text(":", style = box, modifier = Modifier.height(72.dp).padding(top = 8.dp))
-        Field(mText, "Minutes", "Minute") { t -> mText = t; t.toIntOrNull()?.takeIf { it in 0..59 }?.let { onChange(hour, it, pm) } }
+        Field(mState, "Minutes", "Minute")
         Column(
             Modifier.padding(start = 4.dp).size(52.dp, 72.dp).clip(RoundedCornerShape(14.dp)).border(1.5.dp, c.line2, RoundedCornerShape(14.dp)),
         ) {

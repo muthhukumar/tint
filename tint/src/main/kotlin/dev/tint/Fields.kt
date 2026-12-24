@@ -173,6 +173,13 @@ fun digitsOnly(length: Int): InputTransformation = InputTransformation {
     if (digits != toString()) replace(0, this.length, digits)
 }.then(InputTransformation.maxLengthTrim(length))
 
+/** Keeps a decimal amount: digits and one separator (a dot or a comma), at most [maxLength] characters. */
+fun decimalOnly(maxLength: Int = 9): InputTransformation = InputTransformation {
+    var sep = false
+    val kept = toString().filter { ch -> ch.isDigit() || ((ch == '.' || ch == ',') && !sep).also { if (it) sep = true } }
+    if (kept != toString()) replace(0, this.length, kept)
+}.then(InputTransformation.maxLengthTrim(maxLength))
+
 /**
  * A one-time code in one capsule (picked: Capsule): typed digits sit in a row, empty places are
  * dots and the next place blinks. It offers SMS codes from the keyboard. [onComplete] runs once
