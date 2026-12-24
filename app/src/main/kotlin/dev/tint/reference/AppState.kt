@@ -1,6 +1,7 @@
 package dev.tint.reference
 
 import dev.tint.MorphClose
+import dev.tint.TopBarStyle
 import dev.tint.ReorderStyle
 import dev.tint.ChoiceStyle
 import dev.tint.PermissionStyle
@@ -188,6 +189,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
             choice = e("choice", d.choice, ChoiceStyle.entries.toTypedArray()),
             reorder = e("reorder", d.reorder, ReorderStyle.entries.toTypedArray()),
             morphClose = e("morphClose", d.morphClose, MorphClose.entries.toTypedArray()),
+            topBar = e("topBar", d.topBar, TopBarStyle.entries.toTypedArray()),
         )
     }
 
@@ -210,6 +212,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
             .putString("choice", c.choice.name)
             .putString("reorder", c.reorder.name)
             .putString("morphClose", c.morphClose.name)
+            .putString("topBar", c.topBar.name)
             .apply()
     }
 

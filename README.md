@@ -8,7 +8,7 @@ A design system for Android (Compose), and a reference app that uses every part 
 
 ## The design in one paragraph
 
-Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the picks locked after round 3. Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
+Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the user's locked picks (rounds 3–5, listed in `design/BRIEF.md`). Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
 
 ## Using the library
 
@@ -30,7 +30,7 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs (`motionFor`) |
 | `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme. `TintIcon(name, paths)` draws an app's own icon the same way |
 | `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons (Solid, Soft, Outline; a loading state), switch, segmented, chips, avatar, hue mark |
-| `Structure.kt` | Page with a collapsing title, `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
+| `Structure.kt` | Page with a collapsing title and a top bar in four styles (`TopBarStyle`: Solid, Fade, Float, Tuck), `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
 | `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists; the pinned capsule that names the section under the top bar |
 | `Menu.kt` | `PopupMenu` anchored to the thing pressed (items, dividers, a choice row, colour swatches); `rememberMenuAnchor` |
 | `Overlays.kt` | Heads-up notice (Pill) with Undo that swipes away, full-screen sheet, bottom dialog, action sheet, pull to refresh |
@@ -74,7 +74,7 @@ DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text
 Tint is published as `dev.tint:tint` to GitHub Packages (private). The app depends on the published version, `tint` in `gradle/libs.versions.toml`, the way any other app does; `-PtintLocal` switches it to the `tint/` sources (the scripts above pass it).
 
 - **Release Tint:** bump `tint` in `gradle/libs.versions.toml` and push to main. CI tests and publishes that version, makes the release `tint-v<version>` with the AAR, then builds the APK against it. A version can be published only once.
-- **Use it in another app:** add the repository and the dependency.
+- **Use it in another app:** add the repository and the dependency. Parcel's `settings.gradle.kts` is a complete, tested example (token from `TINT_PACKAGES_TOKEN`, `gpr.key` or `gh`, and `-PtintLocal`); the `tint` agent skill walks through it.
 
   ```kotlin
   // settings.gradle.kts, in dependencyResolutionManagement.repositories
@@ -83,7 +83,7 @@ Tint is published as `dev.tint:tint` to GitHub Packages (private). The app depen
       credentials { username = "muthhukumar"; password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").get() }
   }
   // app/build.gradle.kts
-  implementation("dev.tint:tint:0.2.0")
+  implementation("dev.tint:tint:1.2.0")   // the `tint` version in gradle/libs.versions.toml
   ```
 
   Reading the package needs a token with `read:packages`: locally `gh auth refresh -h github.com -s read:packages` (this repo's settings read `gh auth token`); in another repo's CI, a classic token with `read:packages` saved as a secret.

@@ -54,6 +54,7 @@ import dev.tint.Text
 import dev.tint.TextButton
 import dev.tint.Tint
 import dev.tint.TintConfig
+import dev.tint.TopBarStyle
 import dev.tint.morphOrigin
 import dev.tint.moved
 import dev.tint.surface
@@ -75,9 +76,12 @@ private val SPECS = listOf(
     PickSpec("Reorder list", ReorderStyle.entries, { it.reorder }, { copy(reorder = it) }),
 )
 
-/** The line to paste back: every round-5 component and the variant chosen now. */
+/** Round 6 (24 December): the top bar once a page scrolls under it. Solid is the old look, kept to compare. */
+private val TOP_BAR = PickSpec("Top bar", TopBarStyle.entries, { it.topBar }, { copy(topBar = it) })
+
+/** The line to paste back: the round-6 pick, then every round-5 component, as chosen now. */
 internal fun picksLine(c: TintConfig): String =
-    "Tint picks, round 5: " + SPECS.joinToString(", ") { "${it.name} ${it.chosen(c)}" } + "."
+    "Tint picks, round 6: ${TOP_BAR.name} ${TOP_BAR.chosen(c)}. Round 5: " + SPECS.joinToString(", ") { "${it.name} ${it.chosen(c)}" } + "."
 
 /**
  * Round 5 (24 December): seven components, three new variants each, tried live. A choice applies
@@ -85,6 +89,21 @@ internal fun picksLine(c: TintConfig): String =
  */
 fun LazyListScope.roundFivePicks(state: AppState) {
     item(key = "p-head") { PicksHeader(state) }
+    item(key = "p-topbar") {
+        Pick(state, TOP_BAR, "Scroll this page a little to see the bar. Fade dissolves rows under it, Float turns it into a capsule like the dock, Tuck slides it away as you scroll down and brings it back when you scroll up. Every page follows the pick.") {
+            Text("Pages with buttons in the bar", style = Tint.type.caption, color = Tint.colors.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button("Calendar", { state.push(Route.Calendar) }, kind = ButtonKind.Secondary, small = true, icon = Icons.Calendar)
+                Button("Insights", { state.push(Route.Insights) }, kind = ButtonKind.Secondary, small = true, icon = Icons.Chart)
+            }
+        }
+    }
+    item(key = "p-head5") {
+        Column(Modifier.padding(top = 8.dp)) {
+            Heading("Round 5")
+            Text("All seven are picked and are the defaults now. The switches stay so you can compare.", style = Tint.type.caption, color = Tint.colors.ink2, modifier = Modifier.padding(start = 2.dp))
+        }
+    }
     item(key = "p-close") {
         Pick(state, SPECS[0], "Open the card, then go back: try the arrow at the top and a back swipe.", bare = true) {
             val t = state.things.first()
@@ -183,8 +202,8 @@ private fun PicksHeader(state: AppState) {
     val scope = rememberCoroutineScope()
     val line = picksLine(state.config)
     Column(Modifier.padding(top = 8.dp)) {
-        Heading("Round 5")
-        Text("All seven are picked and are the defaults now. The switches stay so you can compare; Copy picks gives the line for what’s on.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
+        Heading("Round 6")
+        Text("New: how the top bar looks once a page scrolls. Solid is how it looked until now. Copy picks gives the line for what’s on.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
         Column(Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).padding(16.dp)) {
             Text(line, style = Tint.type.caption, color = c.ink)
             Button("Copy picks", {

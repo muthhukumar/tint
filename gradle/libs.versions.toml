@@ -1,7 +1,7 @@
 [versions]
 # Tint, the library in tint/. The app builds against this published version; bump it to release
 # (CI publishes dev.tint:tint:<tint> to GitHub Packages before it builds the APK).
-tint = "1.2.0"
+tint = "1.3.0"
 agp = "9.5.3"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
