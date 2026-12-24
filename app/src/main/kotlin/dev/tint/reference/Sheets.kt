@@ -1,5 +1,9 @@
 package dev.tint.reference
 
+import dev.tint.MenuSwatches
+import dev.tint.MenuDivider
+import dev.tint.MenuItem
+import dev.tint.PopupMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -205,12 +209,12 @@ fun LockSheet(state: AppState) {
     }
 }
 
-/* ---------------- hold menu for a thing (action sheet) ---------------- */
+/* ---------------- menu for a thing: opens from the card, row or ⋮ that was pressed ---------------- */
 
 @Composable
 fun ThingMenu(state: AppState) {
     val id = state.menuFor
-    // Keep the last thing so the sheet can animate out after it is closed.
+    // Keep the last thing so the menu can animate out after it is closed.
     var last by remember { mutableStateOf<Thing?>(null) }
     val t = id?.let { state.thing(it) }
     if (t != null) last = t
@@ -220,41 +224,25 @@ fun ThingMenu(state: AppState) {
         val top = state.stack.last().route
         if (top is Route.ThingPage && top.id == thingId) state.pop()
     }
-    ActionSheet(
-        visible = t != null,
-        onDismiss = ::close,
-        header = shown?.let { s ->
-            {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HueMark(s.hue, s.icon)
-                    Column {
-                        Text(s.title, style = Tint.type.rowStrong)
-                        Text(s.detail, style = Tint.type.caption, color = Tint.colors.ink2)
-                    }
-                }
+    PopupMenu(expanded = t != null, onDismiss = ::close, anchor = state.menuAnchor) {
+        if (shown == null) return@PopupMenu
+        val onPage = state.stack.last().route == Route.ThingPage(shown.id)
+        if (!onPage) MenuItem("Open", Icons.Open) { close(); state.push(Route.ThingPage(shown.id)) }
+        MenuItem(if (shown.pinned) "Unpin" else "Pin", Icons.Pin) { state.update(shown.id) { it.copy(pinned = !it.pinned) }; close() }
+        MenuItem("Duplicate", Icons.Copy) { close(); state.create("${shown.title} copy", shown.kind, shown.hue, shown.icon) }
+        MenuDivider()
+        MenuSwatches(Sample.hues, shown.hue, { h -> state.update(shown.id) { it.copy(hue = h) } })
+        MenuDivider()
+        MenuItem("Archive", Icons.Archive) { close(); leavePageIfOpen(shown.id); state.archive(shown.id) }
+        MenuItem("Delete", Icons.Trash, danger = true) {
+            close(); leavePageIfOpen(shown.id)
+            val i = state.things.indexOfFirst { it.id == shown.id }
+            if (i >= 0) {
+                val removed = state.things.removeAt(i)
+                state.notices.show("Deleted", removed.title, removed.hue, Icons.Trash) { state.things.add(i.coerceAtMost(state.things.size), removed) }
             }
-        },
-        hues = Sample.hues,
-        selectedHue = shown?.hue,
-        onHue = { h -> shown?.let { s -> state.update(s.id) { it.copy(hue = h) } } },
-        actions = if (shown == null) emptyList() else listOf(
-            SheetAction("Open", Icons.Open) { close(); if (state.stack.last().route != Route.ThingPage(shown.id)) state.push(Route.ThingPage(shown.id)) },
-            SheetAction(if (shown.pinned) "Unpin" else "Pin", Icons.Pin) { state.update(shown.id) { it.copy(pinned = !it.pinned) }; close() },
-            SheetAction("Duplicate", Icons.Copy) {
-                close()
-                state.create("${shown.title} copy", shown.kind, shown.hue, shown.icon)
-            },
-            SheetAction("Archive", Icons.Archive) { close(); leavePageIfOpen(shown.id); state.archive(shown.id) },
-            SheetAction("Delete", Icons.Trash, danger = true) {
-                close(); leavePageIfOpen(shown.id)
-                val i = state.things.indexOfFirst { it.id == shown.id }
-                if (i >= 0) {
-                    val removed = state.things.removeAt(i)
-                    state.notices.show("Deleted", removed.title, removed.hue, Icons.Trash) { state.things.add(i.coerceAtMost(state.things.size), removed) }
-                }
-            },
-        ),
-    )
+        }
+    }
 }
 
 /* ---------------- sign out (bottom dialog) ---------------- */

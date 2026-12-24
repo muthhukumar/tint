@@ -1530,9 +1530,9 @@ const CG=[
  {k:'c_notice',sec:3,n:'Heads-up notice',apps:'Redesign, from your 24 December review',o:[['tint','Tinted','The notice takes the colour of the thing it is about, with a solid Undo button.'],['pill','Pill','One short line in a small capsule under the camera. The quietest option.'],['count','Countdown','A neutral card whose Undo button has a ring that drains while you can still undo.']]},
  {k:'c_profile',sec:3,n:'Profile header',apps:'Redesign, from your 24 December review',o:[['center','Centred','A big avatar with a ring in your colour, your name under it and three small counts. Edit sits on the avatar.'],['glow','Glow card','A card with a soft wash of your colour, and a full-width Edit profile button.'],['head','Big name','Your name is the page title, the avatar sits on the right, and three coloured tiles show your counts.']]}
 ];
-const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'chip',menu:'sheet',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
+const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'chip',menu:'popup',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
   sheet:'full',notice:'banner',home:'feature',card:'quiet',rows:'grouped',tint:'soft',shape:'capsule',type:'mix',
-  c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal',c_notice:'tint',c_profile:'center'};
+  c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal',c_notice:'pill',c_profile:'center'};
 let P={...DEF};try{Object.assign(P,JSON.parse(st.get('tint4-picks','{}')))}catch(e){}
 // Edge accents were withdrawn on 2026-12-24: no left strips anywhere.
 if(P.qa==='edge')P.qa='chip';if(P.c_alert==='edge')P.c_alert='chip';
@@ -1870,7 +1870,7 @@ markLast();
 const LS={field:{name:'Ari Rowan',amt:'1850'},q:'',cur:'USD',chips:new Set(['work','money']),tab:0,sl:25,st:3,tm:{h:7,m:30,pm:1,mode:'h'},pin:'',al:new Set(),empty:0,perm:0,bdg:{inbox:3,chat:12,bell:1,upd:1},ring:72,chart:6,cal:23,tmr:{left:1500,total:1500,run:0},fl:{i:0,shown:0},task:new Set([3])};
 const LR={};
 const fadeIn=(e,i=0)=>e.animate([{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:SP.d,easing:SP.e,delay:i*30,fill:'backwards'});
-function renderLab(){const secs=['Inputs','Feedback and progress','Data and content','New for you to pick (24 December)'];
+function renderLab(){const secs=['Inputs','Feedback and progress','Data and content','Picked 24 December'];
   $('labG').innerHTML=secs.map((s,si)=>`<p class="lgrp">${s}</p><div class="cg">${CG.filter(c=>c.sec===si).map(c=>{const i=c.o.findIndex(o=>o[0]===P[c.k]);
     return `<article class="cc" id="cc-${c.k}"><div class="cch"><h3>${c.n}</h3><small>${c.apps}</small></div><div class="cd cd-${c.k}" data-cd="${c.k}"></div><div class="sg" data-cv="${c.k}" style="--n:${c.o.length};--i:${i}"><span class="th"></span>${c.o.map(o=>`<button data-v="${o[0]}" class="${o[0]===P[c.k]?'on':''}">${o[1]}</button>`).join('')}</div><p class="ccd">${esc(c.o[i][2])}</p></article>`}).join('')}</div>`).join('');
   CG.forEach(c=>drawC(c.k,false))}

@@ -1,5 +1,10 @@
 package dev.tint.reference
 
+import dev.tint.IconButton
+import dev.tint.MenuChoice
+import dev.tint.MenuDivider
+import dev.tint.MenuItem
+import dev.tint.PopupMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -132,6 +137,26 @@ fun ComponentsPage(state: AppState) {
                     if (shown) InlineMessage("Sync paused", "You’re offline. Changes will upload when you’re back.", MessageKind.Warning, action = "Try again", onAction = { state.notices.show("Still offline", null, 75f, Icons.Warn) }, onDismiss = { shown = false })
                     InlineMessage("Backup complete", "All 214 items are safe.", MessageKind.Success)
                     InlineMessage("Card declined", "Check the number or use another card.", MessageKind.Error)
+                }
+            }
+        }
+        item(key = "menu") {
+            Demo("Popup menu", "Anchored") {
+                var open by rememberSaveable { mutableStateOf(false) }
+                var sort by rememberSaveable { mutableIntStateOf(0) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Opens from the button, never from the bottom.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.weight(1f))
+                    Box {
+                        IconButton(Icons.More, "Open menu", { open = true }, filled = true)
+                        PopupMenu(expanded = open, onDismiss = { open = false }) {
+                            MenuChoice("Sort", listOf("Recent", "A–Z"), sort, { sort = it })
+                            MenuDivider()
+                            MenuItem("Rename", Icons.Pen) { open = false; state.notices.show("Rename", "From the menu", c.userHue, Icons.Pen) }
+                            MenuItem("Pin", Icons.Pin) { open = false; state.notices.show("Pinned", "From the menu", c.userHue, Icons.Pin) }
+                            MenuDivider()
+                            MenuItem("Delete", Icons.Trash, danger = true) { open = false; state.notices.show("Nothing deleted", "It’s a demo", 25f, Icons.Trash) }
+                        }
+                    }
                 }
             }
         }

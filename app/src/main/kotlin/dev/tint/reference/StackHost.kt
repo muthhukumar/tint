@@ -3,6 +3,7 @@ package dev.tint.reference
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,8 +39,9 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
     val holder = rememberSaveableStateHolder()
     val motion = Tint.motion
     val scope = rememberCoroutineScope()
-    // How far each entry has entered: 0 = off screen right, 1 = in place.
-    val enter = remember { mutableStateMapOf<Long, Animatable<Float, *>>() }
+    // How far each entry has entered: 0 = off screen right, 1 = in place. A plain map: each
+    // Animatable's value is state already, and the map is filled during composition (below).
+    val enter = remember { HashMap<Long, Animatable<Float, AnimationVector1D>>() }
     var leaving by remember { mutableStateOf<Entry?>(null) }
     var back by remember { mutableFloatStateOf(0f) }
     var backEdgeLeft by remember { mutableStateOf(true) }
@@ -48,10 +49,10 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
     val entries = state.stack.toList()
     val top = entries.last()
 
-    LaunchedEffect(top.id) {
-        val a = enter.getOrPut(top.id) { Animatable(if (entries.size == 1) 1f else 0f) }
-        a.animateTo(1f, motion.page())
-    }
+    // Created while composing, not in the effect: otherwise the first frame after a push has no
+    // entry yet, draws the new page fully in place, then snaps it off screen (the flicker).
+    val topEnter = enter.getOrPut(top.id) { Animatable(if (entries.size == 1) 1f else 0f) }
+    LaunchedEffect(top.id) { topEnter.animateTo(1f, motion.page()) }
 
     fun popAnimated(from: Float) {
         if (state.stack.size < 2) return

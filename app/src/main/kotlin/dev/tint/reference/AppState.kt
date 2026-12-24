@@ -53,9 +53,16 @@ object Sample {
     val messages = listOf(
         Message(1, "Maya Chen", "MC", 35f, "Flat in Alfama", "Found one with a terrace, €96 a night. Want me to book?", "9:41", today = true, unread = true),
         Message(2, "Run club", "RC", 150f, "Saturday long run", "We meet 8:00 at the bridge. Bring water, it'll be warm.", "8:15", today = true, unread = true, mention = true),
+        Message(6, "Maya Chen", "MC", 35f, "Tram tickets", "The 24-hour pass is €6.80. I'll grab three.", "7:52", today = true, unread = false),
         Message(3, "Jonas", "JB", 265f, "Shelves", "The boards arrive Thursday between 10 and 2.", "Yesterday", today = false, unread = false),
+        Message(7, "Run club", "RC", 150f, "New route", "Trying the river loop next week, 9K with one hill.", "Yesterday", today = false, unread = false),
         Message(4, "Ana Ruiz", "AR", 320f, "Book swap", "I finished Piranesi, it was so good. Bringing it Friday.", "Mon", today = false, unread = false, mention = true),
+        Message(8, "Jonas", "JB", 265f, "Brackets", "Get the black ones, the brass looked odd with oak.", "Mon", today = false, unread = false),
+        Message(9, "Maya Chen", "MC", 35f, "Dinner plan", "Taberna takes bookings for 8 or 9:30. Which one?", "Mon", today = false, unread = false),
         Message(5, "Bank", "BK", 200f, "Monthly summary", "Your March statement is ready to view.", "Sun", today = false, unread = false),
+        Message(10, "Ana Ruiz", "AR", 320f, "Next pick", "How about Klara and the Sun for April?", "Sat", today = false, unread = false),
+        Message(11, "Bank", "BK", 200f, "Savings goal", "You moved €200 to Holiday. 64% of the way there.", "Fri", today = false, unread = false),
+        Message(12, "Run club", "RC", 150f, "Kit order", "Club shirts are in. Pick yours up on Saturday.", "Thu", today = false, unread = false),
     )
 
     val hues = listOf(35f, 85f, 150f, 200f, 265f, 320f)
@@ -92,6 +99,26 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var createOpen by mutableStateOf(false)
     var payOpen by mutableStateOf(false)
     var menuFor by mutableStateOf<Int?>(null)
+    /** Where the thing menu opens from (window pixels); null opens it near the top. */
+    var menuAnchor by mutableStateOf<androidx.compose.ui.unit.IntRect?>(null)
+    fun openMenu(id: Int, anchor: androidx.compose.ui.unit.IntRect?) { menuAnchor = anchor; menuFor = id }
+
+    /* --- profile and inbox preferences (saved) --- */
+    var profileName by mutableStateOf(prefs.getString("profileName", null) ?: "Sam Rivera")
+        private set
+    fun rename(name: String) { val n = name.trim().ifEmpty { "Sam Rivera" }; profileName = n; prefs.edit().putString("profileName", n).apply() }
+    /** 0 = by day, 1 = by sender. */
+    var inboxGroup by mutableStateOf(prefs.getInt("inboxGroup", 0))
+        private set
+    fun groupInbox(by: Int) { inboxGroup = by; prefs.edit().putInt("inboxGroup", by).apply() }
+    fun markAllRead() {
+        val n = messages.count { it.unread }
+        if (n == 0) return
+        val before = messages.toList()
+        messages.indices.forEach { i -> if (messages[i].unread) messages[i] = messages[i].copy(unread = false) }
+        notices.show("All read", if (n == 1) "1 message" else "$n messages", userHueForNotices, Icons.Check) { messages.clear(); messages.addAll(before) }
+    }
+    private val userHueForNotices get() = config.userHue
     var signOutOpen by mutableStateOf(false)
     var lockOpen by mutableStateOf(false)
 

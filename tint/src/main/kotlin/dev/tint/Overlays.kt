@@ -1,5 +1,6 @@
 package dev.tint
 
+import androidx.compose.foundation.border
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -95,7 +96,11 @@ class NoticeState {
     }
 }
 
-/** A heads-up card that drops in from the top, with an optional Undo. Place it last in a Box. */
+/**
+ * Heads-up notice, "Pill" style (picked 2026-12-24): a small capsule just under the camera with
+ * the thing's colour chip, a short title, an optional muted detail and Undo. It drops in and
+ * settles without overshoot, swelling slightly into place. Place it last in a Box.
+ */
 @Composable
 fun BoxScope.NoticeHost(state: NoticeState) {
     val c = Tint.colors
@@ -110,34 +115,41 @@ fun BoxScope.NoticeHost(state: NoticeState) {
     }
     AnimatedVisibility(
         visible = n != null,
-        modifier = Modifier.align(Alignment.TopCenter),
-        enter = slideInVertically(Tint.motion.page()) { -it * 2 },
-        exit = slideOutVertically(Tint.motion.page()) { -it * 2 },
+        modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 6.dp, start = 16.dp, end = 16.dp),
+        enter = slideInVertically(Tint.motion.page()) { -it * 2 } + fadeIn(tween(160)) + scaleIn(Tint.motion.page(), initialScale = .9f),
+        exit = slideOutVertically(Tint.motion.page()) { -it * 2 } + fadeOut(tween(140)),
     ) {
         val s = shown ?: return@AnimatedVisibility
         val p = c.hue(s.hue)
         Row(
             Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(8.dp)
-                .fillMaxWidth()
-                .shadow(24.dp, RoundedCornerShape(24.dp))
-                .clip(RoundedCornerShape(24.dp))
+                .shadow(20.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(CircleShape)
                 .background(c.elevated)
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .padding(12.dp),
+                .border(1.dp, c.line, CircleShape)
+                .padding(start = 7.dp, end = if (s.undo != null) 6.dp else 16.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) {
-                Icon(s.icon, tint = p.accent, size = 19.dp)
-            }
-            Column(Modifier.weight(1f)) {
-                Text("Tint · now", style = Tint.type.label.copy(fontSize = Tint.type.label.fontSize * .92f), color = c.ink3)
+            // The words are read as one live announcement; Undo stays its own button.
+            Row(
+                Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                Box(Modifier.size(30.dp).clip(CircleShape).background(p.surface2), contentAlignment = Alignment.Center) {
+                    Icon(s.icon, tint = p.accent, size = 16.dp)
+                }
                 Text(s.title, style = Tint.type.rowStrong, maxLines = 1)
-                if (s.subtitle != null) Text(s.subtitle, style = Tint.type.caption, color = c.ink2, maxLines = 1)
+                if (s.subtitle != null) Text(s.subtitle, style = Tint.type.caption, color = c.ink2, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
             }
-            if (s.undo != null) Button("Undo", onClick = { s.undo.invoke(); state.dismiss(s.id) }, kind = ButtonKind.Secondary, small = true)
+            if (s.undo != null) Box(
+                Modifier
+                    .clip(CircleShape)
+                    .background(c.surface2)
+                    .pressable(scale = .92f, role = androidx.compose.ui.semantics.Role.Button) { s.undo.invoke(); state.dismiss(s.id) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) { Text("Undo", style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink) }
         }
     }
 }

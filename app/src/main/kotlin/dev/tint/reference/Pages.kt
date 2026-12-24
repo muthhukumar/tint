@@ -1,5 +1,7 @@
 package dev.tint.reference
 
+import dev.tint.StackColumn
+import dev.tint.rememberMenuAnchor
 import dev.tint.RollingText
 import dev.tint.appear
 import androidx.compose.foundation.background
@@ -80,7 +82,7 @@ fun ThingPage(state: AppState, id: Int) {
         title = t?.title ?: "Gone",
         onBack = { state.pop() },
         showLargeTitle = false,
-        actions = { if (t != null) IconButton(Icons.More, "More", { state.menuFor = id }) },
+        actions = { if (t != null) { val more = rememberMenuAnchor(); IconButton(Icons.More, "More", { state.openMenu(id, more.bounds) }, more.modifier) } },
     ) {
         if (t == null) {
             item { EmptyState("This was archived", "It’s no longer in your list.", Icons.Archive, c.userHue) }
@@ -103,11 +105,7 @@ fun ThingPage(state: AppState, id: Int) {
         }
         item(key = "tasks-label") { SectionLabel(if (t.tasks.isEmpty()) "Nothing to do yet" else "To do") }
         item(key = "tasks") {
-            Group {
-                t.tasks.forEachIndexed { i, task ->
-                    TaskRow(task.title, task.done, { state.toggleTask(id, i) }, hue = t.hue, divider = i > 0, modifier = Modifier.appear(i))
-                }
-                if (t.tasks.isNotEmpty()) Divider()
+            StackColumn(t.tasks.size, footer = {
                 Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedField("New task", newTask, { newTask = it }, Modifier.weight(1f), placeholder = "Add a step", background = c.surface)
                     IconButton(Icons.Plus, "Add task", {
@@ -117,12 +115,16 @@ fun ThingPage(state: AppState, id: Int) {
                         }
                     }, filled = true, modifier = Modifier.padding(top = 8.dp))
                 }
+            }) { i ->
+                val task = t.tasks[i]
+                TaskRow(task.title, task.done, { state.toggleTask(id, i) }, hue = t.hue, modifier = Modifier.appear(i))
             }
         }
         item(key = "about-label") { SectionLabel("About") }
         item(key = "about") {
             Group {
-                ListRow("Colour", trailing = { HueMark(t.hue, Icons.Palette, size = 28.dp) }, onClick = { state.menuFor = id })
+                val colour = rememberMenuAnchor()
+                ListRow("Colour", colour.modifier, trailing = { HueMark(t.hue, Icons.Palette, size = 28.dp) }, onClick = { state.openMenu(id, colour.bounds) })
                 Divider()
                 ListRow("Pinned", trailing = { Switch(t.pinned, { v -> state.update(id) { it.copy(pinned = v) } }, label = "Pinned") })
                 Divider()

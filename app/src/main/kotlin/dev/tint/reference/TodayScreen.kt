@@ -1,5 +1,8 @@
 package dev.tint.reference
 
+import dev.tint.StackColumn
+import dev.tint.rememberSectionState
+import dev.tint.section
 import dev.tint.RollingText
 import dev.tint.appear
 import android.os.Build
@@ -49,6 +52,7 @@ import dev.tint.Tint
 import dev.tint.TintIcon
 import dev.tint.bleed
 import dev.tint.pressable
+import dev.tint.rememberMenuAnchor
 import dev.tint.surface
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -63,6 +67,7 @@ fun TodayScreen(state: AppState) {
     var searching by rememberSaveable { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
+    val sections = rememberSectionState()
     LaunchedEffect(refreshing) {
         if (refreshing) {
             delay(1400)
@@ -96,9 +101,7 @@ fun TodayScreen(state: AppState) {
             if (searching && query.isNotBlank()) {
                 item(key = "results") {
                     if (matches.isEmpty()) EmptyState("Nothing called “$query”", "Try another word, or make it now.", Icons.Search, c.userHue, action = "Create “$query”", onAction = { state.createOpen = true })
-                    else Group {
-                        matches.forEachIndexed { i, t -> ThingRow(state, t, divider = i > 0) }
-                    }
+                    else StackColumn(matches.size) { i -> ThingRow(state, matches[i], divider = false) }
                 }
                 return@Page
             }
@@ -110,10 +113,11 @@ fun TodayScreen(state: AppState) {
                     horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap),
                 ) {
                     items(featured, key = { it.id }) { t ->
+                        val anchor = rememberMenuAnchor()
                         ObjectCard(
                             hue = t.hue, icon = t.icon, kind = t.kind, title = t.title, big = true,
-                            modifier = Modifier.width(screenW * .78f).animateItem().appear(featured.indexOf(t)),
-                            onLongClick = { state.menuFor = t.id },
+                            modifier = Modifier.width(screenW * .78f).animateItem().appear(featured.indexOf(t)).then(anchor.modifier),
+                            onLongClick = { state.openMenu(t.id, anchor.bounds) },
                             onClick = { state.push(Route.ThingPage(t.id)) },
                         ) {
                             Text(t.detail, style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
@@ -126,12 +130,8 @@ fun TodayScreen(state: AppState) {
                     }
                 }
             }
-            item(key = "everything-label") { SectionLabel("Everything") }
-            item(key = "everything") {
-                Group(Modifier.appear(1)) {
-                    state.things.forEachIndexed { i, t -> ThingRow(state, t, divider = i > 0) }
-                }
-            }
+            // Small lists stay one card; longer ones become a stack (see Sections.kt).
+            section("everything", "Everything", state.things, sections, itemKey = { it.id }) { t -> ThingRow(state, t, divider = false) }
             item(key = "shortcuts-label") { SectionLabel("Shortcuts") }
             item(key = "shortcuts") {
                 Column(Modifier.appear(2), verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
@@ -153,6 +153,7 @@ fun TodayScreen(state: AppState) {
 @Composable
 fun ThingRow(state: AppState, t: Thing, divider: Boolean) {
     val c = Tint.colors
+    val anchor = rememberMenuAnchor()
     ListRow(
         title = t.title,
         subtitle = t.detail,
@@ -164,7 +165,8 @@ fun ThingRow(state: AppState, t: Thing, divider: Boolean) {
                 Chevron()
             }
         },
-        onLongClick = { state.menuFor = t.id },
+        modifier = anchor.modifier,
+        onLongClick = { state.openMenu(t.id, anchor.bounds) },
         onClick = { state.push(Route.ThingPage(t.id)) },
     )
 }

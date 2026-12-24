@@ -1,5 +1,35 @@
 package dev.tint.reference
 
+import androidx.compose.foundation.layout.FlowRow
+import dev.tint.pressable
+import dev.tint.popOn
+import dev.tint.RollingText
+import dev.tint.Icon
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,20 +83,7 @@ fun YouScreen(state: AppState) {
     var weekly by rememberSaveable { mutableStateOf(false) }
 
     Page(title = "You") {
-        item(key = "profile") {
-            Row(
-                Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Avatar("SR", cfg.userHue, size = 56.dp)
-                Column(Modifier.weight(1f)) {
-                    Text("Sam Rivera", style = Tint.type.cardTitle)
-                    Text("Personal · 7 things", style = Tint.type.caption, color = c.ink2)
-                }
-                Button("Edit", {}, kind = ButtonKind.Secondary, small = true)
-            }
-        }
+        item(key = "profile") { ProfileHeader(state) }
 
         item(key = "appearance-label") { SectionLabel("Appearance") }
         item(key = "appearance") {
@@ -155,5 +172,74 @@ private fun Setting(title: String, detail: String? = null, control: @Composable 
             if (detail != null) Text(detail, style = Tint.type.caption, color = c.ink2)
         }
         control()
+    }
+}
+
+/**
+ * Profile header, "Centred" (picked 2026-12-24): a big avatar ringed in your colour, an edit
+ * button on the avatar that renames you in place, and three counts from your things.
+ */
+@Composable
+private fun ProfileHeader(state: AppState) {
+    val c = Tint.colors
+    val cfg = state.config
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val draft = rememberTextFieldState(state.profileName)
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun save() { state.rename(draft.text.toString()); editing = false; keyboard?.hide() }
+    val initials = state.profileName.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }
+    val p = c.hue(cfg.userHue)
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(104.dp)) {
+            Box(Modifier.size(104.dp).border(3.dp, p.accent.copy(alpha = .45f), CircleShape).padding(7.dp)) {
+                Avatar(initials, cfg.userHue, size = 84.dp)
+            }
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(36.dp)
+                    .border(3.dp, c.bg, CircleShape)
+                    .padding(1.dp)
+                    .clip(CircleShape)
+                    .background(c.accent)
+                    .semantics { contentDescription = if (editing) "Save name" else "Edit name" }
+                    .pressable(scale = .88f, role = Role.Button) { if (editing) save() else { draft.setTextAndPlaceCursorAtEnd(state.profileName); editing = true } }
+                    .popOn(editing),
+                contentAlignment = Alignment.Center,
+            ) { Icon(if (editing) Icons.Check else Icons.Pen, tint = c.onAccent, size = 17.dp) }
+        }
+        val nameStyle = Tint.type.cardTitle.copy(fontSize = Tint.type.cardTitle.fontSize * 1.18f, textAlign = TextAlign.Center)
+        if (editing) {
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            BasicTextField(
+                state = draft,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                inputTransformation = InputTransformation.maxLengthTrim(40),
+                textStyle = nameStyle.copy(color = c.ink),
+                cursorBrush = SolidColor(c.accent),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                onKeyboardAction = { save() },
+                modifier = Modifier
+                    .padding(top = 14.dp)
+                    .fillMaxWidth(.8f)
+                    .focusRequester(focus)
+                    .semantics { contentDescription = "Your name" }
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(c.surface2)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        } else {
+            Text(state.profileName, style = nameStyle, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
+        }
+        Text("Personal space", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(top = 2.dp))
+        val done = state.things.sumOf { t -> t.tasks.count { it.done } }
+        FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("${state.things.size} things", "${state.things.count { it.pinned }} pinned", "$done done").forEach {
+                Box(Modifier.clip(CircleShape).background(c.surface2).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    RollingText(it, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2)
+                }
+            }
+        }
     }
 }

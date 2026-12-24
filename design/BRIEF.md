@@ -95,9 +95,11 @@ The user asked for the components their other apps share. A keyword scan of 32 a
 
 ## Locked picks (2026-12-23, after round 3)
 
-Screens: dark style Graphite, accent Ink, featured row Peek, quiet accent Icon chip (Edge was picked, then withdrawn on 2026-12-24: no left strips or edge lines anywhere), hold menu Sheet, page motion Slide over, dialogs Bottom, loading Blur, density Roomy, icons Thin, switches Pill, confirm pay Hold, sheet Full screen, notices Heads-up, home Featured, cards Quiet, inbox Grouped, colour Soft, shape Capsule, type Mixed, dark mode.
+Screens: dark style Graphite, accent Ink, featured row Peek, quiet accent Icon chip (Edge was picked, then withdrawn on 2026-12-24: no left strips or edge lines anywhere), hold menu Popup (was Sheet; changed 2026-12-24, and every options menu is now an anchored popup), page motion Slide over, dialogs Bottom, loading Blur, density Roomy, icons Thin, switches Pill, confirm pay Hold, sheet Full screen, notices Heads-up in the Pill style (2026-12-24), home Featured, cards Quiet, inbox Grouped, colour Soft, shape Capsule, type Mixed, dark mode.
 
-Components: text field Outlined, search Icon (expands), select Inline, filter chips Solid, tabs Chips, slider Thin, stepper Settings row, time picker Type it, PIN pad Round, inline message Tinted, empty state Illustrated, permission ask Card, badges Soft, progress ring Gauge, progress bar Steps, update button Fill, task row Circle, chart Line, stat tiles Change, calendar Agenda, timer Ring, flashcard Reveal.
+Components: text field Outlined, search Icon (expands), select Inline, filter chips Solid, tabs Chips, slider Thin, stepper Settings row, time picker Type it, PIN pad Round, inline message Tinted, empty state Illustrated, permission ask Card, badges Soft, progress ring Gauge, progress bar Steps, update button Fill, task row Circle, chart Line, stat tiles Change, calendar Agenda, timer Ring, flashcard Reveal, heads-up notice Pill, profile header Centred.
+
+Grouping (2026-12-24): settings keep the one-card group with dividers. Every other list uses the **stack**: each row its own tile, 3dp apart, only the outer corners fully round, a header with a count that folds the section, and "Show n more" after five rows.
 
 These are the defaults in the showcase (storage key tint4-picks). The round-3 page is kept as round4-tint-v3.html.
 

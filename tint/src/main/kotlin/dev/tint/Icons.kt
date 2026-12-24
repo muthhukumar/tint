@@ -77,6 +77,8 @@ object Icons {
     val Play = iconF("play", "M8 5.5v13l10.5-6.5z" to true)
     val Pause = icon("pause", "M8.5 5.5v13M15.5 5.5v13")
     val Flag = icon("flag", "M5.5 20.5V4.5M5.5 5h11l-2 4 2 4h-11")
+    val Pen = icon("pen", "M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z", "m13 7 4 4")
+    val Filter = icon("filter", "M4 7h16M7 12h10M10 17h4")
     val Palette = icon("palette", "M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5z", c(7.5f, 11f, 1f), c(10f, 7.5f, 1f), c(14.5f, 7.5f, 1f))
 }
 

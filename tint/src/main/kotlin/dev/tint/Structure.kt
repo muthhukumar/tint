@@ -131,7 +131,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) =
 
 /** One rounded group with hairline dividers between rows. */
 @Composable
-fun Group(modifier: Modifier = Modifier, inSheet: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun Group(modifier: Modifier = Modifier, inSheet: Boolean = false, inset: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
     val c = Tint.colors
     Column(
         modifier
@@ -139,7 +139,7 @@ fun Group(modifier: Modifier = Modifier, inSheet: Boolean = false, content: @Com
             .surface(if (inSheet) c.sheetGroup else c.surface, c.line, Tint.shapes.group)
             // Rows added or removed grow and close smoothly instead of jumping.
             .animateContentSize(Tint.motion.page())
-            .padding(horizontal = 16.dp, vertical = 2.dp),
+            .padding(horizontal = inset, vertical = if (inset == 0.dp) 0.dp else 2.dp),
         content = content,
     )
 }

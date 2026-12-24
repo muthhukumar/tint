@@ -30,8 +30,10 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs (`motionFor`) |
 | `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme |
 | `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons, switch, segmented, chips, avatar, hue mark |
-| `Structure.kt` | Page with a collapsing title, groups and rows, object card with icon chip, dock |
-| `Overlays.kt` | Heads-up notices with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
+| `Structure.kt` | Page with a collapsing title, `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
+| `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists |
+| `Menu.kt` | `PopupMenu` anchored to the thing pressed (items, dividers, a choice row, colour swatches); `rememberMenuAnchor` |
+| `Overlays.kt` | Heads-up notice (Pill) with Undo, full-screen sheet, bottom dialog, action sheet, pull to refresh |
 | `Inputs.kt` | Outlined field, expanding search, inline select, chip tabs, thin slider, stepper row, time input, PIN pad |
 | `Feedback.kt` | Inline message, empty state, permission card, badges, gauge, steps bar, update button, task row, checkbox, timer, flashcard |
 | `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
@@ -44,7 +46,8 @@ Needs JDK 17 and the Android SDK with platform 37.1 (the Compose BOM requires it
 
 ```bash
 ./gradlew :app:assembleDebug          # debug APK
-./gradlew :tint:testDebugUnitTest     # colour maths and contrast tests
+./gradlew :tint:testDebugUnitTest     # colour, motion, menu placement and section tests
+scripts/ui-test.sh                    # instrumented UI tests (app/src/androidTest) in apksim
 scripts/run-app.sh                    # build and open in apksim
 scripts/run-app.sh release            # minified build: judge motion here, not in debug
 DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text

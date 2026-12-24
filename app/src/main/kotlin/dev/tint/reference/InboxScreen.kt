@@ -1,5 +1,13 @@
 package dev.tint.reference
 
+import androidx.compose.runtime.mutableStateOf
+import dev.tint.rememberSectionState
+import dev.tint.section
+import dev.tint.IconButton
+import dev.tint.MenuChoice
+import dev.tint.MenuDivider
+import dev.tint.MenuItem
+import dev.tint.PopupMenu
 import androidx.compose.animation.animateContentSize
 import dev.tint.appear
 import androidx.compose.foundation.layout.Arrangement
@@ -37,11 +45,31 @@ import dev.tint.surface
 fun InboxScreen(state: AppState) {
     val c = Tint.colors
     var filter by rememberSaveable { mutableIntStateOf(0) }
+    var menu by rememberSaveable { mutableStateOf(false) }
+    val sections = rememberSectionState()
     val shown = state.messages.filter {
         when (filter) { 1 -> it.unread; 2 -> it.mention; else -> true }
     }
     val unread = state.messages.count { it.unread }
-    Page(title = "Inbox", subtitle = if (unread > 0) "$unread unread" else "All read") {
+    // By day: Today, then Earlier. By sender: one section per person, in order of their latest message.
+    val groups: List<Pair<String, List<Message>>> =
+        if (state.inboxGroup == 0) listOf("Today" to shown.filter { it.today }, "Earlier" to shown.filter { !it.today })
+        else shown.groupBy { it.from }.toList()
+    Page(
+        title = "Inbox",
+        subtitle = if (unread > 0) "$unread unread" else "All read",
+        actions = {
+            Box {
+                IconButton(Icons.Filter, "Inbox options", { menu = true })
+                PopupMenu(expanded = menu, onDismiss = { menu = false }) {
+                    MenuChoice("Group by", listOf("Day", "Sender"), state.inboxGroup, { state.groupInbox(it) })
+                    MenuDivider()
+                    MenuItem("Mark all as read", Icons.Check, trailing = if (unread > 0) "$unread" else null) { menu = false; state.markAllRead() }
+                    MenuItem("Show unread only", Icons.Inbox) { menu = false; filter = 1 }
+                }
+            }
+        },
+    ) {
         item(key = "filters") {
             ChipTabs(listOf("All", "Unread", "Mentions"), filter, { filter = it }, Modifier.padding(bottom = 4.dp))
         }
@@ -54,28 +82,19 @@ fun InboxScreen(state: AppState) {
                 )
             }
         }
-        listOf(true to "Today", false to "Earlier").forEach { (isToday, label) ->
-            val group = shown.filter { it.today == isToday }
-            if (group.isNotEmpty()) {
-                item(key = "label-$label") { SectionLabel(label, Modifier.animateItem()) }
-                item(key = "group-$label") {
-                    Column(Modifier.animateItem().appear(if (isToday) 0 else 1).fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).animateContentSize(Tint.motion.page())) {
-                        group.forEachIndexed { i, m ->
-                            if (i > 0) Divider(Modifier.padding(horizontal = 16.dp))
-                            SwipeRow("Archive", Icons.Archive, c.hue(150f).mark, onSwiped = { state.archiveMessage(m.id) }) {
-                                MessageRow(m) {
-                                    val idx = state.messages.indexOfFirst { it.id == m.id }
-                                    if (idx >= 0) state.messages[idx] = m.copy(unread = false)
-                                    state.push(Route.Chat)
-                                }
-                            }
-                        }
+        groups.forEach { (label, group) ->
+            section("${state.inboxGroup}-$label", label, group, sections, itemKey = { it.id }, inset = 0.dp) { m ->
+                SwipeRow("Archive", Icons.Archive, c.hue(150f).mark, onSwiped = { state.archiveMessage(m.id) }) {
+                    MessageRow(m) {
+                        val idx = state.messages.indexOfFirst { it.id == m.id }
+                        if (idx >= 0) state.messages[idx] = m.copy(unread = false)
+                        state.push(Route.Chat)
                     }
                 }
             }
         }
         item(key = "hint") {
-            Text("Swipe a message left to archive it.", style = Tint.type.caption, color = c.ink3, modifier = Modifier.padding(start = 4.dp, top = 14.dp))
+            Text("Swipe a message left to archive it.", style = Tint.type.caption, color = c.ink3, modifier = Modifier.animateItem().padding(start = 4.dp, top = 14.dp))
         }
     }
 }
