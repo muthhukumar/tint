@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tint design system</title>
-<meta name="claude:search" content="Tint design system, third iteration, Android feel. A working Android-style phone prototype where every object carries its own colour, with the user's picks applied: full-screen sheet, notices from the camera dot, featured home, quiet cards, grouped inbox, soft colour, capsule shapes, mixed type, dark mode. New variant groups to compare: dark style, accent, featured row, quiet accent, hold menu (popup, sheet, select mode), page motion and predictive back, dialogs, loading with pull to refresh, density, icon weight, switches and how to confirm a payment. Picks collect into a copyable line. A component lab shows 22 components shared across the other apps, each with three variants: text field, search, select, filter chips, tabs, slider, stepper, time picker, PIN pad, inline message, empty state, permission ask, badges, progress ring, progress bar, update button, task row, chart, stat tiles, calendar, timer and flashcard.">
+<meta name="claude:search" content="Tint design system, third iteration, Android feel. A working Android-style phone prototype where every object carries its own colour, with the user's picks applied: full-screen sheet, notices from the camera dot, featured home, quiet cards, grouped inbox, soft colour, capsule shapes, mixed type, dark mode. New variant groups to compare: dark style, accent, featured row, quiet accent, hold menu (popup, sheet, select mode), page motion and predictive back, dialogs, loading with pull to refresh, density, icon weight, switches and how to confirm a payment. Picks collect into a copyable line. A component lab shows 22 components shared across the other apps, each with three variants: text field, search, select, filter chips, tabs, slider, stepper, time picker, PIN pad, inline message, empty state, permission ask, badges, progress ring, progress bar, update button, task row, chart, stat tiles, calendar, timer and flashcard. A newer lab section offers three heads-up notice designs and three profile header designs to choose from.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=Inter:wght@400..700&display=swap">
@@ -659,6 +659,59 @@ body[data-confirm=slide] .hold{display:none}
 .cd-c_empty,.cd-c_timer{min-height:300px}
 .xlab{font:600 13px var(--fb);color:var(--ink2)}
 .xnote{font:13px/1.4 var(--fb);color:var(--ink3)}
+/* ---- round 5 lab: heads-up notice and profile header redesigns (2026-12-24) ---- */
+.xph{position:relative;height:250px;margin:-16px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.xph .sb{display:flex;justify-content:space-between;align-items:center;font:600 12px var(--fb);color:var(--ink2);height:18px;margin-bottom:34px}
+.xph .sb .cam{width:11px;height:11px;border-radius:50%;background:var(--ink);opacity:.85}
+.xph .sb span{width:40px}.xph .sb span:last-child{text-align:right}
+.xph .sk{height:12px;border-radius:6px;background:var(--s2)}
+.xph .sk.w4{width:40%}.xph .sk.w6{width:62%}.xph .sk.w8{width:82%}
+.xph .go{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+.xph .go .ic{width:17px;height:17px}
+.xnt{position:absolute;left:10px;right:10px;top:36px;z-index:2;display:flex;align-items:center;gap:12px}
+.xnt .tx{flex:1;min-width:0}
+.xnt b{display:block;font:600 14.5px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xnt small{display:block;font:13px var(--fb);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xnt.v-tint{padding:12px;border-radius:26px;box-shadow:0 14px 32px -14px rgba(0,0,0,.45)}
+.xnt.v-tint .ni{background:var(--ta);color:var(--to)}
+.xnt.v-tint small{color:var(--ti2)}
+.xnt.v-tint .b{height:36px;padding:0 16px;font-size:14px;background:var(--ta);color:var(--to)}
+.xnt.v-pill{left:50%;right:auto;transform:translateX(-50%);padding:6px 6px 6px 7px;gap:9px;border-radius:999px;background:var(--el);box-shadow:0 12px 30px -12px rgba(0,0,0,.45),inset 0 0 0 1px var(--line)}
+.xnt.v-pill .ni{width:28px;height:28px}.xnt.v-pill .ni .ic{width:15px;height:15px}
+.xnt.v-pill b{font-size:14px}
+.xnt.v-pill .tb{height:32px;padding:0 14px;font-size:13.5px;background:var(--s2);color:var(--ink)}
+.xnt.v-count{padding:10px 10px 10px 12px;border-radius:26px;background:var(--el);box-shadow:0 14px 34px -14px rgba(0,0,0,.45),inset 0 0 0 1px var(--line)}
+.xnt.v-count .mk{width:42px;height:42px;border-radius:14px}
+.xund{position:relative;width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--s2);color:var(--ink);display:grid;place-items:center;font:600 11.5px var(--fb)}
+.xund svg{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg)}
+.xund circle{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.xph .done{position:absolute;left:0;right:0;top:44px;text-align:center;font:600 13px var(--fb);color:var(--ink2)}
+.xpf{display:flex;flex-direction:column;gap:14px}
+.av.big{width:64px;height:64px;font:700 20px var(--fb)}
+.xpfa{position:relative;flex:none}
+.xpfe{position:absolute;right:-3px;bottom:-3px;width:30px;height:30px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--onpri);box-shadow:0 0 0 3px var(--bg);transition:transform var(--sd) var(--se)}
+.xpfe:active{transform:scale(.88)}
+.xpfe .ic{width:15px;height:15px}
+.xpfn{font:600 22px/1.15 var(--fd);letter-spacing:-.01em;outline:none;border-radius:8px;transition:box-shadow .2s}
+.xpfn[contenteditable=true]{box-shadow:0 0 0 2px var(--pri)}
+.xpf small{font:13.5px var(--fb);color:var(--ink2)}
+.xpf.v-center{align-items:center;text-align:center;gap:4px}
+.xpf.v-center .av.big{width:84px;height:84px;font-size:25px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px color-mix(in oklch,oklch(.66 .15 var(--uh)) 50%,transparent)}
+.xpf.v-center .xpfa{margin-bottom:14px}
+.xpf.v-center .xpfe{right:-6px;bottom:-6px}
+.xpfs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.xpfs span{padding:6px 12px;border-radius:999px;background:var(--s2);font:13px var(--fb);color:var(--ink2)}
+.xpfs b{font-weight:600;color:var(--ink);margin-right:4px}
+.xpf.v-glow{padding:18px;border-radius:26px;background:radial-gradient(130% 120% at 0% 0%,color-mix(in oklch,oklch(.66 .15 var(--uh)) 30%,var(--s1)) 0%,var(--s1) 62%);box-shadow:inset 0 0 0 1px var(--line)}
+.xpfr{display:flex;align-items:center;gap:14px}
+.xpfr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.xpf.v-glow .b{width:100%;background:var(--s2)}
+.xpf.v-glow .b .ic{width:16px;height:16px}
+.xpf.v-head .xpfn{font-size:29px}
+.xpft{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.xpft span{display:flex;flex-direction:column;gap:1px;padding:11px 12px;border-radius:18px;font:12.5px var(--fb);color:var(--ti2)}
+.xpft b{font:600 21px var(--fd);color:var(--ti)}
+
 .xnote .tb{height:30px;padding:0 8px;font-size:13px}
 /* field */
 .xf{display:flex;flex-direction:column;gap:5px}
@@ -1125,6 +1178,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
 <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10v4Z"/><path d="m13 7 4 4"/></symbol>
 <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
 <symbol id="folder" viewBox="0 0 24 24"><path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
 <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 3-9 2 3H21"/></symbol>
@@ -1472,11 +1526,13 @@ const CG=[
  {k:'c_stat',sec:2,n:'Stat tiles',apps:'Tide, Ledger, Sweepr, Subtrakcer, Strata',o:[['big','Number','Just the big number and its label.'],['spark','Trend','The number with a small trend line.'],['delta','Change','The number with a coloured change from last month.']]},
  {k:'c_cal',sec:2,n:'Calendar',apps:'Northstar, Subtrakcer, Daybook, Sundial, Tide',o:[['week','Week','A strip of seven days, with the day’s events below.'],['month','Month','The whole month, with dots on busy days.'],['agenda','Agenda','A list of the coming days and their events.']]},
  {k:'c_timer',sec:2,n:'Timer',apps:'Cadense, Nownext, Memorise, Lumen, Northstar',o:[['ring','Ring','A ring that empties as time runs down.'],['digits','Digits','Huge digits that roll as they change.'],['bar','Bar','A wide bar that drains from right to left.']]},
- {k:'c_flash',sec:2,n:'Flashcard',apps:'Recall, Fluency, Memorise, Braine',o:[['flip','Flip','Tap and the card turns over to show the answer.'],['reveal','Reveal','The answer slides open under the question.'],['swipe','Swipe','Swipe right if you knew it and left if you didn’t.']]}
+ {k:'c_flash',sec:2,n:'Flashcard',apps:'Recall, Fluency, Memorise, Braine',o:[['flip','Flip','Tap and the card turns over to show the answer.'],['reveal','Reveal','The answer slides open under the question.'],['swipe','Swipe','Swipe right if you knew it and left if you didn’t.']]},
+ {k:'c_notice',sec:3,n:'Heads-up notice',apps:'Redesign, from your 24 December review',o:[['tint','Tinted','The notice takes the colour of the thing it is about, with a solid Undo button.'],['pill','Pill','One short line in a small capsule under the camera. The quietest option.'],['count','Countdown','A neutral card whose Undo button has a ring that drains while you can still undo.']]},
+ {k:'c_profile',sec:3,n:'Profile header',apps:'Redesign, from your 24 December review',o:[['center','Centred','A big avatar with a ring in your colour, your name under it and three small counts. Edit sits on the avatar.'],['glow','Glow card','A card with a soft wash of your colour, and a full-width Edit profile button.'],['head','Big name','Your name is the page title, the avatar sits on the right, and three coloured tiles show your counts.']]}
 ];
 const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'chip',menu:'sheet',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
   sheet:'full',notice:'banner',home:'feature',card:'quiet',rows:'grouped',tint:'soft',shape:'capsule',type:'mix',
-  c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal'};
+  c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal',c_notice:'tint',c_profile:'center'};
 let P={...DEF};try{Object.assign(P,JSON.parse(st.get('tint4-picks','{}')))}catch(e){}
 // Edge accents were withdrawn on 2026-12-24: no left strips anywhere.
 if(P.qa==='edge')P.qa='chip';if(P.c_alert==='edge')P.c_alert='chip';
@@ -1814,7 +1870,7 @@ markLast();
 const LS={field:{name:'Ari Rowan',amt:'1850'},q:'',cur:'USD',chips:new Set(['work','money']),tab:0,sl:25,st:3,tm:{h:7,m:30,pm:1,mode:'h'},pin:'',al:new Set(),empty:0,perm:0,bdg:{inbox:3,chat:12,bell:1,upd:1},ring:72,chart:6,cal:23,tmr:{left:1500,total:1500,run:0},fl:{i:0,shown:0},task:new Set([3])};
 const LR={};
 const fadeIn=(e,i=0)=>e.animate([{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:SP.d,easing:SP.e,delay:i*30,fill:'backwards'});
-function renderLab(){const secs=['Inputs','Feedback and progress','Data and content'];
+function renderLab(){const secs=['Inputs','Feedback and progress','Data and content','New for you to pick (24 December)'];
   $('labG').innerHTML=secs.map((s,si)=>`<p class="lgrp">${s}</p><div class="cg">${CG.filter(c=>c.sec===si).map(c=>{const i=c.o.findIndex(o=>o[0]===P[c.k]);
     return `<article class="cc" id="cc-${c.k}"><div class="cch"><h3>${c.n}</h3><small>${c.apps}</small></div><div class="cd cd-${c.k}" data-cd="${c.k}"></div><div class="sg" data-cv="${c.k}" style="--n:${c.o.length};--i:${i}"><span class="th"></span>${c.o.map(o=>`<button data-v="${o[0]}" class="${o[0]===P[c.k]?'on':''}">${o[1]}</button>`).join('')}</div><p class="ccd">${esc(c.o[i][2])}</p></article>`}).join('')}</div>`).join('');
   CG.forEach(c=>drawC(c.k,false))}
@@ -1946,6 +2002,40 @@ LR.c_perm=(el,v)=>{
     :v==='row'?`<div class="xpc v-row"><span class="ni t" style="--h:265">${I('bell')}</span><span class="tx"><b>Reminders are off</b><small>Rent is due in 4 days</small></span><button class="b sm" data-py>Turn on</button></div>`
     :`<div class="xpc v-full"><span class="ni t big" style="--h:265">${I('bell')}</span><b>Never miss a due date</b><ul><li>${I('check')}Rent and bills, two days before</li><li>${I('check')}Your run, at the time you choose</li><li>${I('check')}Nothing else, and no marketing</li></ul><button class="b pri" data-py>Allow notifications</button><button class="tb" data-pn>Not now</button></div>`;
   el.onclick=e=>{if(e.target.closest('[data-py]')){LS.perm=1;vib();LR.c_perm(el,v)}else if(e.target.closest('[data-pn]')){LS.perm=2;LR.c_perm(el,v)}}};
+
+/* heads-up notice redesign: drops in and settles without overshoot (no bounce on surfaces) */
+const SETTLE='cubic-bezier(.2,.8,.2,1)';
+LR.c_notice=(el,v)=>{
+  el.innerHTML=`<div class="xph"><div class="sb"><span>9:41</span><i class="cam"></i><span>100%</span></div><i class="sk w6"></i><i class="sk w8"></i><i class="sk w4"></i><i class="sk w6"></i><button class="b sm go" data-ns>${I('archive')}Archive a message</button></div>`;
+  const ph=el.querySelector('.xph');let tm;
+  const body=()=>v==='tint'?`<span class="ni">${I('archive')}</span><span class="tx"><b>Message archived</b><small>Monthly summary</small></span><button class="b" data-nu>Undo</button>`
+    :v==='pill'?`<span class="ni t" style="--h:150">${I('archive')}</span><b>Archived</b><button class="tb" data-nu>Undo</button>`
+    :`<span class="mk t" style="--h:150">${I('archive')}</span><span class="tx"><b>Message archived</b><small>Monthly summary</small></span><button class="xund" data-nu aria-label="Undo"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" pathLength="100" stroke-dasharray="100"/></svg>Undo</button>`;
+  const hide=(n,after)=>{if(!n)return;clearTimeout(tm);n.animate([{translate:'0 0',opacity:1},{translate:'0 -140%',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{n.remove();after&&after()}};
+  const show=auto=>{ph.querySelector('.done')?.remove();const old=ph.querySelector('.xnt');if(old)old.remove();clearTimeout(tm);
+    const n=document.createElement('div');n.className=`xnt v-${v}`+(v==='tint'?' t':'');n.style.setProperty('--h',150);n.setAttribute('role','status');n.innerHTML=body();ph.appendChild(n);
+    n.animate([{translate:'0 -140%',opacity:0},{translate:'0 0',opacity:1}],{duration:440,easing:SETTLE});
+    const ring=n.querySelector('circle');
+    if(auto){if(ring)ring.animate([{strokeDashoffset:0},{strokeDashoffset:100}],{duration:4500,easing:'linear',fill:'forwards'});tm=setTimeout(()=>hide(n),4500)}
+    else if(ring)ring.style.strokeDashoffset=30};
+  el.onclick=e=>{if(e.target.closest('[data-ns]')){vib();show(true)}
+    else if(e.target.closest('[data-nu]')){vib();hide(ph.querySelector('.xnt'),()=>{const d=document.createElement('p');d.className='done';d.textContent='Message restored';ph.appendChild(d);fadeIn(d)})}};
+  show(false)};
+
+/* profile header redesign */
+LR.c_profile=(el,v)=>{
+  const nm=esc(LS.pfName||'Sam Rivera'),ST=[['7','things',265],['3','shared',150],['12','day streak',40]];
+  const av=`<span class="av t big" style="--h:var(--uh)">SR</span>`,pen=`<button class="xpfe" data-pe aria-label="Edit profile">${I('pen')}</button>`;
+  el.innerHTML=v==='center'?`<div class="xpf v-center"><div class="xpfa">${av}${pen}</div><b class="xpfn">${nm}</b><small>Personal space</small><div class="xpfs">${ST.map(([n,l])=>`<span><b data-cnt="${n}">${n}</b>${l}</span>`).join('')}</div></div>`
+    :v==='glow'?`<div class="xpf v-glow"><div class="xpfr">${av}<span class="tx"><b class="xpfn">${nm}</b><small>Personal · 7 things · 3 shared</small></span></div><button class="b sm" data-pe>${I('pen')}Edit profile</button></div>`
+    :`<div class="xpf v-head"><div class="xpfr"><span class="tx"><b class="xpfn">${nm}</b><small>Personal space</small></span><div class="xpfa">${av}${pen}</div></div><div class="xpft">${ST.map(([n,l,h])=>`<span class="t" style="--h:${h}"><b data-cnt="${n}">${n}</b>${l}</span>`).join('')}</div></div>`;
+  // counts tick up once when the header first shows
+  el.querySelectorAll('[data-cnt]').forEach(b=>{const to=+b.dataset.cnt,d=SP.d+260;let t0=null;b.textContent=0;
+    const step=t=>{if(t0===null)t0=t;const k=Math.min(1,Math.max(0,(t-t0)/d));b.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);setTimeout(()=>{t0=-1e9;b.textContent=to},d+120)});
+  const name=el.querySelector('.xpfn');
+  const done=()=>{name.contentEditable=false;LS.pfName=name.textContent.trim()||'Sam Rivera';name.textContent=LS.pfName};
+  name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}};name.onblur=done;
+  el.onclick=e=>{if(e.target.closest('[data-pe]')){vib();name.contentEditable=true;name.focus();const r=document.createRange();r.selectNodeContents(name);const s=getSelection();s.removeAllRanges();s.addRange(r)}}};
 
 const BDI=[['inbox','Inbox','inbox'],['chat','Chat','chat'],['bell','Alerts','bell'],['upd','Updates','refresh']];
 LR.c_badge=(el,v)=>{const b=LS.bdg,bd=n=>n?`<span class="xb">${v==='dot'?'':n}</span>`:'';

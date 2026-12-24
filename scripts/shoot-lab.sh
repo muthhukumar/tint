@@ -3,6 +3,7 @@
 # and with interactions applied (error state, search typed, select open, flashcard answer, PIN digits, etc.).
 # Usage: scripts/shoot-lab.sh OUT_DIR [mode]      (mode: dark or light, default dark)
 # Output: OUT_DIR/lab-<n>-<mode>.png, one tall image per variant index, showing only the lab section.
+# HEIGHT=<px> sets the window height (default 5900); raise it when the lab grows, or the bottom is cut off.
 # Animations are made instant in the test copy: headless Chrome stops painting partway through WAAPI
 # animations, which makes cards look faded or half-drawn even though the page is fine.
 set -euo pipefail
@@ -29,7 +30,7 @@ s=s.replace('<script>\n{',noanim+'<script>\n{',1).replace('window.__tint={','win
 open(dst,'w').write(s)
 EOF
   PROF=$(mktemp -d)
-  "$CHROME" --headless=new --run-all-compositor-stages-before-draw --user-data-dir="$PROF" --hide-scrollbars --window-size=1500,4800 \
+  "$CHROME" --headless=new --run-all-compositor-stages-before-draw --user-data-dir="$PROF" --hide-scrollbars --window-size=1500,${HEIGHT:-5900} \
     --virtual-time-budget=2600 --screenshot="$OUT/lab-$n-$MODE.png" "file://$OUT/lab-$n.html#$MODE" >/dev/null 2>&1
   rm -rf "$PROF"; echo "$OUT/lab-$n-$MODE.png"
 done
