@@ -4,7 +4,7 @@ A design system for Android (Compose), and a reference app that uses every part 
 
 - `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material), so it can move to its own repo later without changes.
 - `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
-- `design/` holds the HTML showcase where the design was chosen, and `design/BRIEF.md` lists every pick.
+- `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick. The showcase stops at round 4: round 5's picks are in `design/BRIEF.md` and `TintConfig`.
 
 ## The design in one paragraph
 
