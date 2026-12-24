@@ -1969,7 +1969,7 @@ const CG=[
  {k:'o_tip',sec:6,n:'Tooltip',apps:'First-run tips in every app',o:[['bubble','Bubble','A small bubble in the text colour, with one line.'],['card','Card','A card with a title, a line of help and Got it.'],['spot','Spotlight','The rest of the screen dims around the button.']]},
  {k:'o_skel',sec:6,n:'Skeleton',apps:'Seal, Echo, Pocket, Parcel, Tide',o:[['shimmer','Shimmer','Grey shapes with a light that sweeps across.'],['pulse','Pulse','Grey shapes that fade in and out.'],['blur','Blur','The real layout, blurred, until it loads.']]},
  {k:'o_sheet',sec:6,n:'Bottom sheet with stops',apps:'Atlas, Tide, Echo, Sundial',o:[['stops','Stops','Drag the handle and it settles at Peek, Half or Full.'],['floating','Floating','The same, but it floats with a gap on every side.'],['expand','Mini player','At Peek it is a small bar for what you are doing. Drag it up for more.']]},
- {k:'o_spin',sec:6,n:'Loading',apps:'Every app',o:[['ring','Ring','A spinning ring.'],['dots','Dots','Three dots that bounce in turn.'],['bar','Bar','A short bar that slides along a track.']]},
+ {k:'o_spin',sec:6,n:'Loading indicator',apps:'Every app',o:[['ring','Ring','A spinning ring.'],['dots','Dots','Three dots that bounce in turn.'],['bar','Bar','A short bar that slides along a track.']]},
  {k:'c_avs',sec:7,n:'Avatar group',apps:'Echo, Atlas, Tide, Tower',o:[['stack','Stack','Overlapping avatars with a “+3” at the end and a line of names.'],['grid','Grid','Everyone in a grid with first names.'],['names','Chips','A chip for each person, and Invite at the end.']]},
  {k:'c_feed',sec:7,n:'Activity feed',apps:'Northstar, Tower, Parcel, Atlas',o:[['chips','Icon chips','Each line starts with a coloured icon. Comments sit in a soft bubble.'],['avatars','Avatars','The person first, with a small action icon on their avatar.'],['compact','Compact','One line each, with a coloured dot. Fits a lot.']]},
  {k:'c_media',sec:7,n:'Media card',apps:'Pocket, Atlas, Lumen, Kindling',o:[['top','Picture on top','The picture fills the top, the text and buttons sit under it.'],['overlay','Text on picture','The title sits on the picture over a soft shade.'],['row','Thumbnail rows','A small picture at the start of each row in a stack.']]},
@@ -1982,10 +1982,10 @@ const CG=[
 const DEF={dark:'graphite',accent:'ink',car:'peek',qa:'chip',menu:'popup',nav:'slide',dialog:'bottom',loading:'fade',density:'roomy',icons:'thin',switch:'pill',confirm:'hold',
   sheet:'full',notice:'banner',home:'feature',card:'quiet',rows:'grouped',tint:'soft',shape:'capsule',type:'mix',
   c_field:'outline',c_search:'expand',c_select:'inline',c_chips:'tonal',c_tabs:'chips',c_slider:'thin',c_step:'row',c_time:'input',c_pin:'round',c_alert:'tinted',c_empty:'art',c_perm:'card',c_badge:'soft',c_ring:'gauge',c_bar:'steps',c_dl:'fill',c_task:'circle',c_chart:'line',c_stat:'delta',c_cal:'agenda',c_timer:'ring',c_flash:'reveal',c_notice:'pill',c_profile:'center',
-  b_btn:'solid',b_sel:'round',b_date:'grid',b_pass:'meter',b_otp:'boxes',b_area:'counter',b_tags:'inside',b_rate:'stars',n_selm:'bar',n_dots:'stretch',n_acc:'tiles',n_wiz:'bar',o_tip:'card',o_skel:'shimmer',o_sheet:'stops',o_spin:'ring',c_avs:'stack',c_feed:'chips',c_media:'top',c_chat:'bubbles',c_kv:'rows',c_file:'row',c_rich:'tinted',c_reorder:'handle'};
+  b_btn:'solid',b_sel:'tick',b_date:'grid',b_pass:'meter',b_otp:'cap',b_area:'grow',b_tags:'suggest',b_rate:'numbers',n_selm:'floating',n_dots:'stretch',n_acc:'chevron',n_wiz:'bar',o_tip:'card',o_skel:'blur',o_sheet:'stops',o_spin:'bar',c_avs:'stack',c_feed:'compact',c_media:'overlay',c_chat:'flat',c_kv:'leaders',c_file:'tiles',c_rich:'outline',c_reorder:'handle'};
 let P={...DEF};try{Object.assign(P,JSON.parse(st.get('tint4-picks','{}')))}catch(e){}
-// Edge accents were withdrawn on 2026-12-24: no left strips anywhere.
-if(P.qa==='edge')P.qa='chip';if(P.c_alert==='edge')P.c_alert='chip';
+// Edge accents were withdrawn on 2026-12-24: no left strips anywhere. Options menus are popups, never sheets (same day).
+if(P.qa==='edge')P.qa='chip';if(P.menu==='sheet')P.menu='popup';if(P.c_alert==='edge')P.c_alert='chip';
 for(const g of [...G,...CG])if(!g.o.some(o=>o[0]===P[g.k]))P[g.k]=DEF[g.k];
 const savePicks=()=>st.set('tint4-picks',JSON.stringify(P));
 let curG='dark';
@@ -2320,7 +2320,7 @@ markLast();
 const LS={field:{name:'Ari Rowan',amt:'1850'},q:'',cur:'USD',chips:new Set(['work','money']),tab:0,sl:25,st:3,tm:{h:7,m:30,pm:1,mode:'h'},pin:'',al:new Set(),empty:0,perm:0,bdg:{inbox:3,chat:12,bell:1,upd:1},ring:72,chart:6,cal:23,tmr:{left:1500,total:1500,run:0},fl:{i:0,shown:0},task:new Set([3])};
 const LR={};
 const fadeIn=(e,i=0)=>e.animate([{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:SP.d,easing:SP.e,delay:i*30,fill:'backwards'});
-function renderLab(){const secs=['Inputs','Feedback and progress','Data and content','Picked 24 December','New: base controls','New: navigation and structure','New: overlays and loading','New: content'];
+function renderLab(){const secs=['Inputs','Feedback and progress','Data and content','Picked 24 December','Base controls (picked 24 December)','Navigation and structure (picked)','Overlays and loading (picked)','Content (picked)'];
   $('labG').innerHTML=secs.map((s,si)=>`${si===4?covHTML():''}<p class="lgrp">${s}</p><div class="cg">${CG.filter(c=>c.sec===si).map(c=>{const i=c.o.findIndex(o=>o[0]===P[c.k]);
     return `<article class="cc" id="cc-${c.k}"><div class="cch"><h3>${c.n}</h3><small>${c.apps}</small></div><div class="cd cd-${c.k}" data-cd="${c.k}"></div><div class="sg" data-cv="${c.k}" style="--n:${c.o.length};--i:${i}"><span class="th"></span>${c.o.map(o=>`<button data-v="${o[0]}" class="${o[0]===P[c.k]?'on':''}">${o[1]}</button>`).join('')}</div><p class="ccd">${esc(c.o[i][2])}</p></article>`}).join('')}</div>`).join('');
   CG.forEach(c=>drawC(c.k,false))}
@@ -2471,9 +2471,9 @@ const zpop=e=>e&&e.animate([{transform:'scale(1.18)'},{transform:'none'}],{durat
 const COV=[['Foundations',['Colour from one hue','Neutrals and 3 dark styles','Type pairs','Shapes','Density','Springs','Line icons','Light and dark'],[]],
  ['Inputs',['Text field','Search','Select','Filter chips','Slider','Stepper','Time picker','PIN pad','Switch'],['Buttons','Checkbox and radio','Date picker','Password','Code entry','Long text','Tags','Rating']],
  ['Navigation and structure',['Dock','Top bar','Tabs','Page stack and back','Popup menu','Sections (stack)'],['Selection mode','Page dots','Accordion','Multi-step header']],
- ['Feedback and overlays',['Heads-up notice','Inline message','Empty state','Permission ask','Dialog','Full-screen sheet','Pull to refresh','Progress ring and bar'],['Tooltip','Skeleton','Bottom sheet with stops','Loading']],
+ ['Feedback and overlays',['Heads-up notice','Inline message','Empty state','Permission ask','Dialog','Full-screen sheet','Pull to refresh','Progress ring and bar'],['Tooltip','Skeleton','Bottom sheet with stops','Loading indicator']],
  ['Content',['List rows','Object card','Task row','Chart','Stat tiles','Calendar','Timer','Flashcard','Badges','Avatar'],['Avatar group','Activity feed','Media card','Chat','Details list','File row','Rich text','Reorder list']]];
-const covHTML=()=>`<section class="z-cov"><h3>What a mobile design system needs</h3><p>Grey chips are already in Tint. Chips with a dot are new in the four sections below. Pick one variant of each, then we lock the set.</p>${COV.map(([g,have,add])=>`<div class="z-cg"><b>${g}</b><div>${have.map(x=>`<span>${x}</span>`).join('')}${add.map(x=>`<span class="nw">${x}</span>`).join('')}</div></div>`).join('')}<p class="xnote">Left out on purpose (ask if you want any): side navigation and tables for big screens (parked with the web and desktop plan), maps, a video player, a full text editor.</p></section>`;
+const covHTML=()=>`<section class="z-cov"><h3>What a mobile design system needs</h3><p>Grey chips are already in Tint. Chips with a dot were added on 24 December and picked the same day. They get built next, then the set is locked.</p>${COV.map(([g,have,add])=>`<div class="z-cg"><b>${g}</b><div>${have.map(x=>`<span>${x}</span>`).join('')}${add.map(x=>`<span class="nw">${x}</span>`).join('')}</div></div>`).join('')}<p class="xnote">Left out on purpose (ask if you want any): side navigation and tables for big screens (parked with the web and desktop plan), maps, a video player, a full text editor.</p></section>`;
 
 /* buttons */
 LR.b_btn=(el,v)=>{
