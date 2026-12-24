@@ -58,6 +58,7 @@ fun InboxScreen(state: AppState) {
     Page(
         title = "Inbox",
         subtitle = if (unread > 0) "$unread unread" else "All read",
+        sections = sections,
         actions = {
             Box {
                 IconButton(Icons.Filter, "Inbox options", { menu = true })

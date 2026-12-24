@@ -64,6 +64,8 @@ fun Page(
     showLargeTitle: Boolean = true,
     /** Keep the bar filled with its title shown, even at the top (for pages without a large title). */
     alwaysCollapsed: Boolean = false,
+    /** Give the page's [SectionState] to show the small pinned header while a stack scrolls under the bar. */
+    sections: SectionState? = null,
     actions: @Composable RowScope.() -> Unit = {},
     overlay: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
@@ -88,6 +90,7 @@ fun Page(
             content()
         }
         TopBar(title = title, collapsed = collapsed, onBack = onBack, actions = actions)
+        if (sections != null) PinnedSectionHeader(state, sections, barBottom = top + 56.dp)
         overlay()
     }
 }

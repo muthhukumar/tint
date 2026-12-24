@@ -86,6 +86,7 @@ fun TodayScreen(state: AppState) {
             title = "Today",
             state = list,
             showLargeTitle = false,
+            sections = sections,
             listModifier = Modifier
                 .graphicsLayer { alpha = dim }
                 .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(blur) else Modifier),

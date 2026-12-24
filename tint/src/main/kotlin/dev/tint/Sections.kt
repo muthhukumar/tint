@@ -1,6 +1,30 @@
 package dev.tint
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +54,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /* ---------------- sections: lists are stacks; the one-card Group is for settings ---------------- */
@@ -43,6 +68,9 @@ class SectionState internal constructor(folded: List<String>, all: List<String>)
     fun showsAll(key: String) = all[key] == true
     fun toggleFold(key: String) { if (isFolded(key)) folded.remove(key) else folded[key] = true }
     fun toggleAll(key: String) { if (showsAll(key)) all.remove(key) else all[key] = true }
+
+    /** Title and size of each section, written by [section] so the pinned header can name it. Not saved. */
+    internal val heads = HashMap<String, SectionHead>()
 
     internal companion object {
         val Saver = listSaver<SectionState, List<String>>(
@@ -87,7 +115,8 @@ fun <T> LazyListScope.section(
     inset: Dp = 16.dp,
     row: @Composable LazyItemScope.(T) -> Unit,
 ) {
-    if (items.isEmpty()) return
+    if (items.isEmpty()) { state.heads.remove(key); return }
+    state.heads[key] = SectionHead(title, items.size)
     if (sectionStyle(items.size, compactUpTo) == SectionStyle.Card) {
         item(key = "$key:label") { SectionLabel(title, Modifier.animateItem()) }
         item(key = "$key:card") {
@@ -187,5 +216,84 @@ fun StackColumn(count: Int, modifier: Modifier = Modifier, inset: Dp = 16.dp, fo
             Box(Modifier.fillMaxWidth().clip(stackShape(i == 0, i == total - 1)).background(Tint.colors.surface).padding(horizontal = inset)) { row(i) }
         }
         if (footer != null) Box(Modifier.fillMaxWidth().clip(stackShape(count == 0, true)).background(Tint.colors.surface).padding(horizontal = inset)) { footer() }
+    }
+}
+
+/* ---------------- pinned header: a small capsule under the top bar while a stack's rows pass beneath it ---------------- */
+
+internal data class SectionHead(val title: String, val count: Int)
+
+/** The section whose rows are under the top bar, or null at the top, past the end or on a folded section. */
+internal data class PinnedSection(val key: String, val title: String, val count: Int)
+
+/**
+ * Which stack is under a line [linePx] from the top of the list (the bottom of the top bar).
+ * Item offsets count from the end of the top content padding, so the line is moved by it.
+ */
+internal fun SectionState.pinnedAt(info: LazyListLayoutInfo, linePx: Float): PinnedSection? {
+    val line = linePx - info.beforeContentPadding
+    val under = info.visibleItemsInfo.firstOrNull { it.offset + it.size > line } ?: return null
+    val key = under.key as? String ?: return null
+    val sec = heads.keys.firstOrNull { key.startsWith("$it:") } ?: return null
+    if (key == "$sec:head" || isFolded(sec)) return null
+    val head = heads[sec] ?: return null
+    return PinnedSection(sec, head.title, head.count)
+}
+
+/**
+ * The small version of a stack header (decided 2026-12-24): once a section's header scrolls under
+ * the top bar, a capsule with its title and count settles in below the bar; it leaves again when you
+ * are back at the top or past the section. Tapping it scrolls back to the section's start.
+ * [Page] draws it when given a [SectionState].
+ */
+@Composable
+fun PinnedSectionHeader(list: LazyListState, sections: SectionState, barBottom: Dp, modifier: Modifier = Modifier) {
+    val c = Tint.colors
+    val density = LocalDensity.current
+    val linePx = with(density) { barBottom.toPx() }
+    val pinned by remember(list, sections, linePx) { derivedStateOf { sections.pinnedAt(list.layoutInfo, linePx) } }
+    // Where each header was last seen, so a tap can scroll back to it.
+    val headIndex = remember(list) { HashMap<String, Int>() }
+    LaunchedEffect(list) {
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.takeIf { it.endsWith(":head") }?.let { it.removeSuffix(":head") to i.index } } }
+            .collect { seen -> seen.forEach { (k, i) -> headIndex[k] = i } }
+    }
+    var last by remember { mutableStateOf<PinnedSection?>(null) }
+    if (pinned != null) last = pinned
+    val scope = rememberCoroutineScope()
+    val page = Tint.motion.page<Float>()
+    val move = Tint.motion.page<IntOffset>()
+    Box(modifier.fillMaxWidth().padding(top = barBottom + 6.dp), contentAlignment = Alignment.TopCenter) {
+        AnimatedVisibility(
+            visible = pinned != null,
+            enter = fadeIn(page) + scaleIn(page, initialScale = .9f) + slideInVertically(move) { -it / 2 },
+            exit = fadeOut(page) + scaleOut(page, targetScale = .9f) + slideOutVertically(move) { -it / 2 },
+        ) {
+            val p = last ?: return@AnimatedVisibility
+            Row(
+                Modifier
+                    .shadow(14.dp, CircleShape, ambientColor = Color.Black.copy(alpha = .4f), spotColor = Color.Black.copy(alpha = .4f))
+                    .clip(CircleShape)
+                    .background(c.elevated)
+                    .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "${p.title}, ${p.count}. Back to the start of this section" }
+                    .pressable(scale = .94f) {
+                        val i = headIndex[p.key] ?: return@pressable
+                        val under = (linePx - list.layoutInfo.beforeContentPadding).toInt().coerceAtLeast(0)
+                        scope.launch { list.animateScrollToItem(i, -under) }
+                    }
+                    .heightIn(min = 40.dp)
+                    .padding(start = 16.dp, end = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AnimatedContent(
+                    targetState = p.title,
+                    transitionSpec = { (fadeIn(page) + slideInVertically(move) { it / 2 }) togetherWith (fadeOut(page) + slideOutVertically(move) { -it / 2 }) },
+                    label = "pinnedTitle",
+                ) { Text(it, style = Tint.type.rowStrong, maxLines = 1) }
+                Pill(p.count.toString(), bg = c.surface2, fg = c.ink2)
+                Icon(Icons.ChevronDown, tint = c.ink2, size = 16.dp, modifier = Modifier.graphicsLayer { rotationZ = 180f })
+            }
+        }
     }
 }
