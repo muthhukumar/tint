@@ -87,9 +87,6 @@ sealed interface Route {
     data object Components : Route
 }
 
-/** A page in the stack. [origin] names the card it grew out of (see [dev.tint.MorphOrigins]), if any. */
-class Entry(val id: Long, val route: Route, val origin: String? = null)
-
 /* ---------------- app state ---------------- */
 
 @Stable
@@ -130,19 +127,13 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var signOutOpen by mutableStateOf(false)
     var lockOpen by mutableStateOf(false)
 
-    /* --- page stack --- */
-    private var seq = 0L
-    val stack = mutableStateListOf(Entry(seq++, Route.Tabs))
+    /* --- page stack (Tint's PageStack, shown by StackHost) --- */
+    val pages = dev.tint.PageStack<Route>(Route.Tabs)
+    val stack get() = pages.entries
     /** Cards and rows that pages grow out of. */
-    val origins = dev.tint.MorphOrigins()
-    fun push(route: Route, origin: String? = null) { stack.add(Entry(seq++, route, origin)) }
-    /**
-     * Closes the top page with its animation (StackHost sets [animatedPop]). Every back arrow calls
-     * this; removing the page directly skipped the close, so Melt, Settle and Slide all looked alike.
-     */
-    fun pop() { animatedPop?.invoke() ?: removeTop() }
-    internal var animatedPop: (() -> Unit)? = null
-    internal fun removeTop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    val origins get() = pages.origins
+    fun push(route: Route, origin: String? = null) = pages.push(route, origin)
+    fun pop() = pages.pop()
 
     /* --- things --- */
     fun thing(id: Int) = things.firstOrNull { it.id == id }

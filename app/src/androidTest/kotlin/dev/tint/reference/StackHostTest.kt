@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.tint.StackHost
 import dev.tint.TintTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,7 +31,7 @@ class StackHostTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             TintTheme {
-                StackHost(state) { route -> Box(Modifier.fillMaxSize().testTag(if (route == Route.Tabs) "tabs" else "page")) }
+                StackHost(state.pages) { route -> Box(Modifier.fillMaxSize().testTag(if (route == Route.Tabs) "tabs" else "page")) }
             }
         }
         rule.mainClock.advanceTimeByFrame()
@@ -50,7 +51,7 @@ class StackHostTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             TintTheme {
-                StackHost(state) { route -> Box(Modifier.fillMaxSize().testTag(if (route == Route.Tabs) "tabs" else "page")) }
+                StackHost(state.pages) { route -> Box(Modifier.fillMaxSize().testTag(if (route == Route.Tabs) "tabs" else "page")) }
             }
         }
         rule.runOnUiThread { state.push(Route.Calendar) }

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.tint.MorphClose
 import dev.tint.TintConfig
+import dev.tint.StackHost
 import dev.tint.TintTheme
 import dev.tint.morphOrigin
 import org.junit.Assert.assertEquals
@@ -36,7 +37,7 @@ class MorphTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             TintTheme(TintConfig(morphClose = close)) {
-                StackHost(state) { route ->
+                StackHost(state.pages) { route ->
                     Box(Modifier.fillMaxSize().testTag(if (route == Route.Tabs) "tabs" else "page")) {
                         if (route == Route.Tabs) Box(Modifier.offset(40.dp, 300.dp).size(200.dp, 120.dp).testTag("card").morphOrigin(state.origins, "card", 20.dp))
                     }

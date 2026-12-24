@@ -30,6 +30,7 @@ import dev.tint.Dock
 import dev.tint.DockItem
 import dev.tint.Icons
 import dev.tint.NoticeHost
+import dev.tint.StackHost
 import dev.tint.Tint
 import dev.tint.TintTheme
 
@@ -59,7 +60,7 @@ fun App(state: AppState) {
     Box(Modifier.fillMaxSize().background(Tint.colors.bg)) {
         // While a sheet or dialog is open, the pages behind it are hidden from accessibility.
         Box(Modifier.fillMaxSize().then(if (overlayOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
-        StackHost(state) { route ->
+        StackHost(state.pages) { route ->
             when (route) {
                 Route.Tabs -> Tabs(state)
                 is Route.ThingPage -> ThingPage(state, route.id)

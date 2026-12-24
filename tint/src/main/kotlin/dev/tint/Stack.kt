@@ -1,4 +1,4 @@
-package dev.tint.reference
+package dev.tint
 
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
@@ -16,6 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,12 +30,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import dev.tint.Tint
-import dev.tint.morphFrom
-import dev.tint.morphContentAlpha
-import dev.tint.MorphClose
-import dev.tint.meltContentAlpha
-import dev.tint.meltSurfaceAlpha
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.lerp
@@ -41,17 +38,49 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Page stack with the "slide over" motion: a new page slides in from the right while the page
+ * The pages an app has open, bottom first. The first page (usually the tabs) is never popped.
+ * Show it with [StackHost].
+ */
+@Stable
+class PageStack<R : Any>(start: R) {
+    /** A page in the stack. [origin] names the card it grew out of (see [MorphOrigins]), if any. */
+    class Entry<R>(val id: Long, val route: R, val origin: String? = null)
+
+    private var seq = 0L
+    val entries: SnapshotStateList<Entry<R>> = mutableStateListOf(Entry(seq++, start))
+    /** Cards and rows that pages grow out of. */
+    val origins = MorphOrigins()
+    val top: R get() = entries.last().route
+    val canPop: Boolean get() = entries.size > 1
+
+    /** Opens [route] on top; with an [origin] it grows out of that card (see [Modifier.morphOrigin]). */
+    fun push(route: R, origin: String? = null) { entries.add(Entry(seq++, route, origin)) }
+
+    /**
+     * Closes the top page with its animation ([StackHost] sets [animatedPop]). Back arrows call
+     * this; removing the page directly would skip the close, so every close style would look alike.
+     */
+    fun pop() { animatedPop?.invoke() ?: removeTop() }
+
+    /** Back to the first page at once, without animation (for example when a notification opens a tab). */
+    fun popToRoot() { while (entries.size > 1) entries.removeAt(entries.lastIndex) }
+
+    internal var animatedPop: (() -> Unit)? = null
+    internal fun removeTop() { if (entries.size > 1) entries.removeAt(entries.lastIndex) }
+}
+
+/**
+ * Shows a [PageStack] with the "slide over" motion: a new page slides in from the right while the page
  * under it drifts left and dims. Predictive back shrinks the top page with the gesture and
  * reveals the page below; letting go finishes the pop, cancelling springs it back.
  *
- * A page pushed with an origin (a card or row, see [dev.tint.MorphOrigins]) grows out of that
- * card instead. How it closes follows [dev.tint.MorphClose]: Melt shrinks back into the card (predictive
+ * A page pushed with an origin (a card or row, see [MorphOrigins]) grows out of that
+ * card instead. How it closes follows [MorphClose]: Melt shrinks back into the card (predictive
  * back starts that with the gesture), Settle sinks and fades in place, Slide leaves like any page; the
  * last two make the card swell once. If the card is no longer on screen, the page slides out as usual.
  */
 @Composable
-fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
+fun <R : Any> StackHost(state: PageStack<R>, modifier: Modifier = Modifier, content: @Composable (R) -> Unit) {
     val holder = rememberSaveableStateHolder()
     val motion = Tint.motion
     val close = Tint.config.morphClose
@@ -59,11 +88,11 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
     // How far each entry has entered: 0 = off screen right, 1 = in place. A plain map: each
     // Animatable's value is state already, and the map is filled during composition (below).
     val enter = remember { HashMap<Long, Animatable<Float, AnimationVector1D>>() }
-    var leaving by remember { mutableStateOf<Entry?>(null) }
+    var leaving by remember { mutableStateOf<PageStack.Entry<R>?>(null) }
     var back by remember { mutableFloatStateOf(0f) }
     var backEdgeLeft by remember { mutableStateOf(true) }
 
-    val entries = state.stack.toList()
+    val entries = state.entries.toList()
     val top = entries.last()
 
     // Created while composing, not in the effect: otherwise the first frame after a push has no
@@ -72,8 +101,8 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
     LaunchedEffect(top.id) { topEnter.animateTo(1f, motion.page()) }
 
     fun popAnimated(from: Float) {
-        if (state.stack.size < 2) return
-        val e = state.stack.last()
+        if (state.entries.size < 2) return
+        val e = state.entries.last()
         leaving = e
         state.removeTop()
         scope.launch {
@@ -91,7 +120,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         }
     }
 
-    // Back arrows (state.pop()) close with the same animation as the system Back. Set on every
+    // Back arrows (PageStack.pop()) close with the same animation as the system Back. Set on every
     // composition, so the close style is always the current one.
     SideEffect { state.animatedPop = { popAnimated(1f) } }
     DisposableEffect(state) { onDispose { state.animatedPop = null } }
@@ -102,7 +131,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                 back = ev.progress
                 backEdgeLeft = ev.swipeEdge == BackEventCompat.EDGE_LEFT
             }
-            popAnimated(if (state.stack.last().origin != null && close == MorphClose.Melt) 1f - MorphBack * back else 1f)
+            popAnimated(if (state.entries.last().origin != null && close == MorphClose.Melt) 1f - MorphBack * back else 1f)
         } catch (e: CancellationException) {
             val start = back
             scope.launch {
@@ -114,7 +143,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
 
     val c = Tint.colors
     var host by remember { mutableStateOf(Offset.Zero) }
-    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { host = it.positionInWindow() }) {
+    BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { host = it.positionInWindow() }) {
         val w = with(LocalDensity.current) { maxWidth.toPx() }
         // Draw: everything in the stack that is (partly) visible, plus the page that is leaving.
         val drawn = buildList {
