@@ -53,6 +53,7 @@ import dev.tint.TintIcon
 import dev.tint.bleed
 import dev.tint.pressable
 import dev.tint.rememberMenuAnchor
+import dev.tint.morphOrigin
 import dev.tint.surface
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -117,9 +118,10 @@ fun TodayScreen(state: AppState) {
                         val anchor = rememberMenuAnchor()
                         ObjectCard(
                             hue = t.hue, icon = t.icon, kind = t.kind, title = t.title, big = true,
-                            modifier = Modifier.width(screenW * .78f).animateItem().appear(featured.indexOf(t)).then(anchor.modifier),
+                            modifier = Modifier.width(screenW * .78f).animateItem().appear(featured.indexOf(t)).then(anchor.modifier)
+                                .morphOrigin(state.origins, "featured:${t.id}", Tint.shapes.cardRadius),
                             onLongClick = { state.openMenu(t.id, anchor.bounds) },
-                            onClick = { state.push(Route.ThingPage(t.id)) },
+                            onClick = { state.push(Route.ThingPage(t.id), origin = "featured:${t.id}") },
                         ) {
                             Text(t.detail, style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
                             Spacer(Modifier.height(18.dp))
@@ -137,14 +139,14 @@ fun TodayScreen(state: AppState) {
             item(key = "shortcuts") {
                 Column(Modifier.appear(2), verticalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
-                        Shortcut("Calendar", "3 today", Icons.Calendar, 200f, Modifier.weight(1f)) { state.push(Route.Calendar) }
-                        Shortcut("Insights", "Up 12%", Icons.Chart, 150f, Modifier.weight(1f)) { state.push(Route.Insights) }
+                        Shortcut(state, "Calendar", "3 today", Icons.Calendar, 200f, Modifier.weight(1f)) { state.push(Route.Calendar, it) }
+                        Shortcut(state, "Insights", "Up 12%", Icons.Chart, 150f, Modifier.weight(1f)) { state.push(Route.Insights, it) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Tint.spacing.gap)) {
-                        Shortcut("Chat", "2 unread", Icons.Chat, 320f, Modifier.weight(1f)) { state.push(Route.Chat) }
-                        Shortcut("Pay", "Split a bill", Icons.Card, 35f, Modifier.weight(1f)) { state.payOpen = true }
+                        Shortcut(state, "Chat", "2 unread", Icons.Chat, 320f, Modifier.weight(1f)) { state.push(Route.Chat, it) }
+                        Shortcut(state, "Pay", "Split a bill", Icons.Card, 35f, Modifier.weight(1f)) { state.payOpen = true }
                     }
-                    Shortcut("Components", "All 22, live", Icons.Layers, c.userHue, Modifier.fillMaxWidth()) { state.push(Route.Components) }
+                    Shortcut(state, "Components", "All 22, live", Icons.Layers, c.userHue, Modifier.fillMaxWidth()) { state.push(Route.Components, it) }
                 }
             }
         }
@@ -166,18 +168,20 @@ fun ThingRow(state: AppState, t: Thing, divider: Boolean) {
                 Chevron()
             }
         },
-        modifier = anchor.modifier,
+        modifier = anchor.modifier.morphOrigin(state.origins, "row:${t.id}", 12.dp),
         onLongClick = { state.openMenu(t.id, anchor.bounds) },
-        onClick = { state.push(Route.ThingPage(t.id)) },
+        onClick = { state.push(Route.ThingPage(t.id), origin = "row:${t.id}") },
     )
 }
 
 @Composable
-private fun Shortcut(title: String, detail: String, icon: TintIcon, hue: Float, modifier: Modifier, onClick: () -> Unit) {
+private fun Shortcut(state: AppState, title: String, detail: String, icon: TintIcon, hue: Float, modifier: Modifier, onClick: (origin: String) -> Unit) {
     val c = Tint.colors
+    val origin = "shortcut:$title"
     Row(
         modifier
-            .pressable(scale = .96f, onClick = onClick)
+            .morphOrigin(state.origins, origin, Tint.shapes.cardRadius - 4.dp)
+            .pressable(scale = .96f) { onClick(origin) }
             .surface(c.surface, c.line, Tint.shapes.group)
             .padding(14.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,

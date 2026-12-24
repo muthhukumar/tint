@@ -80,7 +80,8 @@ sealed interface Route {
     data object Components : Route
 }
 
-class Entry(val id: Long, val route: Route)
+/** A page in the stack. [origin] names the card it grew out of (see [dev.tint.MorphOrigins]), if any. */
+class Entry(val id: Long, val route: Route, val origin: String? = null)
 
 /* ---------------- app state ---------------- */
 
@@ -125,7 +126,9 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     /* --- page stack --- */
     private var seq = 0L
     val stack = mutableStateListOf(Entry(seq++, Route.Tabs))
-    fun push(route: Route) { stack.add(Entry(seq++, route)) }
+    /** Cards and rows that pages grow out of. */
+    val origins = dev.tint.MorphOrigins()
+    fun push(route: Route, origin: String? = null) { stack.add(Entry(seq++, route, origin)) }
     fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
 
     /* --- things --- */

@@ -39,6 +39,7 @@ import dev.tint.SwipeRow
 import dev.tint.Text
 import dev.tint.Tint
 import dev.tint.pressable
+import dev.tint.morphOrigin
 import dev.tint.surface
 
 @Composable
@@ -86,10 +87,10 @@ fun InboxScreen(state: AppState) {
         groups.forEach { (label, group) ->
             section("${state.inboxGroup}-$label", label, group, sections, itemKey = { it.id }, inset = 0.dp) { m ->
                 SwipeRow("Archive", Icons.Archive, c.hue(150f).mark, onSwiped = { state.archiveMessage(m.id) }) {
-                    MessageRow(m) {
+                    MessageRow(m, Modifier.morphOrigin(state.origins, "msg:${m.id}", 12.dp)) {
                         val idx = state.messages.indexOfFirst { it.id == m.id }
                         if (idx >= 0) state.messages[idx] = m.copy(unread = false)
-                        state.push(Route.Chat)
+                        state.push(Route.Chat, origin = "msg:${m.id}")
                     }
                 }
             }
@@ -101,10 +102,10 @@ fun InboxScreen(state: AppState) {
 }
 
 @Composable
-private fun MessageRow(m: Message, onClick: () -> Unit) {
+private fun MessageRow(m: Message, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Tint.colors
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(c.surface)
             .pressable(scale = .98f, onClick = onClick)

@@ -26,6 +26,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import dev.tint.Tint
+import dev.tint.morphFrom
+import dev.tint.morphContentAlpha
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -33,6 +39,10 @@ import kotlinx.coroutines.launch
  * Page stack with the "slide over" motion: a new page slides in from the right while the page
  * under it drifts left and dims. Predictive back shrinks the top page with the gesture and
  * reveals the page below; letting go finishes the pop, cancelling springs it back.
+ *
+ * A page pushed with an origin (a card or row, see [dev.tint.MorphOrigins]) grows out of that
+ * card instead, and shrinks back into it when it closes. Predictive back starts the shrink with
+ * the gesture. If the card is no longer on screen, the page slides out as usual.
  */
 @Composable
 fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
@@ -76,7 +86,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                 back = ev.progress
                 backEdgeLeft = ev.swipeEdge == BackEventCompat.EDGE_LEFT
             }
-            popAnimated(1f)
+            popAnimated(if (state.stack.last().origin != null) 1f - MorphBack * back else 1f)
         } catch (e: CancellationException) {
             val start = back
             scope.launch {
@@ -86,7 +96,9 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val c = Tint.colors
+    var host by remember { mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { host = it.positionInWindow() }) {
         val w = with(LocalDensity.current) { maxWidth.toPx() }
         // Draw: everything in the stack that is (partly) visible, plus the page that is leaving.
         val drawn = buildList {
@@ -94,10 +106,13 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
             add(top)
             leaving?.let { if (it.id != top.id) add(it) }
         }
+        val above = leaving ?: top
+        val aboveMorphs = above.origin != null && state.origins[above.origin] != null
         drawn.forEach { e ->
             key(e.id) {
                 val isLeaving = e.id == leaving?.id
                 val isTop = e.id == top.id && !isLeaving
+                val moving = isLeaving || isTop
                 val progress = enter[e.id]?.value ?: 1f
                 val leavingIn = leaving?.let { enter[it.id]?.value } ?: 0f
                 // How far this page is pushed left by the page above it (0..1).
@@ -107,14 +122,23 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                     back > 0f -> (enter[top.id]?.value ?: 1f) * (1f - back)
                     else -> enter[top.id]?.value ?: 1f
                 }
-                val shrink = (isLeaving || (isTop && leaving == null)) && back > 0f
+                val origin = if (moving) e.origin?.let { state.origins[it] } else null
+                // During predictive back a morph page starts shrinking towards its card.
+                val shown = if (origin != null && isTop && leaving == null) progress * (1f - MorphBack * back) else progress
+                val shrink = origin == null && (isLeaving || (isTop && leaving == null)) && back > 0f
                 Box(
                     Modifier
                         .fillMaxSize()
                         // Only the top page is reachable by TalkBack.
                         .then(if (isTop) Modifier else Modifier.clearAndSetSemantics {})
                         .graphicsLayer {
-                            translationX = (if (isLeaving || isTop) (1f - progress) * w else 0f) - covered * w * .25f
+                            if (origin != null) {
+                                morphFrom(origin, shown, host.x, host.y)
+                                return@graphicsLayer
+                            }
+                            // The page under a morph stays put and only dims.
+                            val drift = if (aboveMorphs && !isLeaving) 0f else covered * w * .25f
+                            translationX = (if (moving) (1f - progress) * w else 0f) - drift
                             if (shrink) {
                                 val s = 1f - .1f * back
                                 scaleX = s; scaleY = s
@@ -124,10 +148,18 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                             }
                         },
                 ) {
-                    holder.SaveableStateProvider(e.id) { content(e.route) }
+                    // The card's surface grows first; the page fades in on top of it. The page keeps the
+                    // same parent either way, so it never loses its state when the morph starts or ends.
+                    if (origin != null) Box(Modifier.fillMaxSize().background(lerp(c.surface, c.bg, shown.coerceIn(0f, 1f))))
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin != null) morphContentAlpha(shown) else 1f }) {
+                        holder.SaveableStateProvider(e.id) { content(e.route) }
+                    }
                     if (covered > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = covered * .35f }.background(Color.Black))
                 }
             }
         }
     }
 }
+
+/** How far predictive back shrinks a morph page before you let go (fraction of the morph). */
+private const val MorphBack = .3f
