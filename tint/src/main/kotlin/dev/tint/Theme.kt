@@ -48,6 +48,15 @@ data class TintConfig(
     val type: TypeStyle = TypeStyle.Mixed,
     /** Picked 24 December: Soft. */
     val buttons: ButtonStyle = ButtonStyle.Soft,
+    // Round 5 (25 December): three new variants each, tried live on the phone. These defaults are
+    // provisional until the user picks; then they become the locked picks like the rest.
+    val skeleton: SkeletonStyle = SkeletonStyle.Frost,
+    val search: SearchStyle = SearchStyle.Bar,
+    val message: MessageStyle = MessageStyle.Tinted,
+    val permission: PermissionStyle = PermissionStyle.Spotlight,
+    val choice: ChoiceStyle = ChoiceStyle.Tinted,
+    val reorder: ReorderStyle = ReorderStyle.Lift,
+    val morphClose: MorphClose = MorphClose.Melt,
 )
 
 /* ---------------- tokens ---------------- */

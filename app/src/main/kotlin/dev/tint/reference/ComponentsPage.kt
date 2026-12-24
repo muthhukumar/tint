@@ -32,7 +32,6 @@ import dev.tint.ChipTabs
 import dev.tint.DownloadButton
 import dev.tint.DownloadState
 import dev.tint.EmptyState
-import dev.tint.ExpandingSearch
 import dev.tint.Flashcard
 import dev.tint.Gauge
 import dev.tint.Icons
@@ -65,19 +64,13 @@ fun ComponentsPage(state: AppState) {
     val c = Tint.colors
     val uh = c.userHue
     Page(title = "Components", subtitle = "46 picks, live", onBack = { state.pop() }) {
+        roundFivePicks(state)
         item(key = "s-inputs") { Heading("Inputs") }
         item(key = "field") {
             Demo("Text field", "Outlined") {
                 val email = rememberTextFieldState()
                 val v = email.text
                 OutlinedField("Email", email, placeholder = "you@example.com", error = if (v.isNotEmpty() && '@' !in v) "That doesn’t look like an email" else null, helper = "We never share it", background = c.surface)
-            }
-        }
-        item(key = "search") {
-            Demo("Search", "Icon that expands") {
-                val q = rememberTextFieldState()
-                var open by rememberSaveable { mutableStateOf(false) }
-                ExpandingSearch("Library", q, open, { open = it })
             }
         }
         item(key = "select") {
@@ -135,16 +128,6 @@ fun ComponentsPage(state: AppState) {
         }
 
         item(key = "s-feedback") { Heading("Feedback and progress") }
-        item(key = "alert") {
-            Demo("Inline message", "Tinted") {
-                var shown by rememberSaveable { mutableStateOf(true) }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (shown) InlineMessage("Sync paused", "You’re offline. Changes will upload when you’re back.", MessageKind.Warning, action = "Try again", onAction = { state.notices.show("Still offline", null, 75f, Icons.Warn) }, onDismiss = { shown = false })
-                    InlineMessage("Backup complete", "All 214 items are safe.", MessageKind.Success)
-                    InlineMessage("Card declined", "Check the number or use another card.", MessageKind.Error)
-                }
-            }
-        }
         item(key = "menu") {
             Demo("Popup menu", "Anchored") {
                 var open by rememberSaveable { mutableStateOf(false) }
@@ -167,11 +150,6 @@ fun ComponentsPage(state: AppState) {
         }
         item(key = "empty") {
             Demo("Empty state", "Illustrated") { EmptyState("No notes yet", "Notes you write show up here.", Icons.Note, 320f, action = "New note") }
-        }
-        item(key = "perm") {
-            Demo("Permission ask", "Card", bare = true) {
-                PermissionCard("Use your location?", "To suggest places near you. Only while the app is open.", Icons.Pin, 200f, {}, {})
-            }
         }
         item(key = "badge") {
             Demo("Badges", "Soft") {
@@ -256,8 +234,12 @@ fun ComponentsPage(state: AppState) {
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AgendaStrip(days, d, { d = it })
-                    if (days[d].events.isEmpty()) Text("Nothing planned", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(8.dp))
-                    days[d].events.forEach { AgendaItem(it) }
+                    dev.tint.SlideBy(d, label = "agendaDemo") { di ->
+                        Column {
+                            if (days[di].events.isEmpty()) Text("Nothing planned", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(8.dp))
+                            days[di].events.forEach { AgendaItem(it) }
+                        }
+                    }
                 }
             }
         }

@@ -1,9 +1,31 @@
 package dev.tint
 
-import android.os.Build
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
+import kotlin.math.sin
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -16,6 +38,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -58,21 +81,132 @@ fun LoadingBar(modifier: Modifier = Modifier, color: Color = Tint.colors.ink, he
 }
 
 /**
- * The picked skeleton (Blur): the real layout is drawn blurred and gently pulsing until [loading]
- * turns false, then it sharpens into place. TalkBack hears "Loading" instead of the half-ready
- * content. On Android 11 and older, where blur isn't available, the content fades instead.
+ * How content shows that it's loading (round 5, 25 December; the plain blurred content looked broken).
+ * All three keep the blur idea but blur a placeholder, never the real text:
+ * - [Frost]: the placeholder sits under frosted glass with a slow sheen; when ready the frost wipes away from the top.
+ * - [Focus]: crisp placeholder bars breathe; the content then pulls into focus from a blur, row by row.
+ * - [Glow]: the placeholder is soft, coloured glows that drift; the content resolves out of them.
  */
+enum class SkeletonStyle { Frost, Focus, Glow }
+
+/** A neutral placeholder: [count] rows of a round picture and two lines. */
 @Composable
-fun SkeletonBlur(loading: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val page = Tint.motion.page<Float>()
-    val blur by animateDpAsState(if (loading) 7.dp else 0.dp, Tint.motion.page(), label = "skBlur")
-    val shown by animateFloatAsState(if (loading) 0f else 1f, page, label = "skShown")
-    val t = rememberInfiniteTransition(label = "skPulse")
-    val pulse by t.animateFloat(.6f, .35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "pulse")
+fun SkeletonRows(count: Int = 3, modifier: Modifier = Modifier, picture: Boolean = true) {
+    val c = Tint.colors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        repeat(count) { i ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (picture) Box(Modifier.size(42.dp).clip(CircleShape).background(c.surface3))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.fillMaxWidth(listOf(.62f, .5f, .7f)[i % 3]).height(12.dp).clip(CircleShape).background(c.surface3))
+                    Box(Modifier.fillMaxWidth(listOf(.42f, .56f, .34f)[i % 3]).height(10.dp).clip(CircleShape).background(c.surface3))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Shows [placeholder] while [loading], then [content], in the [style] picked. Content is only composed
+ * once loading ends, so it never shows half-filled data. TalkBack hears "Loading" until then.
+ */
+/** Space a blur gets to fade out in. A layer is drawn only inside its own bounds, so without it blurs stop at a hard edge. */
+private val BlurRoom = 28.dp
+
+/** Grows a layer by [pad] on every side for drawing, without taking any more room in the layout. Pair it with `padding(pad)` inside. */
+internal fun Modifier.blurRoom(pad: Dp): Modifier = layout { measurable, constraints ->
+    val p = pad.roundToPx()
+    val placeable = measurable.measure(constraints.offset(2 * p, 2 * p))
+    layout((placeable.width - 2 * p).coerceAtLeast(0), (placeable.height - 2 * p).coerceAtLeast(0)) { placeable.place(-p, -p) }
+}
+
+@Composable
+fun Skeleton(
+    loading: Boolean,
+    modifier: Modifier = Modifier,
+    style: SkeletonStyle = Tint.config.skeleton,
+    placeholder: @Composable () -> Unit = { SkeletonRows() },
+    content: @Composable () -> Unit,
+) {
+    val c = Tint.colors
+    val spec = Tint.motion.page<Float>()
+    // 0 = placeholder, 1 = content. Animated for the hand-over, snapped back when loading starts again.
+    val reveal = remember { Animatable(if (loading) 0f else 1f) }
+    LaunchedEffect(loading) { if (loading) reveal.snapTo(0f) else reveal.animateTo(1f, if (style == SkeletonStyle.Frost) tween(700, easing = FastOutSlowInEasing) else spec) }
+    val r = reveal.value
+    val t = rememberInfiniteTransition(label = "skeleton")
+    val loop by t.animateFloat(0f, 1f, infiniteRepeatable(tween(if (style == SkeletonStyle.Focus) 1100 else 2200, easing = LinearEasing), if (style == SkeletonStyle.Focus) RepeatMode.Reverse else RepeatMode.Restart), label = "skLoop")
     Box(
         modifier
-            .then(if (loading) Modifier.clearAndSetSemantics { contentDescription = "Loading" } else Modifier)
-            .graphicsLayer { alpha = pulse + (1f - pulse) * shown }
-            .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(blur) else Modifier),
-    ) { content() }
+            .blurRoom(BlurRoom)
+            .animateContentSize(Tint.motion.page())
+            .padding(BlurRoom)
+            .then(if (loading) Modifier.clearAndSetSemantics { contentDescription = "Loading" } else Modifier),
+    ) {
+        if (r < 1f) Box(
+            Modifier
+                .blurRoom(BlurRoom)
+                .graphicsLayer { alpha = when (style) { SkeletonStyle.Frost -> 1f; else -> 1f - r } }
+                .then(
+                    if (style == SkeletonStyle.Frost) Modifier.drawWithContent {
+                        // The wipe runs over the placeholder itself; the room around it stays open.
+                        val p = BlurRoom.toPx()
+                        clipRect(top = if (r <= 0f) 0f else p + (size.height - 2 * p) * r) { this@drawWithContent.drawContent() }
+                    } else Modifier,
+                )
+                .padding(BlurRoom),
+        ) {
+            when (style) {
+                SkeletonStyle.Frost -> Box {
+                    Box(Modifier.blurRoom(BlurRoom).blur(5.dp, BlurredEdgeTreatment.Unbounded).padding(BlurRoom)) { placeholder() }
+                    // Frosted glass: a pale veil and a light band sweeping across it.
+                    Box(
+                        Modifier.matchParentSize().drawBehind {
+                            drawRect(c.surface.copy(alpha = .4f))
+                            // A highlight on dark surfaces, a faint shade on light ones, so the sheen shows in both.
+                            val x = -size.width + loop * size.width * 2.6f
+                            val band = if (c.isDark) Color.White.copy(alpha = .08f) else c.ink.copy(alpha = .06f)
+                            drawRect(Brush.linearGradient(listOf(Color.Transparent, band, Color.Transparent), start = Offset(x, 0f), end = Offset(x + size.width * .6f, size.height)))
+                        },
+                    )
+                }
+                SkeletonStyle.Focus -> Box(Modifier.graphicsLayer { alpha = .55f + .45f * loop }) { placeholder() }
+                SkeletonStyle.Glow -> Box(
+                    Modifier
+                        .blurRoom(BlurRoom)
+                        .blur(14.dp, BlurredEdgeTreatment.Unbounded)
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; scaleX = 1f + .02f * sin(loop * 6.283f); scaleY = scaleX }
+                        .drawWithContent {
+                            drawContent()
+                            // Colour only where the placeholder is: a drifting band of the user's hue and its neighbours.
+                            val x = loop * size.width
+                            drawRect(
+                                Brush.linearGradient(
+                                    listOf(c.hue(c.userHue).accent, c.hue(c.userHue + 60f).accent, c.hue(c.userHue - 60f).accent, c.hue(c.userHue).accent),
+                                    start = Offset(x - size.width, 0f), end = Offset(x + size.width, size.height),
+                                ),
+                                alpha = .75f, blendMode = BlendMode.SrcAtop,
+                            )
+                        }
+                        .padding(BlurRoom),
+                ) { placeholder() }
+            }
+        }
+        if (!loading || r > 0f) Box(
+            Modifier
+                .graphicsLayer {
+                    when (style) {
+                        SkeletonStyle.Frost -> alpha = (r * 1.4f).coerceIn(0f, 1f)
+                        SkeletonStyle.Focus -> { alpha = r; val s = .985f + .015f * r; scaleX = s; scaleY = s }
+                        SkeletonStyle.Glow -> alpha = r
+                    }
+                }
+                .then(
+                    when (style) {
+                        SkeletonStyle.Frost -> Modifier.drawWithContent { clipRect(bottom = size.height * r + 1f) { this@drawWithContent.drawContent() } }
+                        else -> Modifier.blurRoom(BlurRoom).blur(((1f - r) * if (style == SkeletonStyle.Focus) 16f else 10f).dp, BlurredEdgeTreatment.Unbounded).padding(BlurRoom)
+                    },
+                ),
+        ) { content() }
+    }
 }

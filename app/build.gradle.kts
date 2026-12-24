@@ -55,7 +55,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":tint"))
+    // Tint from GitHub Packages, the way any app gets it; -PtintLocal builds against tint/ instead.
+    if (providers.gradleProperty("tintLocal").isPresent) implementation(project(":tint")) else implementation(libs.tint)
 
     // UI tests run in apksim: scripts/ui-test.sh
     androidTestImplementation(platform(libs.compose.bom))

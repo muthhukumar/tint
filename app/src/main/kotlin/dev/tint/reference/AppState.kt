@@ -1,5 +1,12 @@
 package dev.tint.reference
 
+import dev.tint.MorphClose
+import dev.tint.ReorderStyle
+import dev.tint.ChoiceStyle
+import dev.tint.PermissionStyle
+import dev.tint.MessageStyle
+import dev.tint.SearchStyle
+import dev.tint.SkeletonStyle
 import android.content.Context
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -177,6 +184,13 @@ class AppState(private val prefs: android.content.SharedPreferences) {
             icons = e("icons", d.icons, IconWeight.entries.toTypedArray()),
             strength = e("strength", d.strength, ColourStrength.entries.toTypedArray()),
             type = e("type", d.type, TypeStyle.entries.toTypedArray()),
+            skeleton = e("skeleton", d.skeleton, SkeletonStyle.entries.toTypedArray()),
+            search = e("search", d.search, SearchStyle.entries.toTypedArray()),
+            message = e("message", d.message, MessageStyle.entries.toTypedArray()),
+            permission = e("permission", d.permission, PermissionStyle.entries.toTypedArray()),
+            choice = e("choice", d.choice, ChoiceStyle.entries.toTypedArray()),
+            reorder = e("reorder", d.reorder, ReorderStyle.entries.toTypedArray()),
+            morphClose = e("morphClose", d.morphClose, MorphClose.entries.toTypedArray()),
         )
     }
 
@@ -192,6 +206,13 @@ class AppState(private val prefs: android.content.SharedPreferences) {
             .putString("icons", c.icons.name)
             .putString("strength", c.strength.name)
             .putString("type", c.type.name)
+            .putString("skeleton", c.skeleton.name)
+            .putString("search", c.search.name)
+            .putString("message", c.message.name)
+            .putString("permission", c.permission.name)
+            .putString("choice", c.choice.name)
+            .putString("reorder", c.reorder.name)
+            .putString("morphClose", c.morphClose.name)
             .apply()
     }
 

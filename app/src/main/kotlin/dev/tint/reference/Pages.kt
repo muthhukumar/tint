@@ -1,5 +1,10 @@
 package dev.tint.reference
 
+import androidx.compose.animation.AnimatedVisibility
+import dev.tint.rememberAnimatedEntries
+import dev.tint.shrinkOut
+import dev.tint.growIn
+import dev.tint.SlideBy
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import dev.tint.StackColumn
@@ -203,7 +208,8 @@ private val week = listOf(
 
 @Composable
 fun CalendarPage(state: AppState) {
-    var day by rememberSaveable { mutableIntStateOf(2) }
+    val todayIndex = week.indexOfFirst { it.date == 24 }
+    var day by rememberSaveable { mutableIntStateOf(todayIndex.coerceAtLeast(0)) }
     var menu by rememberSaveable { mutableStateOf(false) }
     // Events deleted from the menu, by key; Undo puts them back.
     var removed by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -213,7 +219,6 @@ fun CalendarPage(state: AppState) {
     val scope = rememberCoroutineScope()
     // Deleted events leave the strip's dots too.
     val days = week.map { w -> w.copy(events = w.events.filter { "${w.date}-${it.time}" !in removed }) }
-    val todayIndex = week.indexOfFirst { it.date == 24 }
     val d = days[day]
     val events = d.events
     Page(
@@ -233,31 +238,48 @@ fun CalendarPage(state: AppState) {
         },
     ) {
         item(key = "strip") { AgendaStrip(days, day, { day = it }, Modifier.padding(bottom = 6.dp)) }
-        item(key = "label") { SectionLabel(if (events.isEmpty()) "Free day" else "${events.size} on ${d.weekday} ${d.date}") }
-        if (events.isEmpty()) item(key = "empty") {
-            EmptyState("Nothing planned", "A good day for a long walk.", Icons.Calendar, 200f, action = "Add event", onAction = { state.createOpen = true })
+        item(key = "label") {
+            RollingText(
+                if (events.isEmpty()) "Free day" else "${events.size} on ${d.weekday} ${d.date}",
+                style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = Tint.colors.ink2,
+                modifier = Modifier.padding(start = 4.dp, top = 22.dp, bottom = 8.dp),
+            )
         }
-        events.forEachIndexed { i, e ->
-            val k = "${d.date}-${e.time}"
-            item(key = k) {
-                val anchor = rememberMenuAnchor()
-                AgendaItem(
-                    e, Modifier.animateItem().appear(i).then(anchor.modifier),
-                    onLongClick = { held = k; heldAt = anchor.bounds },
-                    onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) },
-                )
-                PopupMenu(held == k, { held = null }, anchor = heldAt) {
-                    MenuItem("Remind me 10 minutes before", Icons.Bell) { held = null; state.notices.show("Reminder set", "${e.title} at ${e.time}", e.hue, Icons.Bell) }
-                    MenuItem("Copy details", Icons.Copy) {
-                        held = null
-                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("event", "${e.title}, ${d.weekday} ${d.date} December at ${e.time}, ${e.place}"))) }
-                        state.notices.show("Copied", e.title, e.hue, Icons.Copy)
+        // The day's events slide in from the side you moved towards; a deleted one shrinks out.
+        item(key = "events") {
+            SlideBy(day, label = "calendarDay") { di ->
+                val dd = days[di]
+                Column(Modifier.fillMaxWidth()) {
+                    AnimatedVisibility(dd.events.isEmpty(), enter = growIn(), exit = shrinkOut()) {
+                        EmptyState("Nothing planned", "A good day for a long walk.", Icons.Calendar, 200f, action = "Add event", onAction = { state.createOpen = true })
                     }
-                    MenuDivider()
-                    MenuItem("Delete", Icons.Trash, danger = true) {
-                        held = null
-                        removed = removed + k
-                        state.notices.show("Event deleted", e.title, e.hue, Icons.Trash) { removed = removed - k }
+                    rememberAnimatedEntries(dd.events).forEach { entry ->
+                        val e = entry.item
+                        val k = "${dd.date}-${e.time}"
+                        AnimatedVisibility(entry.visibility, enter = growIn(), exit = shrinkOut()) {
+                            Box {
+                                val anchor = rememberMenuAnchor()
+                                AgendaItem(
+                                    e, anchor.modifier,
+                                    onLongClick = { held = k; heldAt = anchor.bounds },
+                                    onClick = { state.notices.show(e.title, "${e.time} · ${e.place}", e.hue, Icons.Calendar) },
+                                )
+                                PopupMenu(held == k, { held = null }, anchor = heldAt) {
+                                    MenuItem("Remind me 10 minutes before", Icons.Bell) { held = null; state.notices.show("Reminder set", "${e.title} at ${e.time}", e.hue, Icons.Bell) }
+                                    MenuItem("Copy details", Icons.Copy) {
+                                        held = null
+                                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("event", "${e.title}, ${dd.weekday} ${dd.date} December at ${e.time}, ${e.place}"))) }
+                                        state.notices.show("Copied", e.title, e.hue, Icons.Copy)
+                                    }
+                                    MenuDivider()
+                                    MenuItem("Delete", Icons.Trash, danger = true) {
+                                        held = null
+                                        removed = removed + k
+                                        state.notices.show("Event deleted", e.title, e.hue, Icons.Trash) { removed = removed - k }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

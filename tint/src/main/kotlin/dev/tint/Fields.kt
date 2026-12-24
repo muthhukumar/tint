@@ -1,5 +1,6 @@
 package dev.tint
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
@@ -321,7 +322,12 @@ fun TagsField(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            tags.forEach { t -> TagChip(t, onRemove = { onTagsChange(tags - t) }) }
+            // Added tags swell in and removed ones shrink out where they were, so the row reflows smoothly.
+            rememberAnimatedEntries(tags).forEach { e ->
+                AnimatedVisibility(e.visibility, Modifier.align(Alignment.CenterVertically), enter = growIn(horizontal = true), exit = shrinkOut(horizontal = true)) {
+                    TagChip(e.item, onRemove = { onTagsChange(tags - e.item) })
+                }
+            }
             BasicTextField(
                 state = typing,
                 interactionSource = source,
@@ -340,9 +346,13 @@ fun TagsField(
             )
         }
         val left = suggestions.filter { s -> tags.none { it.equals(s, true) } }.take(4)
-        if (left.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val leftEntries = rememberAnimatedEntries(left)
+        AnimatedVisibility(left.isNotEmpty(), enter = growIn(), exit = shrinkOut()) {
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Suggested", style = Tint.type.label, color = c.ink3, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 2.dp))
-            left.forEach { s ->
+            leftEntries.forEach { e ->
+              val s = e.item
+              AnimatedVisibility(e.visibility, enter = growIn(horizontal = true), exit = shrinkOut(horizontal = true)) {
                 Row(
                     Modifier
                         .height(32.dp)
@@ -356,7 +366,9 @@ fun TagsField(
                     Icon(Icons.Plus, tint = c.ink2, size = 14.dp)
                     Text(s, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), maxLines = 1)
                 }
+              }
             }
+          }
         }
     }
 }

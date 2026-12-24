@@ -32,16 +32,40 @@ data class MorphOrigin(val bounds: Rect, val radius: Dp)
 @Stable
 class MorphOrigins {
     private val origins = mutableStateMapOf<String, MorphOrigin>()
+    private val returns = mutableStateMapOf<String, Int>()
     operator fun get(key: String): MorphOrigin? = origins[key]
     internal fun put(key: String, origin: MorphOrigin) { if (origins[key] != origin) origins[key] = origin }
     internal fun remove(key: String) { origins.remove(key) }
+    /** Tells the card with [key] that its page has just closed, so it can swell to show where you are. */
+    fun markReturned(key: String) { returns[key] = (returns[key] ?: 0) + 1 }
+    internal fun returnCount(key: String): Int = returns[key] ?: 0
 }
 
-/** Marks this card or row as the place a page with origin [key] grows from. */
+/**
+ * Marks this card or row as the place a page with origin [key] grows from. It also swells gently
+ * when told its page has closed ([MorphOrigins.markReturned]).
+ */
 fun Modifier.morphOrigin(origins: MorphOrigins, key: String, radius: Dp): Modifier = composed {
     DisposableEffect(origins, key) { onDispose { origins.remove(key) } }
     onGloballyPositioned { origins.put(key, MorphOrigin(it.boundsInWindow(), radius)) }
+        .popOn(origins.returnCount(key), amount = .045f)
 }
+
+/**
+ * How a page that grew out of a card closes (round 5, 25 December; playing the opening backwards looked bad):
+ * - [Melt]: the page's content fades out at once, the bare surface shrinks into the card, and the real
+ *   card shows through at the end, so nothing pops.
+ * - [Settle]: the page sinks back a little and fades while the page under it brightens; the card then
+ *   swells once to show where you are.
+ * - [Slide]: the page slides away like any other, and the card swells once.
+ */
+enum class MorphClose { Melt, Settle, Slide }
+
+/** [MorphClose.Melt]: how visible the page's content is while closing. It is gone in the first quarter. */
+fun meltContentAlpha(progress: Float): Float = ((progress - .74f) / .26f).coerceIn(0f, 1f)
+
+/** [MorphClose.Melt]: how opaque the shrinking surface is. It thins over the last fifth, showing the real card. */
+fun meltSurfaceAlpha(progress: Float): Float = (progress / .2f).coerceIn(0f, 1f)
 
 /** One frame of the morph: a uniform scale, where the page's top-left goes, and the clip in page pixels. */
 internal data class MorphFrame(val scale: Float, val x: Float, val y: Float, val clipHeight: Float, val radius: Float)

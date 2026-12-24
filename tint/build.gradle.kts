@@ -1,7 +1,13 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose)
+    `maven-publish`
 }
+
+// Published as dev.tint:tint. The version is `tint` in gradle/libs.versions.toml (CI can override it
+// with -PtintVersion). See .github/workflows/release-apk.yml, job "tint".
+group = "dev.tint"
+version = providers.gradleProperty("tintVersion").getOrElse(libs.versions.tint.get())
 
 android {
     namespace = "dev.tint"
@@ -13,6 +19,34 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    publishing {
+        singleVariant("release") { withSourcesJar() }
+    }
+}
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "dev.tint"
+            artifactId = "tint"
+            version = project.version.toString()
+            afterEvaluate { from(components["release"]) }
+            pom {
+                name.set("Tint")
+                description.set("A mobile design system for Compose: tokens, theme and components, with no Material.")
+                url.set("https://github.com/muthhukumar/tint")
+            }
+        }
+    }
+    repositories {
+        maven("https://maven.pkg.github.com/muthhukumar/tint") {
+            name = "GitHubPackages"
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
+        }
     }
 }
 

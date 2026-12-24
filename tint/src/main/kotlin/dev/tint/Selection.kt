@@ -1,5 +1,15 @@
 package dev.tint
 
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -32,6 +42,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -145,9 +156,17 @@ fun reorderTarget(from: Int, dragY: Float, heights: List<Float>, gap: Float): In
 }
 
 /**
- * A short list you reorder by dragging a handle (picked: Handle). [row] gets the item, its index
- * and the handle modifier to put on a grip icon. The handle also offers "Move up" and "Move down"
- * to TalkBack and Switch Access. For long lists, use a lazy list with its own drag support.
+ * How a list is put in order (round 5, 25 December):
+ * - [Lift]: press and hold anywhere on a row; it lifts, tilts a little and follows your finger.
+ * - [Ranked]: each row shows its place; drag the handle and the numbers roll as rows make room.
+ * - [Arrows]: up and down buttons on every row; the rows glide to their new places.
+ * In every style TalkBack offers Move up and Move down, and every change glides instead of jumping.
+ */
+enum class ReorderStyle { Lift, Ranked, Arrows }
+
+/**
+ * A list you put in order. [row] draws the row's content; the component draws the row itself and its
+ * handle, place number or arrows, by [style].
  */
 @Composable
 fun <T> ReorderColumn(
@@ -155,20 +174,41 @@ fun <T> ReorderColumn(
     key: (T) -> Any,
     onMove: (from: Int, to: Int) -> Unit,
     modifier: Modifier = Modifier,
-    gap: Dp = 3.dp,
-    row: @Composable (item: T, index: Int, handle: Modifier) -> Unit,
+    gap: Dp = 4.dp,
+    style: ReorderStyle = Tint.config.reorder,
+    row: @Composable RowScope.(item: T, index: Int) -> Unit,
 ) {
+    val c = Tint.colors
+    val haptic = LocalHapticFeedback.current
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     val heights = remember { mutableStateMapOf<Any, Float>() }
     var dragging by remember { mutableStateOf<Any?>(null) }
     var dragY by remember { mutableFloatStateOf(0f) }
-    val settle = remember { HashMap<Any, Animatable<Float, *>>() }
     val scope = rememberCoroutineScope()
-    val drop = Tint.motion.page<Float>()
+    val glide = Tint.motion.page<Float>()
+    // Where each row was last laid out, and how far it still has to glide to its new place.
+    val lastTop = remember { HashMap<Any, Float>() }
+    val offsets = remember { HashMap<Any, Animatable<Float, *>>() }
     val keys = items.map(key)
+    // The drag handlers outlive a recomposition (they are keyed on the row), so they read these.
+    val latestKeys = rememberUpdatedState(keys)
+    val latestMove = rememberUpdatedState(onMove)
     val from = dragging?.let { keys.indexOf(it) } ?: -1
     val hs = keys.map { heights[it] ?: 0f }
     val target = if (from >= 0) reorderTarget(from, dragY, hs, gapPx) else -1
+    fun endDrag(k: Any) {
+        val keys = latestKeys.value
+        val f = keys.indexOf(k)
+        val t = reorderTarget(f, dragY, keys.map { heights[it] ?: 0f }, gapPx)
+        // Hand the rest of the drag to the glide, so the row settles from under the finger.
+        val passed = if (t > f) (f + 1..t).sumOf { (heights[keys[it]] ?: 0f).toDouble() + gapPx } else -(t until f).sumOf { (heights[keys[it]] ?: 0f).toDouble() + gapPx }
+        val rest = dragY - passed.toFloat()
+        lastTop.remove(k)
+        dragging = null; dragY = 0f
+        if (t != f) latestMove.value(f, t)
+        val a = Animatable(rest).also { offsets[k] = it }
+        scope.launch { a.animateTo(0f, glide) }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.forEachIndexed { i, item ->
             val k = keys[i]
@@ -182,45 +222,69 @@ fun <T> ReorderColumn(
                 }
                 val shown by animateFloatAsState(shift, if (dragging != null) Tint.motion.page() else snap(), label = "reorder")
                 val lift by animateFloatAsState(if (isDragged) 1f else 0f, Tint.motion.page(), label = "lift")
-                val handle = Modifier
-                    .semantics {
-                        contentDescription = "Reorder"
-                        customActions = listOfNotNull(
-                            if (i > 0) CustomAccessibilityAction("Move up") { onMove(i, i - 1); true } else null,
-                            if (i < items.lastIndex) CustomAccessibilityAction("Move down") { onMove(i, i + 1); true } else null,
-                        )
-                    }
-                    .pointerInput(k) {
-                        detectDragGestures(
-                            onDragStart = { dragging = k; dragY = 0f },
-                            onDrag = { change, amount -> change.consume(); dragY += amount.y },
-                            onDragEnd = {
-                                val f = keys.indexOf(k)
-                                val t = reorderTarget(f, dragY, keys.map { heights[it] ?: 0f }, gapPx)
-                                // What is left of the drag once the row takes its new place, so it settles instead of jumping.
-                                val passed = if (t > f) (f + 1..t).sumOf { (heights[keys[it]] ?: 0f).toDouble() + gapPx } else -(t until f).sumOf { (heights[keys[it]] ?: 0f).toDouble() + gapPx }
-                                val rest = dragY - passed.toFloat()
-                                dragging = null; dragY = 0f
-                                if (t != f) onMove(f, t)
-                                val a = Animatable(rest)
-                                settle[k] = a
-                                scope.launch { a.animateTo(0f, drop); settle.remove(k) }
-                            },
-                            onDragCancel = { dragging = null; dragY = 0f },
-                        )
-                    }
-                Box(
+                // The place this row would take if the drag ended now, for the rolling number.
+                val place = when { isDragged -> target; shift < 0f -> i - 1; shift > 0f -> i + 1; else -> i }
+                val moves = Modifier.semantics {
+                    customActions = listOfNotNull(
+                        if (i > 0) CustomAccessibilityAction("Move up") { onMove(i, i - 1); true } else null,
+                        if (i < items.lastIndex) CustomAccessibilityAction("Move down") { onMove(i, i + 1); true } else null,
+                    )
+                }
+                val drag: suspend PointerInputScope.() -> Unit = {
+                    val start = { _: Offset -> dragging = k; dragY = 0f; haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+                    val move = { change: PointerInputChange, amount: Offset -> change.consume(); dragY += amount.y }
+                    if (style == ReorderStyle.Lift) detectDragGesturesAfterLongPress(onDragStart = start, onDrag = move, onDragEnd = { endDrag(k) }, onDragCancel = { dragging = null; dragY = 0f })
+                    else detectDragGestures(onDragStart = start, onDrag = move, onDragEnd = { endDrag(k) }, onDragCancel = { dragging = null; dragY = 0f })
+                }
+                Row(
                     Modifier
-                        .zIndex(if (isDragged || settle.containsKey(k)) 1f else 0f)
+                        .fillMaxWidth()
+                        .zIndex(if (isDragged || offsets[k]?.isRunning == true) 1f else 0f)
                         .onSizeChanged { heights[k] = it.height.toFloat() }
+                        .onPlaced { coords ->
+                            // A row that changed place without being dragged (arrows, TalkBack) glides from where it was.
+                            val y = coords.positionInParent().y
+                            val old = lastTop[k]
+                            lastTop[k] = y
+                            if (old != null && old != y && dragging == null && offsets[k]?.isRunning != true) {
+                                val a = Animatable(old - y).also { offsets[k] = it }
+                                scope.launch { a.animateTo(0f, glide) }
+                            }
+                        }
                         .graphicsLayer {
-                            translationY = if (isDragged) dragY else shown + (settle[k]?.value ?: 0f)
-                            val s = 1f + .03f * lift
+                            translationY = if (isDragged) dragY else shown + (offsets[k]?.value ?: 0f)
+                            val s = 1f + (if (style == ReorderStyle.Lift) .04f else .03f) * lift
                             scaleX = s; scaleY = s
-                            shadowElevation = 14.dp.toPx() * lift
+                            if (style == ReorderStyle.Lift) rotationZ = -1.2f * lift
+                            shadowElevation = 16.dp.toPx() * lift
                             shape = RoundedCornerShape(16.dp)
-                        },
-                ) { row(item, i, handle) }
+                        }
+                        .then(moves)
+                        .then(if (style == ReorderStyle.Lift) Modifier.pointerInput(k, block = drag) else Modifier)
+                        .heightIn(min = 54.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(lerp(c.surface2, c.elevated, lift))
+                        .padding(start = if (style == ReorderStyle.Ranked) 10.dp else 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (style == ReorderStyle.Ranked) Box(
+                        Modifier.size(30.dp).clip(CircleShape).background(if (isDragged) c.accent else c.surface3),
+                        contentAlignment = Alignment.Center,
+                    ) { RollingText("${place + 1}", style = Tint.type.label, color = if (isDragged) c.onAccent else c.ink2) }
+                    row(item, i)
+                    when (style) {
+                        ReorderStyle.Lift -> Icon(Icons.Grip, tint = c.ink3.copy(alpha = .6f), size = 18.dp, modifier = Modifier.padding(end = 12.dp))
+                        ReorderStyle.Ranked -> Box(
+                            Modifier.size(48.dp).pointerInput(k, block = drag).semantics { contentDescription = "Reorder" },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Grip, tint = c.ink2, size = 20.dp) }
+                        ReorderStyle.Arrows -> Row {
+                            IconButton(Icons.ChevronDown, "Move up", { onMove(i, i - 1) }, enabled = i > 0, size = 44.dp, modifier = Modifier.graphicsLayer { rotationZ = 180f })
+                            IconButton(Icons.ChevronDown, "Move down", { onMove(i, i + 1) }, enabled = i < items.lastIndex, size = 44.dp)
+                        }
+                    }
+                }
             }
         }
     }

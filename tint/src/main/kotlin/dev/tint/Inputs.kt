@@ -1,5 +1,16 @@
 package dev.tint
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.role
@@ -148,10 +159,21 @@ fun OutlinedField(
     }
 }
 
-/* ---------------- search: an icon in the header that grows into a field ---------------- */
+/* ---------------- search header ---------------- */
+
+/**
+ * How search sits in a page header (round 5, 25 December):
+ * - [Bar]: a flat bar always under the title. Focusing it folds the title away and slides in Cancel;
+ *   recent searches show as chips under it.
+ * - [Lifted]: a raised capsule under the title. Focusing it widens it to the edges and drops recent
+ *   searches below it.
+ * - [Title]: a search icon by the title. Tapping it turns the title itself into the field.
+ * [expanded] is true while searching; the caller filters by [query] then.
+ */
+enum class SearchStyle { Bar, Lifted, Title }
 
 @Composable
-fun ExpandingSearch(
+fun SearchHeader(
     title: String,
     /** What is typed; closing the search clears it. */
     query: TextFieldState,
@@ -160,48 +182,123 @@ fun ExpandingSearch(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = Tint.type.sectionTitle,
     subtitle: String? = null,
-    /** Buttons next to the search icon, such as a sort menu. They hide while searching. */
+    placeholder: String = "Search your things",
+    /** Recent searches, offered while the field is empty; tapping one searches for it. */
+    recent: List<String> = emptyList(),
+    style: SearchStyle = Tint.config.search,
+    /** Buttons by the title, such as a sort menu. They hide while searching. */
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Tint.colors
     val focus = remember { FocusRequester() }
-    BoxWithConstraints(modifier.fillMaxWidth().height(if (subtitle != null) 64.dp else 52.dp)) {
-        val full = maxWidth
-        val w by animateDpAsState(if (expanded) full else 52.dp, Tint.motion.spec(), label = "search")
-        val titleAlpha by animateFloatAsState(if (expanded) 0f else 1f, label = "st")
-        Row(Modifier.fillMaxWidth().fillMaxHeight().padding(end = 52.dp).graphicsLayer { alpha = titleAlpha }, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                if (subtitle != null) Text(subtitle, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
-                Text(title, style = titleStyle, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
-            }
-            if (!expanded) Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.CenterVertically, content = actions)
+    val focusManager = LocalFocusManager.current
+    val page = Tint.motion.page<Float>()
+    fun close() { query.clearText(); focusManager.clearFocus(force = true); onExpandedChange(false) }
+    @Composable
+    fun TitleBlock(m: Modifier = Modifier) = Row(m.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            if (subtitle != null) Text(subtitle, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = c.ink2, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
+            Text(title, style = titleStyle, modifier = Modifier.padding(start = 2.dp), maxLines = 1)
         }
-        Row(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .width(w)
-                .height(52.dp)
-                .clip(Tint.shapes.field)
-                .background(if (expanded) c.surface2 else Color.Transparent),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (expanded) {
-                IconButton(Icons.Back, "Close search", { query.clearText(); onExpandedChange(false) })
-                Box(Modifier.weight(1f)) {
-                    if (query.text.isEmpty()) Text("Search your things", style = Tint.type.body, color = c.ink3, maxLines = 1)
-                    BasicTextField(
-                        state = query, lineLimits = TextFieldLineLimits.SingleLine,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        textStyle = Tint.type.body.copy(color = c.ink),
-                        cursorBrush = SolidColor(c.accent),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search" },
-                    )
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
+    @Composable
+    fun Field(m: Modifier, textStyle: TextStyle, placeholderStyle: TextStyle = textStyle) = Box(m, contentAlignment = Alignment.CenterStart) {
+        if (query.text.isEmpty()) Text(placeholder, style = placeholderStyle, color = c.ink3, maxLines = 1)
+        BasicTextField(
+            state = query, lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            textStyle = textStyle.copy(color = c.ink), cursorBrush = SolidColor(c.accent),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused && !expanded) onExpandedChange(true) }.semantics { contentDescription = "Search" },
+        )
+    }
+    @Composable
+    fun RecentChips() = AnimatedVisibility(expanded && query.text.isEmpty() && recent.isNotEmpty(), enter = growIn(), exit = shrinkOut()) {
+        Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Recent", style = Tint.type.label, color = c.ink3)
+            recent.forEach { r -> Chip(r, false, { query.setTextAndPlaceCursorAtEnd(r) }) }
+        }
+    }
+    when (style) {
+        SearchStyle.Bar -> Column(modifier.fillMaxWidth()) {
+            AnimatedVisibility(!expanded, enter = growIn(), exit = shrinkOut()) { TitleBlock(Modifier.padding(bottom = 10.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val ring by animateColorAsState(if (expanded) c.accent else Color.Transparent, Tint.motion.page(), label = "barRing")
+                Row(
+                    Modifier.weight(1f).height(50.dp).clip(Tint.shapes.field).background(c.surface2).border(1.5.dp, ring, Tint.shapes.field)
+                        .pressable(scale = 1f, role = null) { focus.requestFocus() }.padding(start = 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(Icons.Search, tint = c.ink2, size = 20.dp)
+                    Field(Modifier.weight(1f), Tint.type.body)
+                    AnimatedVisibility(query.text.isNotEmpty(), enter = scaleIn(Tint.motion.page()) + fadeIn(), exit = scaleOut(Tint.motion.page()) + fadeOut()) {
+                        IconButton(Icons.Close, "Clear", { query.clearText() }, size = 40.dp)
+                    }
                 }
-                if (query.text.isNotEmpty()) IconButton(Icons.Close, "Clear", { query.clearText() })
-                androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
-            } else {
-                IconButton(Icons.Search, "Search", { onExpandedChange(true) }, size = 52.dp)
+                AnimatedVisibility(expanded, enter = growIn(horizontal = true), exit = shrinkOut(horizontal = true)) {
+                    TextButton("Cancel", ::close, Modifier.padding(start = 4.dp))
+                }
             }
+            RecentChips()
+        }
+        SearchStyle.Lifted -> Column(modifier.fillMaxWidth()) {
+            AnimatedVisibility(!expanded, enter = growIn(), exit = shrinkOut()) { TitleBlock(Modifier.padding(bottom = 10.dp)) }
+            val open by animateFloatAsState(if (expanded) 1f else 0f, page, label = "lifted")
+            Column(
+                Modifier
+                    .padding(horizontal = (10f * (1f - open)).dp)
+                    .shadow((6f + 10f * open).dp, RoundedCornerShape((26f - 8f * open).dp))
+                    .clip(RoundedCornerShape((26f - 8f * open).dp))
+                    .background(c.elevated)
+                    .animateContentSize(Tint.motion.page()),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().height(52.dp).pressable(scale = 1f, role = null) { focus.requestFocus() }.padding(start = 6.dp, end = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Crossfade(expanded, label = "liftedLead") { e ->
+                        if (e) IconButton(Icons.Back, "Close search", ::close, size = 44.dp)
+                        else Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Icon(Icons.Search, tint = c.ink2, size = 20.dp) }
+                    }
+                    Field(Modifier.weight(1f), Tint.type.body)
+                    if (query.text.isNotEmpty()) IconButton(Icons.Close, "Clear", { query.clearText() }, size = 44.dp)
+                }
+                if (expanded && query.text.isEmpty() && recent.isNotEmpty()) Column(Modifier.padding(bottom = 6.dp)) {
+                    Divider(Modifier.padding(horizontal = 16.dp))
+                    recent.forEachIndexed { i, r ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 46.dp).appear(i).pressable(scale = .98f) { query.setTextAndPlaceCursorAtEnd(r) }.padding(horizontal = 18.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Icon(Icons.Refresh, tint = c.ink3, size = 18.dp)
+                            Text(r, style = Tint.type.row, modifier = Modifier.weight(1f), maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+        SearchStyle.Title -> Column(modifier.fillMaxWidth()) {
+            val move = Tint.motion.page<IntOffset>()
+            Box(Modifier.fillMaxWidth().heightIn(min = if (subtitle != null) 64.dp else 52.dp), contentAlignment = Alignment.BottomStart) {
+                androidx.compose.animation.AnimatedVisibility(!expanded, enter = slideInVertically(move) { -it / 2 } + fadeIn(), exit = slideOutVertically(move) { -it / 2 } + fadeOut()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TitleBlock(Modifier.weight(1f))
+                        IconButton(Icons.Search, "Search", { onExpandedChange(true) }, size = 48.dp)
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(expanded, enter = slideInVertically(move) { it / 2 } + fadeIn(), exit = slideOutVertically(move) { it / 2 } + fadeOut()) {
+                    // The field takes the title's place, and its hint starts at the title's size and settles to body size.
+                    val grow = remember { Animatable(0f) }
+                    LaunchedEffect(Unit) { grow.animateTo(1f, page); focus.requestFocus() }
+                    val size = androidx.compose.ui.unit.lerp(titleStyle.fontSize, Tint.type.body.fontSize, grow.value)
+                    Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(Icons.Back, "Close search", ::close, size = 44.dp)
+                        Field(Modifier.weight(1f), Tint.type.body, placeholderStyle = titleStyle.copy(fontSize = size))
+                        if (query.text.isNotEmpty()) IconButton(Icons.Close, "Clear", { query.clearText() }, size = 44.dp)
+                    }
+                }
+            }
+            RecentChips()
         }
     }
 }
@@ -396,7 +493,9 @@ fun StepperRow(
             if (subtitle != null) Text(subtitle, style = Tint.type.caption, color = c.ink2)
         }
         StepButton(Icons.Minus, "Fewer", value > range.first) { onValueChange(value - 1) }
-        Text(value.toString(), style = Tint.type.bodyStrong.copy(fontSize = Tint.type.barTitle.fontSize * .9f), align = TextAlign.Center, modifier = Modifier.width(36.dp))
+        Box(Modifier.width(36.dp), contentAlignment = Alignment.Center) {
+            RollingText(value.toString(), style = Tint.type.bodyStrong.copy(fontSize = Tint.type.barTitle.fontSize * .9f))
+        }
         StepButton(Icons.Plus, "More", value < range.last) { onValueChange(value + 1) }
     }
 }

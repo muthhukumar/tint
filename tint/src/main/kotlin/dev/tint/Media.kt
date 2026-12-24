@@ -115,7 +115,7 @@ fun FileTile(name: String, detail: String, hue: Float, modifier: Modifier = Modi
         Icon(Icons.File, tint = p.accent, size = 24.dp)
         Spacer(Modifier.weight(1f, fill = false).height(18.dp))
         Text(name, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = p.ink, maxLines = 1)
-        Text(pct ?: detail, style = Tint.type.caption, color = p.ink2, maxLines = 1)
+        RollingText(pct ?: detail, style = Tint.type.caption, color = p.ink2)
     }
 }
 

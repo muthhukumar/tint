@@ -43,7 +43,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import dev.tint.Chevron
 import dev.tint.EmptyState
-import dev.tint.ExpandingSearch
+import dev.tint.SearchHeader
 import dev.tint.Group
 import dev.tint.HueBar
 import dev.tint.HueMark
@@ -109,10 +109,11 @@ fun TodayScreen(state: AppState) {
                 .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(blur) else Modifier),
         ) {
             item(key = "head") {
-                ExpandingSearch(
+                SearchHeader(
                     title = "Today", subtitle = today, titleStyle = Tint.type.largeTitle,
                     query = queryState,
                     expanded = searching, onExpandedChange = { searching = it },
+                    recent = listOf("Lisbon", "Budget", "Run"),
                     modifier = Modifier.padding(bottom = 10.dp),
                     actions = {
                         Box {

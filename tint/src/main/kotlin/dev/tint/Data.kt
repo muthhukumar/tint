@@ -1,5 +1,15 @@
 package dev.tint
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -119,7 +129,7 @@ fun StatTile(label: String, value: String, change: Float, modifier: Modifier = M
     val tone = c.hue(if (good) 150f else 25f)
     Column(modifier.surface(c.surface, c.line, Tint.shapes.group).padding(16.dp)) {
         Text(label, style = Tint.type.caption, color = c.ink2, maxLines = 1)
-        Text(value, style = Tint.type.bigNumber.copy(fontSize = Tint.type.cardTitle.fontSize * 1.1f), modifier = Modifier.padding(top = 6.dp), maxLines = 1)
+        RollingText(value, style = Tint.type.bigNumber.copy(fontSize = Tint.type.cardTitle.fontSize * 1.1f), modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.clip(RoundedCornerShape(50)).background(tone.surface2).padding(horizontal = 8.dp, vertical = 2.dp)) {
                 Text((if (change >= 0) "▲ " else "▼ ") + "%.0f%%".format(kotlin.math.abs(change)), style = Tint.type.label, color = tone.accent)
@@ -143,25 +153,50 @@ fun StatTile(label: String, value: String, change: Float, modifier: Modifier = M
 data class AgendaEvent(val time: String, val title: String, val place: String, val hue: Float, val minutes: Int = 30)
 data class AgendaDay(val weekday: String, val date: Int, val events: List<AgendaEvent>)
 
+/**
+ * A row of days. One highlight slides to the chosen day on the page spring, and the text colours
+ * ease across, so it reads as moving rather than blinking. Each day reads as a selected tab.
+ */
 @Composable
 fun AgendaStrip(days: List<AgendaDay>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val c = Tint.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val pos by animateFloatAsState(selected.toFloat(), Tint.motion.page(), label = "agendaPill")
+    val gap = 6.dp
+    val radius = 18.dp
+    Row(
+        modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val n = days.size.coerceAtLeast(1)
+                val g = gap.toPx()
+                val w = (size.width - g * (n - 1)) / n
+                val r = CornerRadius(radius.toPx())
+                for (i in 0 until n) drawRoundRect(c.surface, Offset(i * (w + g), 0f), Size(w, size.height), r)
+                drawRoundRect(c.accent, Offset(pos * (w + g), 0f), Size(w, size.height), r)
+            },
+        horizontalArrangement = Arrangement.spacedBy(gap),
+    ) {
         days.forEachIndexed { i, d ->
             val on = i == selected
+            // How much of the moving highlight covers this day, so text stays readable as it passes.
+            val cover = (1f - kotlin.math.abs(pos - i)).coerceIn(0f, 1f)
+            val ink = androidx.compose.ui.graphics.lerp(c.ink, c.onAccent, cover)
+            val ink2 = androidx.compose.ui.graphics.lerp(c.ink2, c.onAccent.copy(alpha = .7f), cover)
             Column(
                 Modifier
                     .weight(1f)
+                    .semantics { this.selected = on; role = Role.Tab }
                     .pressable(scale = .92f) { onSelect(i) }
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (on) c.accent else c.surface)
                     .padding(vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(d.weekday, style = Tint.type.label.copy(fontSize = Tint.type.label.fontSize * .92f), color = if (on) c.onAccent.copy(alpha = .7f) else c.ink2)
-                Text(d.date.toString(), style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize), color = if (on) c.onAccent else c.ink)
+                Text(d.weekday, style = Tint.type.label.copy(fontSize = Tint.type.label.fontSize * .92f), color = ink2)
+                Text(d.date.toString(), style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize), color = ink)
                 Row(Modifier.height(6.dp).padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    d.events.take(3).forEach { e -> Box(Modifier.size(4.dp).clip(CircleShape).background(if (on) c.onAccent else c.hue(e.hue).accent)) }
+                    d.events.take(3).forEach { e ->
+                        val dot = androidx.compose.ui.graphics.lerp(c.hue(e.hue).accent, c.onAccent, cover)
+                        Box(Modifier.size(4.dp).clip(CircleShape).background(dot))
+                    }
                 }
             }
         }
@@ -193,10 +228,17 @@ fun BarChart(values: List<Float>, labels: List<String>, hue: Float, modifier: Mo
     val c = Tint.colors
     val p = c.hue(hue)
     val mx = values.maxOrNull()?.takeIf { it > 0 } ?: 1f
+    val spec = Tint.motion.page<Float>()
+    // Bars grow from the floor when first shown, one after another, and ease to new values.
+    val heights = remember(values.size) { List(values.size) { Animatable(0f) } }
+    LaunchedEffect(values) {
+        heights.forEachIndexed { i, a -> launch { delay(i * 35L); a.animateTo(values[i] / mx * .82f, spec) } }
+    }
     Row(modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
         values.forEachIndexed { i, v ->
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                Box(Modifier.fillMaxWidth().fillMaxHeight(v / mx * .82f).clip(RoundedCornerShape(8.dp)).background(if (i == highlight) p.accent else p.surface2))
+                val bar by animateColorAsState(if (i == highlight) p.accent else p.surface2, Tint.motion.page(), label = "barColour")
+                Box(Modifier.fillMaxWidth().fillMaxHeight(heights[i].value.coerceIn(0.001f, 1f)).clip(RoundedCornerShape(8.dp)).background(bar))
                 Text(labels[i], style = Tint.type.caption.copy(fontSize = Tint.type.label.fontSize * .92f), color = if (i == highlight) c.ink else c.ink3, modifier = Modifier.padding(top = 6.dp))
             }
         }

@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import dev.tint.Tint
 import dev.tint.morphFrom
 import dev.tint.morphContentAlpha
+import dev.tint.MorphClose
+import dev.tint.meltContentAlpha
+import dev.tint.meltSurfaceAlpha
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.lerp
@@ -41,13 +44,15 @@ import kotlinx.coroutines.launch
  * reveals the page below; letting go finishes the pop, cancelling springs it back.
  *
  * A page pushed with an origin (a card or row, see [dev.tint.MorphOrigins]) grows out of that
- * card instead, and shrinks back into it when it closes. Predictive back starts the shrink with
- * the gesture. If the card is no longer on screen, the page slides out as usual.
+ * card instead. How it closes follows [dev.tint.MorphClose]: Melt shrinks back into the card (predictive
+ * back starts that with the gesture), Settle sinks and fades in place, Slide leaves like any page; the
+ * last two make the card swell once. If the card is no longer on screen, the page slides out as usual.
  */
 @Composable
 fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
     val holder = rememberSaveableStateHolder()
     val motion = Tint.motion
+    val close = Tint.config.morphClose
     val scope = rememberCoroutineScope()
     // How far each entry has entered: 0 = off screen right, 1 = in place. A plain map: each
     // Animatable's value is state already, and the map is filled during composition (below).
@@ -72,7 +77,11 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
         scope.launch {
             val a = enter.getOrPut(e.id) { Animatable(from) }
             a.snapTo(from)
-            a.animateTo(0f, motion.page())
+            // Settle and Slide: the card swells once as the page has nearly cleared it.
+            var told = e.origin == null || close == MorphClose.Melt
+            a.animateTo(0f, motion.page()) {
+                if (!told && value < .35f) { told = true; e.origin?.let { state.origins.markReturned(it) } }
+            }
             enter.remove(e.id)
             holder.removeState(e.id)
             if (leaving?.id == e.id) leaving = null
@@ -86,7 +95,7 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                 back = ev.progress
                 backEdgeLeft = ev.swipeEdge == BackEventCompat.EDGE_LEFT
             }
-            popAnimated(if (state.stack.last().origin != null) 1f - MorphBack * back else 1f)
+            popAnimated(if (state.stack.last().origin != null && close == MorphClose.Melt) 1f - MorphBack * back else 1f)
         } catch (e: CancellationException) {
             val start = back
             scope.launch {
@@ -122,7 +131,12 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                     back > 0f -> (enter[top.id]?.value ?: 1f) * (1f - back)
                     else -> enter[top.id]?.value ?: 1f
                 }
-                val origin = if (moving) e.origin?.let { state.origins[it] } else null
+                val found = if (moving) e.origin?.let { state.origins[it] } else null
+                val closing = isLeaving || (isTop && leaving == null && back > 0f)
+                // Opening always grows out of the card; closing does so only in the Melt style.
+                val origin = if (closing && close != MorphClose.Melt) null else found
+                val melting = origin != null && closing
+                val settling = isLeaving && found != null && close == MorphClose.Settle
                 // During predictive back a morph page starts shrinking towards its card.
                 val shown = if (origin != null && isTop && leaving == null) progress * (1f - MorphBack * back) else progress
                 val shrink = origin == null && (isLeaving || (isTop && leaving == null)) && back > 0f
@@ -134,6 +148,17 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                         .graphicsLayer {
                             if (origin != null) {
                                 morphFrom(origin, shown, host.x, host.y)
+                                return@graphicsLayer
+                            }
+                            if (settling) {
+                                // Sink back from wherever the back gesture left it, and fade.
+                                // It is gone by halfway, so the two pages are never both readable for long.
+                                val s = (1f - .1f * back) * (.86f + .14f * progress)
+                                scaleX = s; scaleY = s
+                                translationX = (if (backEdgeLeft) 1f else -1f) * back * 24.dp.toPx() * progress
+                                alpha = ((progress - .5f) / .5f).coerceIn(0f, 1f)
+                                shape = RoundedCornerShape(34.dp * (1f - progress * (1f - back)))
+                                clip = true
                                 return@graphicsLayer
                             }
                             // The page under a morph stays put and only dims.
@@ -150,8 +175,12 @@ fun StackHost(state: AppState, content: @Composable (Route) -> Unit) {
                 ) {
                     // The card's surface grows first; the page fades in on top of it. The page keeps the
                     // same parent either way, so it never loses its state when the morph starts or ends.
-                    if (origin != null) Box(Modifier.fillMaxSize().background(lerp(c.surface, c.bg, shown.coerceIn(0f, 1f))))
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin != null) morphContentAlpha(shown) else 1f }) {
+                    if (origin != null) Box(
+                        Modifier.fillMaxSize()
+                            .graphicsLayer { alpha = if (melting) meltSurfaceAlpha(shown) else 1f }
+                            .background(lerp(c.surface, c.bg, shown.coerceIn(0f, 1f))),
+                    )
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin == null) 1f else if (melting) meltContentAlpha(shown) else morphContentAlpha(shown) }) {
                         holder.SaveableStateProvider(e.id) { content(e.route) }
                     }
                     if (covered > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = covered * .35f }.background(Color.Black))

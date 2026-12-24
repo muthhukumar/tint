@@ -61,13 +61,11 @@ import dev.tint.Quote
 import dev.tint.RadioGroup
 import dev.tint.RadioRow
 import dev.tint.RatingNumbers
-import dev.tint.ReorderColumn
 import dev.tint.SelectCheck
 import dev.tint.SelectionAction
 import dev.tint.SelectionBar
 import dev.tint.SelectionHeader
 import dev.tint.SheetStop
-import dev.tint.SkeletonBlur
 import dev.tint.StepsHeader
 import dev.tint.StopsSheet
 import dev.tint.TagsField
@@ -108,17 +106,6 @@ fun LazyListScope.baseComponentDemos(state: AppState) {
                     Button("Delete", {}, kind = ButtonKind.Danger, small = true, icon = Icons.Trash)
                 }
             }
-        }
-    }
-    item(key = "b-sel") {
-        Demo("Checkbox and radio", "Tick only") {
-            var picks by rememberSaveable { mutableStateOf(listOf(0, 2)) }
-            var repeat by rememberSaveable { mutableIntStateOf(1) }
-            listOf("Rent and bills", "Runs", "Birthdays").forEachIndexed { i, t ->
-                CheckRow(t, i in picks, { on -> picks = if (on) picks + i else picks - i })
-            }
-            Text("Repeat", style = Tint.type.label, color = Tint.colors.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-            RadioGroup { listOf("Never", "Every week", "Every month").forEachIndexed { i, t -> RadioRow(t, repeat == i, { repeat = i }) } }
         }
     }
     item(key = "b-date") {
@@ -247,23 +234,6 @@ fun LazyListScope.baseComponentDemos(state: AppState) {
             TooltipCard(show, anchor.bounds, "Keep it on top", "Pinned things stay first on Today.", { show = false })
         }
     }
-    item(key = "b-skel") {
-        Demo("Skeleton", "Blur") {
-            var loading by remember { mutableStateOf(true) }
-            LaunchedEffect(loading) { if (loading) { delay(2500); loading = false } }
-            SkeletonBlur(loading) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    listOf(Person("Maya Chen", 35f) to "Booked the flat", Person("Jonas Berg", 265f) to "Boards arrive Thursday", Person("Ana Ruiz", 320f) to "Bringing Piranesi").forEach { (p, s) ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            dev.tint.Avatar(p.initials, p.hue, size = 42.dp)
-                            Column { Text(p.name, style = Tint.type.rowStrong); Text(s, style = Tint.type.caption, color = Tint.colors.ink2) }
-                        }
-                    }
-                }
-            }
-            TextButton("Load again", { loading = true }, Modifier.padding(top = 6.dp))
-        }
-    }
     item(key = "b-sheet") {
         Demo("Bottom sheet with stops", "Stops") {
             val sheet = rememberStopsSheetState(SheetStop.Half)
@@ -360,20 +330,6 @@ fun LazyListScope.baseComponentDemos(state: AppState) {
                 }, style = Tint.type.body)
                 Quote("Ship small, ship often.")
                 CodeBlock("PopupMenu(expanded, onDismiss) {\n  MenuItem(\"Pin\", Icons.Pin) { pin() }\n  MenuItem(\"Delete\", danger = true) { }\n}", language = "Kotlin", onCopy = { state.notices.show("Copied", "Kotlin", 265f, Icons.Copy) })
-            }
-        }
-    }
-    item(key = "b-reorder") {
-        Demo("Reorder list", "Handle") {
-            var rows by rememberSaveable { mutableStateOf(listOf("Book flights", "Find a flat", "Tram 28 tickets", "Dinner at Taberna", "Pack light")) }
-            ReorderColumn(rows, { it }, { f, t -> rows = rows.moved(f, t) }) { t, _, handle ->
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(Tint.colors.surface2).padding(start = 16.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(t, style = Tint.type.row, modifier = Modifier.weight(1f))
-                    Box(handle.padding(4.dp).heightIn(min = 44.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { Icon(Icons.Grip, tint = Tint.colors.ink3, size = 20.dp) }
-                }
             }
         }
     }

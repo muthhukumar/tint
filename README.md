@@ -59,7 +59,7 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 Needs JDK 17 and the Android SDK with platform 37.1 (the Compose BOM requires it).
 
 ```bash
-./gradlew :app:assembleDebug          # debug APK
+./gradlew :app:assembleDebug -PtintLocal   # debug APK, built against the tint/ sources
 ./gradlew :tint:testDebugUnitTest     # colour, motion, menu placement and section tests
 scripts/ui-test.sh                    # instrumented UI tests (app/src/androidTest) in apksim
 scripts/run-app.sh                    # build and open in apksim
@@ -67,5 +67,25 @@ scripts/run-app.sh release            # minified build: judge motion here, not i
 scripts/motion-frames.sh /tmp/open "tap 179 300" 0.3 0.8   # slow animations 10x, act, capture frames; --reset restores speed
 DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text
 ```
+
+### Tint as a package
+
+Tint is published as `dev.tint:tint` to GitHub Packages (private). The app depends on the published version, `tint` in `gradle/libs.versions.toml`, the way any other app does; `-PtintLocal` switches it to the `tint/` sources (the scripts above pass it).
+
+- **Release Tint:** bump `tint` in `gradle/libs.versions.toml` and push to main. CI tests and publishes that version, makes the release `tint-v<version>` with the AAR, then builds the APK against it. A version can be published only once.
+- **Use it in another app:** add the repository and the dependency.
+
+  ```kotlin
+  // settings.gradle.kts, in dependencyResolutionManagement.repositories
+  maven("https://maven.pkg.github.com/muthhukumar/tint") {
+      content { includeGroup("dev.tint") }
+      credentials { username = "muthhukumar"; password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").get() }
+  }
+  // app/build.gradle.kts
+  implementation("dev.tint:tint:0.2.0")
+  ```
+
+  Reading the package needs a token with `read:packages`: locally `gh auth refresh -h github.com -s read:packages` (this repo's settings read `gh auth token`); in another repo's CI, a classic token with `read:packages` saved as a secret.
+- Library releases are marked pre-release so Parcel doesn't offer them as app updates.
 
 Fonts (Funnel Display, Funnel Sans, Inter) are bundled under the SIL Open Font License; see `licenses/OFL-fonts.txt`.

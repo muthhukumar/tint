@@ -1,5 +1,19 @@
 package dev.tint
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +52,18 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier, language: String? = n
     Column(modifier.fillMaxWidth().clip(shape).border(1.5.dp, c.line2, shape)) {
         if (language != null || onCopy != null) Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(language ?: "", style = Tint.type.label, color = c.ink2, modifier = Modifier.weight(1f))
-            if (onCopy != null) TextButton("Copy", onCopy, color = c.ink2)
+            if (onCopy != null) {
+                // "Copy" turns into a tick and "Copied" for a moment, then back.
+                var copied by remember { mutableStateOf(false) }
+                LaunchedEffect(copied) { if (copied) { delay(1600); copied = false } }
+                val move = Tint.motion.page<IntOffset>()
+                AnimatedContent(copied, transitionSpec = { (slideInVertically(move) { it / 2 } + fadeIn()) togetherWith (slideOutVertically(move) { -it / 2 } + fadeOut()) }, label = "copied") { done ->
+                    if (done) Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Check, tint = c.ink, size = 16.dp)
+                        Text("Copied", style = Tint.type.label, color = c.ink)
+                    } else TextButton("Copy", { onCopy(); copied = true }, color = c.ink2)
+                }
+            }
         }
         Text(
             code,

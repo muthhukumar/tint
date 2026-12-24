@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 variant="${1:-debug}"
 task="assembleDebug"; apk="app/build/outputs/apk/debug/app-debug.apk"
 if [[ "$variant" == "release" ]]; then task="assembleRelease"; apk="app/build/outputs/apk/release/app-release.apk"; fi
-./gradlew ":app:$task" --console=plain -q
+./gradlew ":app:$task" -PtintLocal --console=plain -q
 args=""
 [[ -n "${DEVICE:-}" ]] && args="--device $DEVICE"
 [[ -n "${FONT:-}" ]] && args="$args --font-scale $FONT"

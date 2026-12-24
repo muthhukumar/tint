@@ -1,6 +1,21 @@
 package dev.tint
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -126,3 +141,85 @@ internal fun leadingNumber(text: String): Int? =
     Regex("\\d+").find(text)?.value?.toIntOrNull()
 
 private class RollDirection(var last: Int?, var up: Boolean = true)
+
+/* ---------------- lists that animate their changes ---------------- */
+
+/**
+ * The order to draw an animated list in: [now] in its own order, with items that have just left
+ * kept where they were in [shown], so they can shrink out in place instead of vanishing.
+ */
+internal fun <T> mergeOrder(shown: List<T>, now: List<T>): List<T> {
+    val nowSet = now.toHashSet()
+    val out = now.toMutableList()
+    var prev: T? = null
+    for (k in shown) {
+        if (k in nowSet) { prev = k; continue }
+        val at = if (prev == null) 0 else out.indexOf(prev) + 1
+        out.add(at, k)
+        prev = k
+    }
+    return out
+}
+
+/** One item of [rememberAnimatedEntries]: draw it inside `AnimatedVisibility(entry.visibility)`. */
+@Stable
+class AnimatedEntry<T> internal constructor(val item: T, visible: Boolean) {
+    val visibility = MutableTransitionState(visible).apply { targetState = true }
+    internal val gone: Boolean get() = !visibility.targetState && !visibility.currentState && visibility.isIdle
+}
+
+private class EntriesHolder<T> { var entries: List<AnimatedEntry<T>> = emptyList(); var started = false }
+
+/**
+ * Tracks [items] so that added ones can grow in and removed ones shrink out where they were. Items
+ * there on first show don't animate. Items must be distinct (use stable keys or values).
+ */
+@Composable
+fun <T> rememberAnimatedEntries(items: List<T>): List<AnimatedEntry<T>> {
+    val h = remember { EntriesHolder<T>() }
+    val alive = h.entries.filterNot { it.gone }
+    val byItem = alive.associateBy { it.item }
+    val result = mergeOrder(alive.map { it.item }, items).map { k -> byItem[k] ?: AnimatedEntry(k, visible = !h.started) }
+    h.entries = result
+    h.started = true
+    val nowSet = items.toHashSet()
+    SideEffect { result.forEach { it.visibility.targetState = it.item in nowSet } }
+    return result
+}
+
+/** How an item of an animated row or column grows in: it opens its space, fades and swells. */
+@Composable
+fun growIn(horizontal: Boolean = false): EnterTransition {
+    val size = Tint.motion.page<IntSize>()
+    val scale = Tint.motion.page<Float>()
+    return fadeIn(tween(140)) + scaleIn(scale, .7f) +
+        if (horizontal) expandHorizontally(size, Alignment.Start) else expandVertically(size, Alignment.Top)
+}
+
+/** The opposite of [growIn]: the item fades and shrinks, and its space closes. */
+@Composable
+fun shrinkOut(horizontal: Boolean = false): ExitTransition {
+    val size = Tint.motion.page<IntSize>()
+    val scale = Tint.motion.page<Float>()
+    return fadeOut(tween(120)) + scaleOut(scale, .7f) +
+        if (horizontal) shrinkHorizontally(size, Alignment.Start) else shrinkVertically(size, Alignment.Top)
+}
+
+/**
+ * Switches content by an index (a day, a tab, a step): a higher index slides in from the right and a
+ * lower one from the left, with a short fade, on the page spring. The height follows the new content.
+ */
+@Composable
+fun <S : Comparable<S>> SlideBy(target: S, modifier: Modifier = Modifier, label: String = "slideBy", content: @Composable (S) -> Unit) {
+    val move = Tint.motion.page<IntOffset>()
+    val size = Tint.motion.page<IntSize>()
+    AnimatedContent(
+        target, modifier,
+        transitionSpec = {
+            val dir = if (targetState > initialState) 1 else -1
+            (slideInHorizontally(move) { dir * it / 3 } + fadeIn(tween(180, 60))) togetherWith
+                (slideOutHorizontally(move) { -dir * it / 3 } + fadeOut(tween(120))) using SizeTransform(clip = false) { _, _ -> size }
+        },
+        label = label,
+    ) { content(it) }
+}

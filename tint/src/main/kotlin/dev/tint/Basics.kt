@@ -222,11 +222,13 @@ fun IconButton(
     filled: Boolean = false,
     tint: Color = LocalContentColor.current,
     size: Dp = 44.dp,
+    enabled: Boolean = true,
 ) {
     Box(
         modifier
             .size(size)
-            .pressable(scale = .88f, onClick = onClick)
+            .graphicsLayer { alpha = if (enabled) 1f else .3f }
+            .pressable(enabled = enabled, scale = .88f, onClick = onClick)
             .clip(CircleShape)
             .background(if (filled) Tint.colors.surface2 else Color.Transparent)
             .semantics { this.contentDescription = contentDescription },

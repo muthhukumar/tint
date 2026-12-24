@@ -1,5 +1,30 @@
 package dev.tint
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -53,6 +78,15 @@ import androidx.compose.ui.unit.dp
 
 enum class MessageKind(val hue: Float, val icon: TintIcon) { Info(250f, Icons.Info), Success(150f, Icons.Check), Warning(75f, Icons.Warn), Error(25f, Icons.Warn) }
 
+/**
+ * How an inline message looks (round 5, 25 December):
+ * - [Tinted]: a soft fill in the message's colour, its icon in a round chip, and a small action button.
+ * - [Outline]: one compact line in an outline; tap it to open the detail.
+ * - [Wash]: a wash of colour fading across the card, with a big icon and a bolder title.
+ * All of them grow in when they first show and shrink away when dismissed.
+ */
+enum class MessageStyle { Tinted, Outline, Wash }
+
 @Composable
 fun InlineMessage(
     title: String,
@@ -62,22 +96,74 @@ fun InlineMessage(
     action: String? = null,
     onAction: () -> Unit = {},
     onDismiss: (() -> Unit)? = null,
+    style: MessageStyle = Tint.config.message,
 ) {
-    val p = Tint.colors.hue(kind.hue)
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(kind.icon, tint = p.accent, size = 21.dp)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = Tint.type.rowStrong, color = p.ink)
-            Text(text, style = Tint.type.caption.copy(fontSize = Tint.type.row.fontSize * .93f), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
-            if (action != null) Text(
-                action, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = p.accent,
-                modifier = Modifier.padding(top = 10.dp).pressable(onClick = onAction),
-            )
+    val c = Tint.colors
+    val p = c.hue(kind.hue)
+    // Grows in on first show; Dismiss shrinks it away first and only then tells the caller.
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    LaunchedEffect(shown.isIdle, shown.currentState) { if (shown.isIdle && !shown.currentState && !shown.targetState) onDismiss?.invoke() }
+    val dismiss: (() -> Unit)? = onDismiss?.let { { shown.targetState = false } }
+    AnimatedVisibility(shown, modifier, enter = growIn(), exit = shrinkOut()) {
+        when (style) {
+            MessageStyle.Tinted -> Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).padding(start = 14.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(36.dp).popOn(shown.currentState).clip(CircleShape).background(p.surface2), contentAlignment = Alignment.Center) {
+                    Icon(kind.icon, tint = p.accent, size = 19.dp)
+                }
+                Column(Modifier.weight(1f).padding(top = 2.dp)) {
+                    Text(title, style = Tint.type.rowStrong, color = p.ink)
+                    Text(text, style = Tint.type.caption.copy(fontSize = Tint.type.row.fontSize * .93f), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                    if (action != null) Box(
+                        Modifier.padding(top = 12.dp).pressable(scale = .94f, onClick = onAction).clip(CircleShape).background(p.surface2).padding(horizontal = 14.dp, vertical = 7.dp),
+                    ) { Text(action, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = p.ink) }
+                }
+                if (dismiss != null) IconButton(Icons.Close, "Dismiss", dismiss, tint = p.ink2, size = 32.dp)
+            }
+            MessageStyle.Outline -> {
+                var open by rememberSaveable { mutableStateOf(false) }
+                val turn by animateFloatAsState(if (open) 180f else 0f, Tint.motion.page(), label = "msgChevron")
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .border(1.5.dp, p.accent.copy(alpha = .45f), RoundedCornerShape(18.dp))
+                        .pressable(scale = .99f, role = Role.Button) { open = !open }
+                        .semantics { stateDescription = if (open) "Open" else "Closed" }
+                        .animateContentSize(Tint.motion.page())
+                        .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                ) {
+                    Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(kind.icon, tint = p.accent, size = 19.dp)
+                        Text(title, style = Tint.type.rowStrong, modifier = Modifier.weight(1f), maxLines = if (open) 3 else 1)
+                        Icon(Icons.ChevronDown, tint = c.ink2, size = 18.dp, modifier = Modifier.graphicsLayer { rotationZ = turn })
+                        if (dismiss != null) IconButton(Icons.Close, "Dismiss", dismiss, tint = c.ink2, size = 32.dp)
+                    }
+                    if (open) Column(Modifier.padding(start = 29.dp, end = 10.dp, bottom = 8.dp)) {
+                        Text(text, style = Tint.type.caption.copy(fontSize = Tint.type.row.fontSize * .93f), color = c.ink2)
+                        if (action != null) TextButton(action, onAction, Modifier.padding(top = 4.dp).offset(x = (-12).dp), color = p.accent)
+                    }
+                }
+            }
+            MessageStyle.Wash -> Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(p.surface2, p.surface, c.surface), start = Offset.Zero, end = Offset(900f, 700f)))
+                    .padding(18.dp),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(kind.icon, tint = p.accent, size = 30.dp, modifier = Modifier.popOn(shown.currentState, amount = .25f))
+                    Spacer(Modifier.weight(1f))
+                    if (dismiss != null) IconButton(Icons.Close, "Dismiss", dismiss, tint = p.ink2, size = 32.dp, modifier = Modifier.offset(x = 8.dp, y = (-8).dp))
+                }
+                Text(title, style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize), color = p.ink, modifier = Modifier.padding(top = 10.dp))
+                Text(text, style = Tint.type.body, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                if (action != null) Button(action, onAction, Modifier.padding(top = 14.dp), small = true)
+            }
         }
-        if (onDismiss != null) IconButton(Icons.Close, "Dismiss", onDismiss, tint = p.ink2, size = 28.dp)
     }
 }
 
@@ -109,7 +195,16 @@ fun EmptyState(
     }
 }
 
-/* ---------------- permission ask (card) ---------------- */
+/* ---------------- permission ask ---------------- */
+
+/**
+ * How the app asks before the system permission prompt (round 5, 25 December):
+ * - [Spotlight]: the icon in the middle with soft rings pulsing out, the reason under it, Allow full width.
+ * - [Row]: one compact row with a small Allow button that turns into a tick once granted.
+ * - [Preview]: shows the system dialog that comes next, so the real one is no surprise.
+ * Once [granted], each one turns into a short "on" confirmation.
+ */
+enum class PermissionStyle { Spotlight, Row, Preview }
 
 @Composable
 fun PermissionCard(
@@ -120,18 +215,94 @@ fun PermissionCard(
     onAllow: () -> Unit,
     onLater: () -> Unit,
     modifier: Modifier = Modifier,
+    granted: Boolean = false,
+    /** What is turned on, for the confirmation ("Notifications"). */
+    what: String = title,
+    style: PermissionStyle = Tint.config.permission,
 ) {
     val c = Tint.colors
     val p = c.hue(hue)
-    Column(modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.card).padding(20.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(p.surface2), contentAlignment = Alignment.Center) { Icon(icon, tint = p.accent) }
-            Text(title, style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize), modifier = Modifier.weight(1f))
+    val fade = Tint.motion.page<IntSize>()
+    when (style) {
+        PermissionStyle.Spotlight -> Column(
+            modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.card).animateContentSize(fade).padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val t = rememberInfiniteTransition(label = "rings")
+            val ring by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "ring")
+            Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                if (!granted) Canvas(Modifier.matchParentSize()) {
+                    for (k in 0..1) {
+                        val f = (ring + k * .5f) % 1f
+                        drawCircle(p.accent.copy(alpha = (1f - f) * .35f), radius = size.minDimension / 2 * (.45f + .55f * f), style = Stroke(2.dp.toPx()))
+                    }
+                }
+                Box(Modifier.size(60.dp).clip(CircleShape).background(if (granted) p.accent else p.surface2), contentAlignment = Alignment.Center) {
+                    Crossfade(granted, label = "spotIcon") { g -> if (g) TickMark(1f, p.onAccent, Modifier.size(30.dp), stroke = 3.dp) else Icon(icon, tint = p.accent, size = 28.dp) }
+                }
+            }
+            Text(if (granted) "$what on" else title, style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize), align = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            if (!granted) {
+                Text(text, style = Tint.type.body, color = c.ink2, align = TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+                Button("Allow", onAllow, Modifier.fillMaxWidth())
+                TextButton("Not now", onLater, Modifier.padding(top = 4.dp))
+            } else Text("You can change this in Settings.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(top = 4.dp))
         }
-        Text(text, style = Tint.type.body, color = c.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button("Allow", onAllow, Modifier.weight(1f), small = true)
-            Button("Not now", onLater, Modifier.weight(1f), kind = ButtonKind.Secondary, small = true)
+        PermissionStyle.Row -> Row(
+            modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface).padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(p.surface2), contentAlignment = Alignment.Center) { Icon(icon, tint = p.accent, size = 20.dp) }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = Tint.type.rowStrong, maxLines = 2)
+                Text(if (granted) "On. Change it in Settings." else text, style = Tint.type.caption, color = c.ink2, maxLines = 3)
+            }
+            val pop = Tint.motion.page<Float>()
+            AnimatedContent(granted, transitionSpec = { (scaleIn(pop, .6f) + fadeIn()) togetherWith (scaleOut(pop, .6f) + fadeOut()) }, label = "rowAllow") { g ->
+                if (g) Box(Modifier.size(36.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) { TickMark(1f, p.onAccent, Modifier.size(22.dp), stroke = 2.6.dp) }
+                else Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(Icons.Close, "Not now", onLater, size = 36.dp)
+                    Button("Allow", onAllow, small = true)
+                }
+            }
+        }
+        PermissionStyle.Preview -> Column(modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.card).animateContentSize(fade).padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(icon, tint = p.accent, size = 22.dp)
+                Text(if (granted) "$what on" else title, style = Tint.type.cardTitle.copy(fontSize = Tint.type.barTitle.fontSize))
+            }
+            if (!granted) {
+                Text(text, style = Tint.type.body, color = c.ink2, modifier = Modifier.padding(top = 6.dp))
+                // A small picture of the system dialog that comes next, bobbing gently.
+                val t = rememberInfiniteTransition(label = "bob")
+                val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "bobY")
+                Column(
+                    Modifier
+                        .padding(vertical = 16.dp)
+                        .align(Alignment.CenterHorizontally)
+                        .graphicsLayer { translationY = -4.dp.toPx() * bob }
+                        .shadow(12.dp, RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(c.elevated)
+                        .clearAndSetSemantics { contentDescription = "Next, Android asks: allow notifications?" }
+                        .padding(16.dp)
+                        .widthIn(max = 230.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(icon, tint = c.ink2, size = 18.dp)
+                    Text("Allow this app to send you ${what.lowercase()}?", style = Tint.type.caption, align = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.clip(CircleShape).background(p.surface2).padding(horizontal = 14.dp, vertical = 6.dp)) { Text("Allow", style = Tint.type.label, color = p.ink) }
+                        Box(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) { Text("Don’t allow", style = Tint.type.label, color = c.ink2) }
+                    }
+                }
+                Text("Next, Android asks. Tap Allow there too.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(bottom = 12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button("Continue", onAllow, Modifier.weight(1f), small = true)
+                    Button("Not now", onLater, Modifier.weight(1f), kind = ButtonKind.Secondary, small = true)
+                }
+            } else Text("Done. You can change this in Settings.", style = Tint.type.body, color = c.ink2, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -150,9 +321,14 @@ fun Badge(text: String, hue: Float, modifier: Modifier = Modifier) {
 @Composable
 fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     val c = Tint.colors
-    if (count <= 0) return
-    Box(modifier.height(18.dp).clip(RoundedCornerShape(50)).background(c.error).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
-        Text(if (count > 99) "99+" else count.toString(), style = Tint.type.label.copy(fontSize = Tint.type.label.fontSize * .85f), color = Color.White)
+    // It pops in when the first item arrives, rolls as the count changes and shrinks away at zero.
+    var last by remember { mutableIntStateOf(count) }
+    if (count > 0) last = count
+    val scale = Tint.motion.page<Float>()
+    AnimatedVisibility(count > 0, modifier, enter = scaleIn(scale, .4f) + fadeIn(), exit = scaleOut(scale, .4f) + fadeOut()) {
+        Box(Modifier.height(18.dp).popOn(last).clip(RoundedCornerShape(50)).background(c.error).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
+            RollingText(if (last > 99) "99+" else last.toString(), style = Tint.type.label.copy(fontSize = Tint.type.label.fontSize * .85f), color = Color.White)
+        }
     }
 }
 

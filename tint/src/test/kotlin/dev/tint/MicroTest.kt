@@ -13,6 +13,17 @@ class MicroTest {
         assertEquals(12, leadingNumber("12 of 15 done"))
         assertEquals(null, leadingNumber("All read"))
     }
+
+    @Test fun leavingItemsStayWhereTheyWereWhileTheyAnimateOut() {
+        // A tag removed from the middle keeps its place until it has shrunk away.
+        assertEquals(listOf("a", "b", "c"), mergeOrder(listOf("a", "b", "c"), listOf("a", "c")))
+        // Removed first item stays first; new items come in where the new list puts them.
+        assertEquals(listOf("a", "b", "x"), mergeOrder(listOf("a", "b"), listOf("b", "x")))
+        // Two neighbours leaving keep their order.
+        assertEquals(listOf("a", "b", "c", "d"), mergeOrder(listOf("a", "b", "c", "d"), listOf("a", "d")))
+        assertEquals(listOf("n"), mergeOrder(emptyList(), listOf("n")))
+        assertEquals(listOf("gone"), mergeOrder(listOf("gone"), emptyList()))
+    }
 }
 
 class SectionTest {
