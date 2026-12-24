@@ -1,0 +1,1 @@
+__tint.push('insights');setTimeout(()=>document.querySelector('[data-v=insights] [data-more]').click(),500)

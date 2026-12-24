@@ -1,0 +1,1 @@
+document.querySelector('[data-v=home] .sc').scrollTop=820

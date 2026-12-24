@@ -1587,6 +1587,36 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
 .cd-n_selm,.cd-o_sheet,.cd-c_chat,.cd-o_tip,.cd-b_date{justify-content:flex-start}
 .cd-o_sheet{min-height:360px}
 @media(prefers-reduced-motion:reduce){.z-sb,.z-blur,.z-spin,.z-dotl i,.z-barl i,.z-oc.cur::after{animation:none!important}}
+/* ---- in line with the app (24 December): picked buttons and chat, stack section, pinned capsule, anchored menus ---- */
+#scr[data-btn=soft] .b.pri{background:color-mix(in oklch,var(--pri) 20%,var(--s2));color:var(--ink)}
+#scr[data-btn=soft] .b:not(.pri):not(.q):not(.dn),#scr[data-btn=outline] .b:not(.pri):not(.q):not(.dn){background:transparent;box-shadow:inset 0 0 0 1.5px var(--line2)}
+#scr[data-btn=outline] .b.pri{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#scr[data-chat=flat] .vw.chat .msg.in{background:none;padding:2px;max-width:88%}
+#scr[data-chat=flat] .vw.chat .msg.out{background:var(--s2);color:var(--ink)}
+.stk{margin-top:22px}
+.stkh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.stkf{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;font:600 15px var(--fb);color:var(--ink2)}
+.stkf .ic{width:16px;height:16px;transition:transform var(--sd) var(--se)}
+.stkf[aria-expanded=true] .ic{transform:rotate(90deg)}
+.cnt{min-width:24px;height:22px;padding:0 8px;border-radius:11px;background:var(--s2);color:var(--ink2);font:600 12px/22px var(--fb);text-align:center}
+.stkb{display:flex;flex-direction:column;gap:4px}
+.stkb .lrow{background:var(--s1);border-radius:16px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.stkb .lrow+.lrow{border-top:0}
+.stkm{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border:0;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);font:600 15px var(--fb);color:var(--ink)}
+.stkm .ic{transform:rotate(90deg);color:var(--ink2)}
+.pcap{position:absolute;z-index:7;top:104px;left:50%;display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 16px;border:0;border-radius:19px;background:var(--el);box-shadow:var(--sh2);font:600 14px var(--fb);color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,-10px) scale(.9);transition:transform var(--sd) var(--se),opacity .2s}
+.pcap.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.pcap .ic{width:16px;height:16px;transform:rotate(-90deg);color:var(--ink2)}
+.amx{position:absolute;inset:0;z-index:49;pointer-events:none}
+.amx.open{pointer-events:auto}
+.amx .cmenu{width:auto;min-width:200px;max-width:260px}
+.amx.open .cmenu{transform:none;opacity:1}
+.amx .cmenu>button>span:first-of-type{flex:1;text-align:left}
+.amx .cmenu>button:disabled{opacity:.38;cursor:default}
+.amt{width:19px;display:grid;place-items:center}.amx .cmenu .amt .ic{color:var(--ink)}
+.amd{height:1px;margin:6px 0;background:var(--line)}
+.amx .cmenu>button:focus-visible{outline-offset:-4px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){.pcap,.amx .cmenu{transition:opacity .15s}}
 </style>
 </head>
 <body data-mode="dark">
@@ -1597,7 +1627,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
 <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
-<symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></symbol>
+<symbol id="sort" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol><symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="pen" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10v4Z"/><path d="m13 7 4 4"/></symbol>
 <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -1658,6 +1688,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
       <div class="app" id="app">
 
         <section class="vw on" data-v="home">
+          <button class="pcap" id="pcap" aria-hidden="true" tabindex="-1"><span id="pcapT">Everything</span><span class="cnt" id="pcapN"></span><svg class="ic"><use href="#chev"/></svg></button>
           <div class="nav"><b class="nt">Today</b><div class="nr"><button class="me t" data-go="you" style="--h:var(--uh)" aria-label="You">AR</button></div></div>
           <div class="cab"><button class="ib" data-selx aria-label="Cancel selection"><svg class="ic"><use href="#x"/></svg></button><b id="selN">1 selected</b><button class="ib" data-sela="pin" aria-label="Move to top"><svg class="ic"><use href="#pin"/></svg></button><button class="ib" data-sela="share" aria-label="Copy links"><svg class="ic"><use href="#link"/></svg></button><button class="ib" data-sela="del" aria-label="Delete"><svg class="ic"><use href="#trash"/></svg></button></div>
           <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/></svg></div>
@@ -1699,7 +1730,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
         </section>
 
         <section class="vw" data-v="calendar">
-          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><b class="nt">December</b><div class="nr"><button class="tb" data-caltoday>Today</button></div></div>
+          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><b class="nt">December</b><div class="nr"><button class="tb" data-caltoday>Today</button><button class="ib" data-more="cal" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#more"/></svg></button></div></div>
           <div class="sc">
             <p class="lsub">2026</p><h1 class="lt">December</h1>
             <div class="wk" id="wk"></div>
@@ -1709,7 +1740,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
         </section>
 
         <section class="vw" data-v="insights">
-          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><b class="nt">Insights</b><div class="nr"></div></div>
+          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><b class="nt">Insights</b><div class="nr"><button class="ib" data-more="ins" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#more"/></svg></button></div></div>
           <div class="sc">
             <h1 class="lt">Insights</h1>
             <div class="sg" data-slide data-set="range" style="--n:3;--i:0;margin-bottom:12px"><span class="th"></span><button data-val="week" class="on">Week</button><button data-val="month">Month</button><button data-val="year">Year</button></div>
@@ -1724,7 +1755,7 @@ body[data-mode=dark] .xchs.v-colour .xc.on{background:oklch(.36 calc(.08*var(--c
         </section>
 
         <section class="vw chat fixbar" data-v="chat">
-          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><div class="nt who"><span class="av t" style="--h:20;background:var(--tb2);color:var(--ta)">JK</span><span>Jun Kim<small>Launch 4.2</small></span></div><div class="nr"><button class="ib" data-t="Contact details" aria-label="Info"><svg class="ic"><use href="#info"/></svg></button></div></div>
+          <div class="nav"><button class="ib" data-pop aria-label="Back"><svg class="ic"><use href="#arrow"/></svg></button><div class="nt who"><span class="av t" style="--h:20;background:var(--tb2);color:var(--ta)">JK</span><span>Jun Kim<small>Launch 4.2</small></span></div><div class="nr"><button class="ib" data-more="chat" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#more"/></svg></button><button class="ib" data-t="Contact details" aria-label="Info"><svg class="ic"><use href="#info"/></svg></button></div></div>
           <div class="sc" id="chatSc"></div>
           <div class="cmp" id="cmp"><button class="ib" data-t="Attach a photo or file" aria-label="Attach"><svg class="ic"><use href="#plus"/></svg></button><label class="inp"><input id="cin" placeholder="Message" autocomplete="off" aria-label="Message"><button class="send" id="send" aria-label="Send"><svg class="ic"><use href="#send"/></svg></button></label></div>
         </section>
@@ -1990,7 +2021,7 @@ for(const g of [...G,...CG])if(!g.o.some(o=>o[0]===P[g.k]))P[g.k]=DEF[g.k];
 const savePicks=()=>st.set('tint4-picks',JSON.stringify(P));
 let curG='dark';
 function updBg(){H.style.background=getComputedStyle(B).getPropertyValue('--N0').trim()}
-function applyPicks(){Object.assign(scr.dataset,{sheet:P.sheet,card:P.card,rows:P.rows,car:P.car,qa:P.qa,dialog:P.dialog});
+function applyPicks(){Object.assign(scr.dataset,{sheet:P.sheet,card:P.card,rows:P.rows,car:P.car,qa:P.qa,dialog:P.dialog,btn:P.b_btn,chat:P.c_chat});
   Object.assign(B.dataset,{tint:P.tint,shape:P.shape,type:P.type,dark:P.dark,accent:P.accent,density:P.density,icons:P.icons,switch:P.switch,confirm:P.confirm});
   $('cnote').textContent=P.confirm==='slide'?'Drag the knob all the way to the right.':'Hold the button for a second to confirm.';updBg()}
 const optOf=g=>g.o.find(o=>o[0]===P[g.k]);
@@ -2041,13 +2072,23 @@ const homeBody=$('homeBody');let filter='all';const hsc=()=>V('home').querySelec
 const card=(o,cls='')=>`<button class="oc t${o.w||cls?' w':''}${cls?' '+cls:''}" data-id="${o.id}" data-cat="${o.cat}" style="--h:${o.h}"><span class="k">${I(o.icon)}${esc(o.type)}</span><h3>${esc(o.title)}</h3>${o.extra||''}<span class="ft">${o.foot||''}</span></button>`;
 const lrow=o=>`<button class="lrow" data-id="${o.id}" data-cat="${o.cat}"><span class="mk t" style="--h:${o.h}">${I(o.icon)}</span><span class="tx"><b>${esc(o.title)}</b><small>${esc(o.meta||o.type)}</small></span><svg class="ic chv"><use href="#chev"/></svg></button>`;
 const SHORTS=()=>`<p class="glab">Shortcuts</p><div class="shorts"><button class="shc" data-push="calendar"><span class="k">${I('cal')}Up next</span><b>10:00</b><small>Design review</small><span class="nx2"></span></button><button class="shc" data-push="insights"><span class="k">${I('chart')}This week</span><b>28.4 km</b><span class="mini"><i style="height:45%"></i><i class="z" style="height:12%"></i><i style="height:42%"></i><i class="z" style="height:12%"></i><i style="height:52%"></i><i class="z" style="height:12%"></i><i style="height:100%"></i></span></button></div>`;
+let sortBy='recent',foldE=false,moreE=false;
+const SORTS={recent:['Recent',a=>a.slice()],az:['A–Z',a=>a.slice().sort((x,y)=>x.title.localeCompare(y.title))],hue:['Colour',a=>a.slice().sort((x,y)=>x.h-y.h)]};
+/* the stack look from the app: header with a count and fold, separate tiles, "Show n more" */
+function everything(){const all=SORTS[sortBy][1](O),shown=moreE?all:all.slice(0,5),rest=all.length-shown.length;
+  return `<div class="stk" id="stkE"><div class="stkh"><button class="stkf" data-efold aria-expanded="${!foldE}"><span>Everything</span><span class="cnt">${O.length}</span>${I('chev')}</button><button class="ib" data-esort aria-label="Sort everything" aria-haspopup="menu" aria-expanded="false">${I('sort')}</button></div>
+  <div class="stkb"${foldE?' hidden':''}>${shown.map(lrow).join('')}${rest>0?`<button class="stkm" data-emore>Show ${rest} more${I('chev')}</button>`:''}</div></div>`}
+/* the pinned capsule: names the section under the top bar once its header has scrolled away */
+function updCap(){const s=$('stkE'),cap=$('pcap');if(!cap)return;let on=false;
+  if(s&&!foldE&&!openPage&&root==='home'&&!stack.length){const nb=V('home').querySelector('.nav').getBoundingClientRect().bottom,h=s.querySelector('.stkh').getBoundingClientRect(),r=s.getBoundingClientRect();on=h.bottom<nb&&r.bottom>nb+56}
+  if(on)$('pcapN').textContent=O.length;cap.classList.toggle('on',on);cap.setAttribute('aria-hidden',String(!on));cap.tabIndex=on?0:-1;cap.setAttribute('aria-label',`Everything, ${O.length}. Back to the start of this section`)}
 function renderHome(){let h;
-  if(P.home==='feature'){const f=O.slice(0,3);h=`<div class="feat" id="feat">${f.map(o=>card(o,'big')).join('')}</div><div class="fdots" id="fdots">${f.map((o,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><p class="glab">Everything</p><div class="set">${O.map(lrow).join('')}</div>`}
+  if(P.home==='feature'){const f=O.slice(0,3);h=`<div class="feat" id="feat">${f.map(o=>card(o,'big')).join('')}</div><div class="fdots" id="fdots">${f.map((o,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>${everything()}`}
   else h=`<div class="grid${P.home==='stack'?' stack':''}">${O.map(o=>card(o,P.home==='stack'?'st':'')).join('')}</div>`;
   homeBody.innerHTML=h+SHORTS();applyFilter(false);
   const f=$('feat');if(f)f.addEventListener('scroll',()=>{const i=Math.round(f.scrollLeft/Math.max(1,f.firstElementChild.offsetWidth+10));$('fdots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
   if(openPage)homeBody.querySelectorAll(`[data-id="${openPage.id}"]`).forEach(e=>e.style.opacity='0');
-  if(sel)updSel()}
+  if(sel)updSel();updCap()}
 function applyFilter(anim){let i=0;homeBody.querySelectorAll('[data-cat]').forEach(c=>{const show=filter==='all'||c.dataset.cat===filter;c.classList.toggle('gone',!show);if(show&&anim)c.animate([{opacity:0,transform:'scale(.95) translateY(8px)'},{opacity:1,transform:'none'}],{duration:SP.d,easing:SP.e,delay:(i++)*35,fill:'backwards'})})}
 function setFilter(f){filter=f;scr.querySelectorAll('.filters .chip').forEach(c=>c.classList.toggle('on',c.dataset.f===f));applyFilter(true)}
 const homeEl=id=>homeBody.querySelector(`.feat [data-id="${id}"]`)||homeBody.querySelector(`[data-id="${id}"]`);
@@ -2065,6 +2106,7 @@ function delObjs(ids,verb){const items=ids.map(id=>{const i=O.findIndex(x=>x.id=
 let root='home',stack=[];
 const ROOTS=['home','inbox','you'];
 const V=id=>app.querySelector(`.vw[data-v="${id}"]`);
+hsc().addEventListener('scroll',()=>updCap(),{passive:true});
 const topV=()=>V(stack.length?stack[stack.length-1]:root);
 const NAVM={axis:{t:'translateX(30%)',o:0,ot:'translateX(-30%)',oo:0},slide:{t:'translateX(100%)',o:1,ot:'translateX(-28%)',oo:1,dim:1},fade:{t:'scale(.92)',o:0,ot:'scale(1.02)',oo:0}};
 function setT(el,t,o,anim){el.style.transition=anim?`transform ${SP.d}ms ${SP.e},opacity ${Math.round(SP.d*.55)}ms ease,border-radius ${SP.d}ms`:'none';el.style.transform=t;el.style.opacity=o}
@@ -2084,12 +2126,15 @@ function pop(){if(!stack.length)return;const m=NAVM[P.nav],id=stack.pop(),e=V(id
 let pb=null;
 app.addEventListener('pointerdown',e=>{if(!(stack.length||openPage)||ctx||sheetOpen)return;const r=app.getBoundingClientRect(),side=e.clientX-r.left<26?1:(r.right-e.clientX<26?-1:0);if(!side)return;
   const el=openPage?openPage.pg:topV(),below=openPage?null:V(stack.length>1?stack[stack.length-2]:root);
-  pb={el,below,side,x:e.clientX,w:r.width,p:0};el.style.transition='none';if(below){setT(below,'none',1,false);below.classList.remove('dim')}try{el.setPointerCapture(e.pointerId)}catch(err){}});
+  pb={el,below,side,x:e.clientX,w:r.width,p:0};el.style.transition='none';
+  if(openPage){el.getAnimations().forEach(a=>a.cancel());el.style.clipPath='inset(0px 0px 0px 0px round 0px)';const c=homeEl(openPage.id);pb.to=c?insetsOf(c):null}if(below){setT(below,'none',1,false);below.classList.remove('dim')}try{el.setPointerCapture(e.pointerId)}catch(err){}});
 app.addEventListener('pointermove',e=>{if(!pb)return;const dx=(e.clientX-pb.x)*pb.side,p=Math.max(0,Math.min(1,dx/(pb.w*.55)));pb.p=p;
+  if(openPage){if(pb.to)pb.el.style.clipPath=insetCss(pb.to.map(v=>v*p*MORPH_BACK));return}
   pb.el.style.transform=`translateX(${pb.side*p*18}px) scale(${1-p*.1})`;pb.el.style.borderRadius=(p*36)+'px';pb.el.style.overflow='hidden'});
 function pbEnd(){if(!pb)return;const {el,below,side,p}=pb;pb=null;
-  if(p>.35){if(openPage){el.style.transition=`transform ${SP.d}ms ${SP.e},border-radius ${SP.d}ms`;el.style.transform='';el.style.borderRadius='';closeObj()}
+  if(p>.35){if(openPage)closeObj()
     else{const id=stack.pop();setT(el,`translateX(${side*40}px) scale(.86)`,0,true);el.style.borderRadius='36px';finishPop(id,el)}vib()}
+  else if(openPage){const from=el.style.clipPath;el.style.clipPath='';if(from)el.animate([{clipPath:from},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:SP.d,easing:SP.e})}
   else{setT(el,'none',1,true);el.style.borderRadius='';if(below){const m=NAVM[P.nav];setT(below,m.ot,m.oo,true);if(m.dim)below.classList.add('dim')}}}
 app.addEventListener('pointerup',pbEnd);app.addEventListener('pointercancel',pbEnd);
 /* collapsing titles */
@@ -2097,6 +2142,9 @@ app.querySelectorAll('.vw .sc').forEach(sc=>sc.addEventListener('scroll',()=>sc.
 
 /* ---------- object page (card morph) ---------- */
 let openPage=null;
+function insetsOf(el){const s=app.getBoundingClientRect(),c=el.getBoundingClientRect(),r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;return [c.top-s.top,s.right-c.right,s.bottom-c.bottom,c.left-s.left,Math.min(r,60)]}
+const insetCss=a=>`inset(${a[0].toFixed(1)}px ${a[1].toFixed(1)}px ${a[2].toFixed(1)}px ${a[3].toFixed(1)}px round ${a[4].toFixed(1)}px)`;
+const MORPH_BACK=.3; // how far toward the card a predictive back gesture shrinks the page, as in the app
 function clipOf(el){const s=app.getBoundingClientRect(),c=el.getBoundingClientRect(),r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||20;
   return `inset(${(c.top-s.top).toFixed(1)}px ${(s.right-c.right).toFixed(1)}px ${(s.bottom-c.bottom).toFixed(1)}px ${(c.left-s.left).toFixed(1)}px round ${Math.min(r,60)}px)`}
 function pageHTML(o){return `<div class="pscroll"><div class="pin"><div class="ptop"><button class="ib" data-back aria-label="Back">${I('arrow')}</button><button class="ib" data-acts="${o.id}" aria-label="More">${I('more')}</button></div>
@@ -2113,7 +2161,7 @@ function openObj(id){if(openPage||!id)return;const o=O.find(x=>x.id===id);if(!o)
   openPage={pg,id}}
 function closeObj(){if(!openPage)return;const {pg,id}=openPage;openPage=null;const c=homeEl(id);
   pg.querySelector('.pscroll').animate([{opacity:1},{opacity:0}],{duration:130,fill:'forwards'});pg.querySelector('.pact').animate([{opacity:1},{opacity:0}],{duration:100,fill:'forwards'});
-  const a=pg.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:c?clipOf(c):'inset(45% 45% 45% 45% round 30px)'}],{duration:SP.d,easing:SP.e,fill:'forwards'});
+  const a=pg.animate([{clipPath:pg.style.clipPath||'inset(0px 0px 0px 0px round 0px)'},{clipPath:c?clipOf(c):'inset(45% 45% 45% 45% round 30px)'}],{duration:SP.d,easing:SP.e,fill:'forwards'});
   if(!stack.length)scr.classList.remove('deep');a.onfinish=()=>{homeBody.querySelectorAll(`[data-id="${id}"]`).forEach(e=>{if(!(openPage&&openPage.id===id))e.style.opacity=''});pg.remove()}}
 
 /* ---------- hold menus: popup, sheet, select ---------- */
@@ -2325,7 +2373,7 @@ function renderLab(){const secs=['Inputs','Feedback and progress','Data and cont
     return `<article class="cc" id="cc-${c.k}"><div class="cch"><h3>${c.n}</h3><small>${c.apps}</small></div><div class="cd cd-${c.k}" data-cd="${c.k}"></div><div class="sg" data-cv="${c.k}" style="--n:${c.o.length};--i:${i}"><span class="th"></span>${c.o.map(o=>`<button data-v="${o[0]}" class="${o[0]===P[c.k]?'on':''}">${o[1]}</button>`).join('')}</div><p class="ccd">${esc(c.o[i][2])}</p></article>`}).join('')}</div>`).join('');
   CG.forEach(c=>drawC(c.k,false))}
 function drawC(k,anim){const el=document.querySelector(`[data-cd="${k}"]`);if(!el)return;el.onclick=null;LR[k](el,P[k]);if(anim)[...el.children].forEach(fadeIn)}
-function pickC(k,v){const c=CG.find(x=>x.k===k),i=c.o.findIndex(o=>o[0]===v),sg=document.querySelector(`[data-cv="${k}"]`);sg.style.setProperty('--i',i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));sg.nextElementSibling.textContent=c.o[i][2];if(P[k]===v)return;P[k]=v;savePicks();drawC(k,true);renderPicks()}
+function pickC(k,v){const c=CG.find(x=>x.k===k),i=c.o.findIndex(o=>o[0]===v),sg=document.querySelector(`[data-cv="${k}"]`);sg.style.setProperty('--i',i);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));sg.nextElementSibling.textContent=c.o[i][2];if(P[k]===v)return;P[k]=v;savePicks();drawC(k,true);renderPicks();if(k==='b_btn'||k==='c_chat')applyPicks()}
 const LIB=[['Launch 4.2','Project',265,'folder'],['Run 5k','Habit',150,'pulse'],['Rent','Payment',40,'card'],['Onboarding ideas','Note',330,'note'],['Lisbon','Trip',200,'bag'],['Reading','List',95,'book']];
 const xrow=(t,s,h,ic,hl)=>`<div class="xrow"><span class="mk t" style="--h:${h}">${I(ic)}</span><b>${hl||esc(t)}</b><small>${esc(s)}</small></div>`;
 
@@ -2917,6 +2965,11 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
   if(msF){if(x=q('[data-ms]'))msAct(x.dataset.ms);else if(x=q('[data-msh]')){recolour(msF.id,+x.dataset.msh);$('mshd').querySelector('.mk').style.setProperty('--h',x.dataset.msh);$('msl').querySelectorAll('[data-msh]').forEach(b=>b.classList.toggle('on',b===x))}
     else if(q('.msx .bd')&&performance.now()-holdAt>450)msClose();return}
   if(x=q('[data-undo]')){const f=undoFn;undoFn=null;hideN();clearTimeout(nT);f&&f();return}
+  if(x=q('[data-more]')){moreMenu(x.dataset.more,x);return}
+  if(x=q('[data-efold]')){foldE=!foldE;renderHome();return}
+  if(x=q('[data-emore]')){moreE=true;renderHome();return}
+  if(x=q('[data-esort]')){aMenu(x,Object.entries(SORTS).map(([k,[n]])=>({t:n,on:sortBy===k,fn:()=>{sortBy=k;renderHome()}})));return}
+  if(x=q('#pcap')){const sc=hsc(),h=$('stkE').querySelector('.stkh'),nb=V('home').querySelector('.nav').getBoundingClientRect().bottom;sc.scrollTo({top:sc.scrollTop+h.getBoundingClientRect().top-nb-8,behavior:'smooth'});return}
   if(x=q('[data-al]')){alertClose();if(x.dataset.al==='out')later(welcomeOpen,250);return}
   if(q('.alx .bd')){alertClose();return}
   if(x=q('[data-wskip]')){welcomeClose();return}
@@ -2962,7 +3015,37 @@ applyPicks();renderHome();renderInbox(false);renderWk();renderTl(false);renderIn
 const hm=/^#(light|dark)$/.test(location.hash)?location.hash.slice(1):null;
 setMode(hm||st.get('tint3-mode','dark'));
 setMotion('snappy');hueDemo();renderLab();renderTweak();
-window.__tint={go,push,pop,openObj,openSheet,holdOpen:id=>holdOpen(homeEl(id)),ctxOpen:id=>ctxOpen(homeEl(id)),msOpen,selStart,selToggle,alertOpen,welcomeOpen,search,notify,refresh,selGroup,pick,setPick,closeAll,predictive:(p)=>{const el=topV();el.style.transition='none';el.style.transform=`translateX(${p*18}px) scale(${1-p*.1})`;el.style.borderRadius=(p*36)+'px';const b=V(stack.length>1?stack[stack.length-2]:root);setT(b,'none',1,false);b.classList.remove('dim')}};
+/* ---------- anchored popup menus (as in the app: options open by what was pressed, never a sheet) ---------- */
+const amx=document.createElement('div');amx.className='amx';amx.innerHTML='<div class="bd"></div><div class="cmenu" role="menu"></div>';scr.append(amx);
+let am=null;
+function aMenu(anchor,items,end=true){if(am)amClose();const m=amx.querySelector('.cmenu');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<div class="amd" role="separator"></div>':`<button role="${it.on===undefined?'menuitem':'menuitemradio'}"${it.on===undefined?'':` aria-checked="${!!it.on}"`} data-ai="${i}" class="${it.dn?'dn':''}"${it.dis?' disabled':''}>${it.ic?I(it.ic):''}<span>${esc(it.t)}</span>${it.on===undefined?'':`<span class="amt">${it.on?I('check'):''}</span>`}</button>`).join('');
+  const sr=scr.getBoundingClientRect(),r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  let top=r.bottom-sr.top+6,up=false;if(top+h>sr.height-12){top=r.top-sr.top-h-6;up=true}
+  const left=Math.max(8,Math.min(sr.width-w-8,end?r.right-sr.left-w:r.left-sr.left));
+  Object.assign(m.style,{top:top+'px',left:left+'px',transformOrigin:`${end?'100%':'0'} ${up?'100%':'0'}`});
+  am={items,anchor};anchor.setAttribute('aria-expanded','true');amx.classList.add('open');
+  requestAnimationFrame(()=>{const f=m.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})})}
+function amClose(){if(!am)return;am.anchor.setAttribute('aria-expanded','false');if(am.anchor.isConnected&&amx.contains(document.activeElement))am.anchor.focus({preventScroll:true});am=null;amx.classList.remove('open')}
+amx.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ai]');if(b&&b.disabled)return;const it=b&&am?am.items[+b.dataset.ai]:null;amClose();if(it&&it.fn)it.fn()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&am){e.preventDefault();amClose()}});
+let muted=false;
+function setRange(v){rng=v;const sg=V('insights').querySelector('[data-set="range"]'),bs=[...sg.querySelectorAll(':scope>button')],i=bs.findIndex(b=>b.dataset.val===v);sg.style.setProperty('--i',i);bs.forEach((b,j)=>b.classList.toggle('on',j===i));renderIns()}
+function moreMenu(k,x){
+  if(k==='cal')aMenu(x,[{t:'Go to today',ic:'cal',fn:()=>selDay(23)},{t:'New event',ic:'plus',fn:()=>notify('New event','Opens the event form in the app',{icon:'plus'})},'-',{t:'Share this week',ic:'link',fn:()=>notify('Week copied','Paste it anywhere',{icon:'link'})}]);
+  else if(k==='ins')aMenu(x,[...['week','month','year'].map(v=>({t:v[0].toUpperCase()+v.slice(1),on:rng===v,fn:()=>setRange(v)})),'-',{t:'Share summary',ic:'link',fn:()=>notify('Summary copied','Paste it anywhere',{icon:'link'})},{t:'Export as CSV',ic:'file',fn:()=>notify('Exported','insights.csv',{icon:'file'})}]);
+  else if(k==='chat')aMenu(x,[{t:'Mute',ic:'bell',on:muted,fn:()=>{muted=!muted;notify(muted?'Muted':'Notifications on','Jun Kim',{icon:'bell'})}},{t:'Search in chat',ic:'search',fn:()=>notify('Search in chat','Not in the demo',{icon:'search'})},'-',
+    {t:'Clear chat',ic:'trash',dn:1,dis:!chatSc.querySelector('.msg'),fn:()=>{const was=chatSc.innerHTML;chatSc.innerHTML='';notify('Chat cleared','',{icon:'trash',undo:()=>{chatSc.innerHTML=was}})}}])}
+/* hold a message: Copy or Delete, anchored to the message */
+let clp=null;const msgOf=t=>t.closest('.msg:not(.mcard)');
+function msgMenu(m){vib();const t=m.textContent;aMenu(m,[{t:'Copy',ic:'copy',fn:()=>{try{navigator.clipboard.writeText(t)}catch(err){}notify('Copied',t.slice(0,40),{icon:'copy'})}},
+  {t:'Delete',ic:'trash',dn:1,fn:()=>{const par=m.parentNode,nx=m.nextSibling;m.remove();notify('Message deleted',t.slice(0,40),{icon:'trash',undo:()=>par.insertBefore(m,nx&&nx.parentNode===par?nx:null)})}}],m.classList.contains('out'))}
+chatSc.addEventListener('pointerdown',e=>{const m=msgOf(e.target);if(!m||e.button>0)return;clp={x:e.clientX,y:e.clientY,t:later(()=>{clp=null;msgMenu(m)},480)}});
+chatSc.addEventListener('pointermove',e=>{if(clp&&Math.hypot(e.clientX-clp.x,e.clientY-clp.y)>8){clearTimeout(clp.t);clp=null}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>chatSc.addEventListener(ev,()=>{if(clp){clearTimeout(clp.t);clp=null}}));
+chatSc.addEventListener('contextmenu',e=>{const m=msgOf(e.target);if(m){e.preventDefault();if(clp){clearTimeout(clp.t);clp=null}msgMenu(m)}});
+
+window.__tint={cardBack:p=>{if(!openPage)return;const pg=openPage.pg;pg.getAnimations().forEach(a=>a.cancel());const c=homeEl(openPage.id);if(c)pg.style.clipPath=insetCss(insetsOf(c).map(v=>v*p*MORPH_BACK))},go,push,pop,openObj,openSheet,holdOpen:id=>holdOpen(homeEl(id)),ctxOpen:id=>ctxOpen(homeEl(id)),msOpen,selStart,selToggle,alertOpen,welcomeOpen,search,notify,refresh,selGroup,pick,setPick,closeAll,predictive:(p)=>{const el=topV();el.style.transition='none';el.style.transform=`translateX(${p*18}px) scale(${1-p*.1})`;el.style.borderRadius=(p*36)+'px';const b=V(stack.length>1?stack[stack.length-2]:root);setT(b,'none',1,false);b.classList.remove('dim')}};
 }
 </script>
 </body>

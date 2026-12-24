@@ -1,0 +1,1 @@
+__tint.go('inbox');__tint.push('chat');setTimeout(()=>{const m=[...document.querySelectorAll('#chatSc .msg.out')].pop();m.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))},500)

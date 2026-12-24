@@ -1,0 +1,1 @@
+__tint.openObj('lisbon');setTimeout(()=>__tint.cardBack(1),900)

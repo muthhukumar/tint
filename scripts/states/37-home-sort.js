@@ -1,0 +1,1 @@
+const s=document.querySelector('[data-v=home] .sc');s.scrollTop=220;setTimeout(()=>document.querySelector('[data-esort]').click(),300)

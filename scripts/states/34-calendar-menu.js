@@ -1,0 +1,1 @@
+__tint.push('calendar');setTimeout(()=>document.querySelector('[data-v=calendar] [data-more]').click(),500)
