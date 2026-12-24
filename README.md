@@ -28,7 +28,7 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 |---|---|
 | `Color.kt` | `oklch()`, hue palettes, neutral sets for light and the three dark styles |
 | `Theme.kt` | `TintConfig` (every pick), `TintTheme`, type, shapes, density, springs (`motionFor`) |
-| `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme |
+| `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme. `TintIcon(name, paths)` draws an app's own icon the same way |
 | `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons (Solid, Soft, Outline; a loading state), switch, segmented, chips, avatar, hue mark |
 | `Structure.kt` | Page with a collapsing title, `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
 | `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists; the pinned capsule that names the section under the top bar |
@@ -39,9 +39,10 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Data.kt` | Line chart with scrubbing, stat tiles, agenda calendar, bar chart |
 | `Micro.kt` | `appear` (fade and lift in, staggered), `popOn` (swell when something is ticked or chosen), `RollingText` (digits roll when a count changes) |
 | `Gestures.kt` | Hold to confirm, swipe a row, `bleed` for edge-to-edge carousels |
+| `Stack.kt` | `PageStack` (push, pop, `popToRoot`) and `StackHost`: pages slide over, predictive back, and the card morph with the picked close |
 | `Morph.kt` | `morphOrigin` and `morphFrom`: a page grows out of the card that opened it and shrinks back on Back |
-| `Loading.kt` | `LoadingBar` (the picked loading indicator), `SkeletonBlur` (content blurred while it loads) |
-| `Choice.kt` | Tick-only `CheckRow` and `RadioRow`, `RadioGroup`, `RatingNumbers` |
+| `Loading.kt` | `LoadingBar` (the picked loading indicator), `Skeleton` and `SkeletonRows` (Frost, Focus or Glow while content loads) |
+| `Choice.kt` | `CheckRow` and `RadioRow` (Filled, Tinted or Row style), `RadioGroup`, `RatingNumbers` |
 | `Fields.kt` | `PasswordField` with a strength meter, `CodeField` (capsule), `NoteField` (grows), `TagsField` with suggestions; all on `TextFieldState` |
 | `Dates.kt` | `DatePicker`: a month grid with today ringed |
 | `Steps.kt` | `PageDots` (stretch), `StepsHeader` (bar and "Step x of n"), `AccordionItem` (opens into a card) |

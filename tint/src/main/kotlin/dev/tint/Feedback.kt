@@ -178,6 +178,8 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: String? = null,
     onAction: () -> Unit = {},
+    /** The action button's icon: a plus for "add the first one", null when the action only goes somewhere. */
+    actionIcon: TintIcon? = Icons.Plus,
 ) {
     val p = Tint.colors.hue(hue)
     Column(modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -191,7 +193,7 @@ fun EmptyState(
         }
         Text(title, style = Tint.type.cardTitle, modifier = Modifier.padding(top = 18.dp), align = TextAlign.Center)
         Text(text, style = Tint.type.body, color = Tint.colors.ink2, modifier = Modifier.padding(top = 6.dp), align = TextAlign.Center)
-        if (action != null) Button(action, onAction, Modifier.padding(top = 18.dp), small = true, icon = Icons.Plus)
+        if (action != null) Button(action, onAction, Modifier.padding(top = 18.dp), small = true, icon = actionIcon)
     }
 }
 

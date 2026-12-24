@@ -30,6 +30,9 @@ private fun c(cx: Float, cy: Float, rad: Float) =
     "M${cx - rad} ${cy}a$rad $rad 0 1 0 ${2 * rad} 0a$rad $rad 0 1 0 -${2 * rad} 0z"
 
 private fun icon(name: String, vararg d: String) = TintIcon(name, d.map { it to false })
+
+/** An app's own line icon, drawn like [Icons]: SVG path data on a 24 unit grid, each path stroked. */
+fun TintIcon(name: String, vararg paths: String): TintIcon = TintIcon(name, paths.map { it to false })
 private fun iconF(name: String, vararg d: Pair<String, Boolean>) = TintIcon(name, d.toList())
 
 object Icons {
@@ -88,6 +91,16 @@ object Icons {
     val StarFilled = iconF("starfilled", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" to true)
     val Grip = icon("grip", "M5 9h14M5 15h14")
     val File = icon("file", "M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z", "M13.5 3.5v5h5")
+    val Key = icon("key", c(8f, 15.5f, 3.5f), "M10.5 13 19 4.5M15.5 8l2.5 2.5M13.2 10.3l2 2")
+    val Wifi = icon("wifi", "M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.8 7.8 0 0 1 11 0M9.4 16a3.6 3.6 0 0 1 5.2 0M12 19.2h.01")
+    val Package = icon("package", "M4 7.5 12 3.5l8 4v9l-8 4-8-4z", "M4 7.5l8 4 8-4M12 11.5v9")
+    val Shield = icon("shield", "M12 3.5 19 6.2v5.3c0 4.4-2.9 7.5-7 9-4.1-1.5-7-4.6-7-9V6.2z")
+    val Battery = icon("battery", r(3f, 7.5f, 15f, 9f, 2f), "M20.5 10.5v3")
+    val Phone = icon("phone", r(7f, 3f, 10f, 18f, 2.2f), "M11 17.8h2")
+    val Branch = icon("branch", c(7f, 5.5f, 2f), c(7f, 18.5f, 2f), c(17f, 7.5f, 2f), "M7 7.5v9", "M17 9.5c0 3.6-2.6 5-8.3 5.6")
+    val Clock = icon("clock", c(12f, 12f, 8.5f), "M12 7.5V12l3 2")
+    val Sliders = icon("sliders", "M4 7h8.5M16.5 7H20M4 17h3.5M11.5 17H20", c(14.5f, 7f, 2f), c(9.5f, 17f, 2f))
+    val Clipboard = icon("clipboard", r(5.5f, 5f, 13f, 15.5f, 2f), "M9 3.5h6v3H9z")
 }
 
 /** Draws a [TintIcon] with the theme's stroke weight. */

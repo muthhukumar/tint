@@ -65,4 +65,31 @@ class StackHostTest {
         rule.mainClock.advanceTimeBy(2000)
         assertEquals("the page should be gone after the close", 0, rule.onAllNodesWithTag("page", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
+
+    /** popToRoot used to drop every page at once; now the pages under the top go and the top one closes like Back. */
+    @Test fun popToRootClosesTheTopPageWithTheAnimation() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val state = AppState(ctx.getSharedPreferences("stackhost-test", 0))
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            TintTheme {
+                StackHost(state.pages) { route -> Box(Modifier.fillMaxSize().testTag(route.toString())) }
+            }
+        }
+        rule.runOnUiThread { state.push(Route.Calendar) }
+        rule.mainClock.advanceTimeBy(2000)
+        rule.runOnUiThread { state.push(Route.Insights) }
+        rule.mainClock.advanceTimeBy(2000)
+
+        rule.runOnUiThread { state.pages.popToRoot() }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        fun count(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals("the page under the top should be gone at once", 0, count(Route.Calendar.toString()))
+        assertEquals("the top page should still be leaving", 1, count(Route.Insights.toString()))
+
+        rule.mainClock.advanceTimeBy(2000)
+        assertEquals("the top page should be gone after the close", 0, count(Route.Insights.toString()))
+        assertEquals(1, state.pages.entries.size)
+    }
 }

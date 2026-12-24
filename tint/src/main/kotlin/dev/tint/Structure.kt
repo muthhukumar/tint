@@ -155,6 +155,8 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     divider: Boolean = false,
+    /** Lines the subtitle may take: 1 for lists, 2 or more for settings that explain themselves. */
+    subtitleLines: Int = 1,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -173,7 +175,7 @@ fun ListRow(
             leading?.invoke()
             Column(Modifier.weight(1f)) {
                 Text(title, style = if (subtitle != null) Tint.type.rowStrong else Tint.type.row, maxLines = 1)
-                if (subtitle != null) Text(subtitle, style = Tint.type.caption, color = c.ink2, maxLines = 1)
+                if (subtitle != null) Text(subtitle, style = Tint.type.caption, color = c.ink2, maxLines = subtitleLines)
             }
             trailing?.invoke()
         }
@@ -233,7 +235,15 @@ fun HueBar(progress: Float, hue: Float, modifier: Modifier = Modifier, height: D
 data class DockItem(val icon: TintIcon, val label: String)
 
 @Composable
-fun Dock(items: List<DockItem>, selected: Int, onSelect: (Int) -> Unit, onPlus: () -> Unit, modifier: Modifier = Modifier) {
+fun Dock(
+    items: List<DockItem>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onPlus: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** What the round plus button does, for TalkBack ("Create", "Add an app"). */
+    plusLabel: String = "Create",
+) {
     val c = Tint.colors
     val x by animateDpAsState(50.dp * selected.coerceAtLeast(0), Tint.motion.spec(), label = "dock")
     val pillAlpha by animateFloatAsState(if (selected >= 0) 1f else 0f, label = "dockA")
@@ -263,7 +273,7 @@ fun Dock(items: List<DockItem>, selected: Int, onSelect: (Int) -> Unit, onPlus: 
         Box(
             Modifier
                 .size(58.dp)
-                .semantics { contentDescription = "Create" }
+                .semantics { contentDescription = plusLabel }
                 .pressable(scale = .88f, onClick = onPlus)
                 .shadow(18.dp, CircleShape)
                 .clip(CircleShape)

@@ -62,8 +62,14 @@ class PageStack<R : Any>(start: R) {
      */
     fun pop() { animatedPop?.invoke() ?: removeTop() }
 
-    /** Back to the first page at once, without animation (for example when a notification opens a tab). */
-    fun popToRoot() { while (entries.size > 1) entries.removeAt(entries.lastIndex) }
+    /**
+     * Back to the first page, for example to show another tab: the pages between are dropped at once
+     * and the top one closes with its animation, revealing the first page.
+     */
+    fun popToRoot() {
+        while (entries.size > 2) entries.removeAt(entries.lastIndex - 1)
+        pop()
+    }
 
     internal var animatedPop: (() -> Unit)? = null
     internal fun removeTop() { if (entries.size > 1) entries.removeAt(entries.lastIndex) }
