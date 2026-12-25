@@ -95,8 +95,9 @@ fun Page(
 ) {
     val c = Tint.colors
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val collapsed by remember(state, alwaysCollapsed) {
-        derivedStateOf { alwaysCollapsed || state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 60 }
+    // A bar that always shows its title needs its fade as soon as anything moves under it.
+    val scrolled by remember(state, alwaysCollapsed) {
+        derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > if (alwaysCollapsed) 0 else 60 }
     }
     val style = Tint.config.topBar
     val tucks = style == TopBarStyle.Tuck
@@ -119,7 +120,7 @@ fun Page(
             }
             content()
         }
-        TopBar(title = title, collapsed = collapsed, onBack = onBack, style = style, hidden = { if (tucks) tuck.hidden else 0f }, actions = actions)
+        TopBar(title = title, collapsed = alwaysCollapsed || scrolled, onBack = onBack, style = style, hidden = { if (tucks) tuck.hidden else 0f }, scrolled = scrolled, actions = actions)
         if (sections != null) PinnedSectionHeader(
             state, sections, barBottom = top + BarHeight,
             // With Tuck the capsule rises with the bar, to just under the clock.
@@ -148,6 +149,11 @@ fun TopBar(
     style: TopBarStyle = Tint.config.topBar,
     /** How far the bar has slid away, from 0 (shown) to 1 (gone). Only [TopBarStyle.Tuck] moves; [Page] drives it. */
     hidden: () -> Float = { 0f },
+    /**
+     * Whether content is under the bar. The fade below the bar follows this, not [collapsed], so a bar that
+     * always shows its title doesn't dim what sits right below it. Pass false when nothing scrolls under it.
+     */
+    scrolled: Boolean = collapsed,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Tint.colors
@@ -156,6 +162,7 @@ fun TopBar(
     val y by animateDpAsState(if (collapsed) 0.dp else 6.dp, Tint.motion.spec(), label = "barY")
     // How far the bar has turned into its scrolled look, 0 at the top of the page.
     val on by animateFloatAsState(if (collapsed) 1f else 0f, Tint.motion.page(), label = "barOn")
+    val under by animateFloatAsState(if (scrolled) 1f else 0f, Tint.motion.page(), label = "barUnder")
     val float = style == TopBarStyle.Float
     val bar: @Composable (Modifier) -> Unit = { m ->
         Row(m.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(BarHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -197,17 +204,17 @@ fun TopBar(
             bar(modifier.background(bg))
         }
         TopBarStyle.Fade -> Box(modifier.fillMaxWidth()) {
-            FadeBackdrop(top + BarHeight) { on }
+            FadeBackdrop(top + BarHeight) { under }
             bar(Modifier)
         }
         TopBarStyle.Float -> Box(modifier.fillMaxWidth()) {
             // Quiet down to the capsule's middle, so text doesn't peek out above it.
-            FadeBackdrop(top + BarHeight / 2, fade = 44.dp) { on }
+            FadeBackdrop(top + BarHeight / 2, fade = 44.dp) { under }
             bar(Modifier)
         }
         TopBarStyle.Tuck -> Box(modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth().offset { IntOffset(0, -(hidden() * BarHeight.toPx()).roundToInt()) }) {
-                FadeBackdrop(top + BarHeight) { on }
+                FadeBackdrop(top + BarHeight) { under }
                 bar(Modifier)
             }
             // Keeps the clock readable once the bar has gone; the bar slides away beneath it.
