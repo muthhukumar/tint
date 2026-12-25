@@ -106,6 +106,14 @@ Grouping (2026-12-24): settings keep the one-card group with dividers. Every oth
 
 Round 6 (picked 2026-12-25): top bar **Fade**. The user didn't like how the top bar looks once a page scrolls (a solid surface block with a straight edge that cuts the rows). Four styles, switched under Components → Round 6: **Solid** (the look until round 6), **Fade** (the bar keeps the page colour and fades out below its edge), **Float** (arrow, title and actions in a floating capsule like the dock), **Tuck** (Fade that slides away while scrolling down and returns on scroll up). Compared two at a time in TasteLab: Fade beat Float and Tuck, and Tuck beat Float. The sketch is `.tastelab/top-bar.html`.
 
+Round 7, "show the work" (picked 2026-12-25). The user liked that the omp harness shows every step it takes, in a form that fits the step, where others hide it behind a spinner, and wanted that in this design language. Three moments, three versions each, compared in TasteLab on Parcel's screens:
+
+- A job with steps: **Scenes** (the card becomes a stage of the same size, and each step is its own picture). Beat **Trail** (every step stays as a line and folds to its result) and **Ticker** (the button itself says the step).
+- Looking something up: **Blanks** (the finished layout at once, each gap saying what it waits for). Beat **Answers** (questions answered one by one) and **Sentence** (a paragraph that writes itself).
+- Work you walked away from: **Line-up** (the jobs' marks queue in the dock and fill up). Beat **Speak** (the tab widens to say each step) and **Perch** (a line of words over the dock).
+
+Pictures of the work won each time; the options built on a line of text won nothing. In Tint these are `Stage` with its scenes (`Scenes.kt`), `Blank` (`Loading.kt`) and `Dock(work = ...)` (`DockLine.kt`). They have no `TintConfig` switch: only the pick was built. Frost stays for content when nothing more is known, and `LoadingBar` for a wait that really can't be described. Beyond the sketch: on phones too narrow for every mark, waiting jobs become a "+n" mark, and a 320dp phone shows the running one only. The sketches are `.tastelab/job.html`, `lookup.html` and `dock.html`.
+
 These are the defaults in the showcase (storage key tint4-picks). The round-3 page is kept as round4-tint-v3.html.
 
 ## Android reference app (Phase 2, started 2026-12-23)

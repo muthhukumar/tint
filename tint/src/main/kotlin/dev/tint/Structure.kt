@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -405,6 +406,17 @@ fun HueBar(progress: Float, hue: Float, modifier: Modifier = Modifier, height: D
 
 data class DockItem(val icon: TintIcon, val label: String)
 
+private val DockTab = 48.dp
+private val DockPlus = 58.dp
+
+/** The least room between a dock with work in it and the edges of the screen, both sides together. */
+private val DockMargins = 24.dp
+
+/**
+ * The floating dock: tabs and a separate plus. While something runs that the user may have walked away
+ * from, give it as [work] and the jobs line up beside the tabs (see [DockWork]); the marks take only the
+ * room the screen has, and a "+n" stands for the rest. [onWork] opens the page that shows it all.
+ */
 @Composable
 fun Dock(
     items: List<DockItem>,
@@ -414,36 +426,43 @@ fun Dock(
     modifier: Modifier = Modifier,
     /** What the round plus button does, for TalkBack ("Create", "Add an app"). */
     plusLabel: String = "Create",
-) {
+    work: List<DockWork> = emptyList(),
+    onWork: () -> Unit = {},
+) = BoxWithConstraints(modifier) {
     val c = Tint.colors
+    val tabs = DockTab * items.size + 2.dp * (items.size - 1) + 10.dp
+    val slots = dockSlots(maxWidth - DockMargins - tabs - 8.dp - DockPlus)
     val x by animateDpAsState(50.dp * selected.coerceAtLeast(0), Tint.motion.spec(), label = "dock")
     val pillAlpha by animateFloatAsState(if (selected >= 0) 1f else 0f, label = "dockA")
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
             Modifier
                 .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
                 .clip(CircleShape)
                 .background(c.elevated)
                 .padding(5.dp),
         ) {
-            Box(Modifier.offset(x = x).size(48.dp).graphicsLayer { alpha = pillAlpha }.clip(CircleShape).background(c.accent))
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                items.forEachIndexed { i, item ->
-                    val on = i == selected
-                    val tint by animateColorAsState(if (on) c.onAccent else c.ink2, label = "dockI")
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .semantics { contentDescription = item.label; this.selected = on }
-                            .pressable(scale = .88f) { onSelect(i) },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(item.icon, tint = tint, size = 22.dp, modifier = Modifier.popOn(selected, active = on, amount = .16f)) }
+            Box {
+                Box(Modifier.offset(x = x).size(DockTab).graphicsLayer { alpha = pillAlpha }.clip(CircleShape).background(c.accent))
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    items.forEachIndexed { i, item ->
+                        val on = i == selected
+                        val tint by animateColorAsState(if (on) c.onAccent else c.ink2, label = "dockI")
+                        Box(
+                            Modifier
+                                .size(DockTab)
+                                .semantics { contentDescription = item.label; this.selected = on }
+                                .pressable(scale = .88f) { onSelect(i) },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(item.icon, tint = tint, size = 22.dp, modifier = Modifier.popOn(selected, active = on, amount = .16f)) }
+                    }
                 }
             }
+            DockLine(work, slots, onWork)
         }
         Box(
             Modifier
-                .size(58.dp)
+                .size(DockPlus)
                 .semantics { contentDescription = plusLabel }
                 .pressable(scale = .88f, onClick = onPlus)
                 .shadow(18.dp, CircleShape)

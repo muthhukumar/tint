@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +58,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(state: AppState) {
     val overlayOpen = state.createOpen || state.payOpen || state.lockOpen || state.menuFor != null || state.signOutOpen
+    LaunchedEffect(state.workRun) { state.workRun?.let { (_, fails) -> playWork(fails) { state.work = it } } }
     Box(Modifier.fillMaxSize().background(Tint.colors.bg)) {
         // While a sheet or dialog is open, the pages behind it are hidden from accessibility.
         Box(Modifier.fillMaxSize().then(if (overlayOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
@@ -102,6 +104,8 @@ private fun Tabs(state: AppState) {
             selected = state.tab,
             onSelect = { state.tab = it },
             onPlus = { state.createOpen = true },
+            work = state.work,
+            onWork = { state.push(Route.Components) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)

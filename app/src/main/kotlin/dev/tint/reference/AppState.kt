@@ -136,6 +136,13 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     fun push(route: Route, origin: String? = null) = pages.push(route, origin)
     fun pop() = pages.pop()
 
+    /* --- pretend updates for the dock's line-up; they go on while you move around the app --- */
+    var work by mutableStateOf(emptyList<dev.tint.DockWork>())
+    /** Counts starts, so starting again restarts it: null until the first one. */
+    var workRun by mutableStateOf<Pair<Int, Boolean>?>(null)
+        private set
+    fun startWork(fails: Boolean) { workRun = ((workRun?.first ?: 0) + 1) to fails }
+
     /* --- things --- */
     fun thing(id: Int) = things.firstOrNull { it.id == id }
     fun update(id: Int, f: (Thing) -> Thing) {

@@ -32,6 +32,8 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Icons.kt` | Line icons drawn from path data; stroke weight follows the theme. `TintIcon(name, paths)` draws an app's own icon the same way |
 | `Basics.kt` | Text, `pressable` (spring scale, no ripple), buttons (Solid, Soft, Outline; a loading state), switch, segmented, chips, avatar, hue mark |
 | `Structure.kt` | Page with a collapsing title and a top bar in four styles (`TopBarStyle`: Solid, Fade, Float, Tuck), `Group` (one card with dividers, for settings), rows, object card with icon chip, dock |
+| `DockLine.kt` | `DockWork`: jobs still running line up in the dock (`Dock(work = ...)`), fill with their progress, tick and leave |
+| `Scenes.kt` | `Stage`: a card that plays its own job, one picture per step: `TransferScene` with `TransferMeter` (bytes and speed), `ChecksScene`, `MarkScene`, `StopScene` |
 | `Sections.kt` | `section` for lists: the stack look (separate tiles, count in the header, fold, "Show n more"); `StackColumn` for short non-lazy lists; the pinned capsule that names the section under the top bar |
 | `Menu.kt` | `PopupMenu` anchored to the thing pressed (items, dividers, a choice row, colour swatches); `rememberMenuAnchor` |
 | `Overlays.kt` | Heads-up notice (Pill) with Undo that swipes away, full-screen sheet, bottom dialog, action sheet, pull to refresh |
@@ -42,7 +44,7 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 | `Gestures.kt` | Hold to confirm, swipe a row, `bleed` for edge-to-edge carousels |
 | `Stack.kt` | `PageStack` (push, pop, `popToRoot`) and `StackHost`: pages slide over, predictive back, and the card morph with the picked close |
 | `Morph.kt` | `morphOrigin` and `morphFrom`: a page grows out of the card that opened it and shrinks back on Back |
-| `Loading.kt` | `LoadingBar` (the picked loading indicator), `Skeleton` and `SkeletonRows` (Frost, Focus or Glow while content loads) |
+| `Loading.kt` | `Blank` (a gap that says what it is waiting for), `Skeleton` and `SkeletonRows` (Frost, Focus or Glow while content loads), `LoadingBar` for a wait that can't be described |
 | `Choice.kt` | `CheckRow` and `RadioRow` (Filled, Tinted or Row style), `RadioGroup`, `RatingNumbers` |
 | `Fields.kt` | `PasswordField` with a strength meter, `CodeField` (capsule), `NoteField` (grows), `TagsField` with suggestions; all on `TextFieldState` |
 | `Dates.kt` | `DatePicker`: a month grid with today ringed |

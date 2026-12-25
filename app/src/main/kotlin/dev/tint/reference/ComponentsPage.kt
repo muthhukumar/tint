@@ -63,7 +63,8 @@ import kotlinx.coroutines.delay
 fun ComponentsPage(state: AppState) {
     val c = Tint.colors
     val uh = c.userHue
-    Page(title = "Components", subtitle = "46 picks, live", onBack = { state.pop() }) {
+    Page(title = "Components", subtitle = "49 picks, live", onBack = { state.pop() }) {
+        showTheWork(state)
         roundFivePicks(state)
         item(key = "s-inputs") { Heading("Inputs") }
         item(key = "field") {
