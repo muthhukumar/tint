@@ -60,8 +60,10 @@ class ShowTheWorkTest {
     @Test fun aResumedDownloadDoesNotCountOldBytesAsSpeed() {
         val m = TransferMeter(total = 1000, columns = 4)
         m.report(500, 0)
+        assertEquals("the first half was already there, at no known speed", listOf(0f, 0f), m.slices.toList())
         m.report(750, 1000)
         assertEquals(250f, m.speed, .1f)
+        assertEquals(listOf(0f, 0f, 250f), m.slices.toList())
     }
 
     @Test fun anUnknownSizeStillHasASpeedButNoSlices() {

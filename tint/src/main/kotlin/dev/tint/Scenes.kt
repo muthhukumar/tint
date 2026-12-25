@@ -128,7 +128,7 @@ class TransferMeter(val total: Long, val columns: Int = 32) {
     /** Bytes a second lately; 0 until there is enough to tell. */
     var speed by mutableFloatStateOf(0f)
         private set
-    /** Bytes a second for each slice of the file that has arrived; the file has [columns] slices. */
+    /** Bytes a second for each slice of the file that has arrived; the file has [columns] slices. 0: it was there before. */
     val slices = mutableStateListOf<Float>()
 
     val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
@@ -136,12 +136,15 @@ class TransferMeter(val total: Long, val columns: Int = 32) {
     // When recent slices ended: time and bytes. The speed shown is over these, so it doesn't flicker.
     private val marks = ArrayDeque<Pair<Long, Long>>()
 
-    /** [done] bytes in all have arrived by [atMs], any clock that only goes forward. The first report starts the clock. */
+    /**
+     * [done] bytes in all have arrived by [atMs], any clock that only goes forward. The first report starts
+     * the clock: what had already arrived by then (a resumed download) counts as there, with no speed.
+     */
     fun report(done: Long, atMs: Long = System.nanoTime() / 1_000_000) {
         this.done = done
         val from = marks.lastOrNull()
-        if (from == null) { marks += atMs to done; return }
         val filled = if (total > 0) (done.coerceAtMost(total) * columns / total).toInt() else 0
+        if (from == null) { marks += atMs to done; repeat(filled) { slices += 0f }; return }
         if (total > 0 && filled <= slices.size) return
         if (total <= 0 && atMs - from.first < 250) return
         val rate = perSecond(from, atMs to done)
@@ -277,9 +280,17 @@ fun MarkScene(title: String, detail: String, modifier: Modifier = Modifier, mark
     }
 }
 
-/** The job stopped: what went wrong, what it means, and the one thing to do about it. */
+/** The job stopped: what went wrong, what it means, and what to do about it. [other] is a way to leave it for now. */
 @Composable
-fun StopScene(title: String, text: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+fun StopScene(
+    title: String,
+    text: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    other: String? = null,
+    onOther: () -> Unit = {},
+) {
     val c = Tint.colors
     Column(modifier.fillMaxWidth()) {
         Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
@@ -291,6 +302,24 @@ fun StopScene(title: String, text: String, action: String, onAction: () -> Unit,
         }
         Spacer(Modifier.height(14.dp))
         Spacer(Modifier.weight(1f))
-        Button(action, onAction, Modifier.fillMaxWidth())
+        ActionPair {
+            Button(action, onAction)
+            if (other != null) Button(other, onOther, kind = ButtonKind.Secondary)
+        }
     }
+}
+
+/** One or two buttons across the full width: side by side, the first taking what is left, or stacked when their words don't fit. */
+@Composable
+private fun ActionPair(content: @Composable () -> Unit) = Layout(content, Modifier.fillMaxWidth()) { buttons, constraints ->
+    val gap = 8.dp.roundToPx()
+    val w = constraints.maxWidth
+    val wants = buttons.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+    val stacked = buttons.size > 1 && wants.sum() + gap > w
+    val placed = buttons.mapIndexed { i, b ->
+        val mine = when { stacked || buttons.size == 1 -> w; i == 0 -> w - gap - wants[1]; else -> wants[1] }
+        b.measure(Constraints.fixedWidth(mine))
+    }
+    val h = if (stacked) placed.sumOf { it.height } + gap else placed.maxOf { it.height }
+    layout(w, h) { placed.forEachIndexed { i, p -> if (i == 0) p.place(0, 0) else if (stacked) p.place(0, placed[0].height + gap) else p.placeRelative(w - p.width, 0) } }
 }

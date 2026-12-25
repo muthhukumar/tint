@@ -28,6 +28,7 @@ import dev.tint.DockWork
 import dev.tint.Icons
 import dev.tint.MarkScene
 import dev.tint.Stage
+import dev.tint.StopScene
 import dev.tint.Text
 import dev.tint.TintTheme
 import dev.tint.WorkState
@@ -89,6 +90,16 @@ class ShowTheWorkTest {
         rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithText("Latest v2").assertIsDisplayed()
         rule.onNodeWithContentDescription("Waiting for its latest release").assertDoesNotExist()
+    }
+
+    @Test fun stopButtonsStackWhenTheirWordsDoNotFit() {
+        var width by mutableStateOf(360.dp)
+        rule.setContent { TintTheme { Box(Modifier.width(width)) { StopScene("Stopped", "Because", "Change filter", {}, other = "Not now") } } }
+        fun top(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+        assertEquals("side by side", top("Change filter"), top("Not now"), 1f)
+        width = 220.dp
+        rule.waitForIdle()
+        assertTrue("stacked", top("Not now") > top("Change filter") + rule.density.run { 48.dp.toPx() })
     }
 
     @Test fun aStageKeepsItsSizeAndItsRestingButtonsCannotBePressed() {

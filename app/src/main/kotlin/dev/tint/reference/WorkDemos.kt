@@ -155,7 +155,7 @@ private fun UpdateDemo() {
             is Step.Download -> TransferScene(s.meter, 150f)
             is Step.Verify -> ChecksScene(s.checks, 150f)
             Step.Install -> MarkScene("Replacing 0.1.0-13 with 0.1.0-14", "Parcel installed Seal, so Android won’t ask") { Letter("S", 150f, 52.dp) }
-            Step.Stopped -> StopScene("Signed with a different key", "Android won’t install 0.1.0-14 over the 0.1.0-13 on this phone. 0.1.0-13 is untouched.", "Got it", { step = null })
+            Step.Stopped -> StopScene("Signed with a different key", "Android won’t install 0.1.0-14 over the 0.1.0-13 on this phone. 0.1.0-13 is untouched.", "Reinstall", { step = null }, other = "Not now", onOther = { step = null })
         }
     }
 }
