@@ -104,7 +104,7 @@ Round 5 (2026-12-24, tried on the phone; these replace the round-4 picks for the
 
 Grouping (2026-12-24): settings keep the one-card group with dividers. Every other list uses the **stack**: each row its own tile, 3dp apart, only the outer corners fully round, a header with a count that folds the section, and "Show n more" after five rows.
 
-Round 6 (2026-12-24, being tried on the phone): the user didn't like how the top bar looks once a page scrolls (a solid surface block with a straight edge that cuts the rows). Four styles, switched under Components → Round 6: **Solid** (the look until now, still the default), **Fade** (the bar keeps the page colour and fades out below its edge), **Float** (arrow, title and actions in a floating capsule like the dock), **Tuck** (Fade that slides away while scrolling down and returns on scroll up). No pick yet.
+Round 6 (picked 2026-12-25): top bar **Fade**. The user didn't like how the top bar looks once a page scrolls (a solid surface block with a straight edge that cuts the rows). Four styles, switched under Components → Round 6: **Solid** (the look until round 6), **Fade** (the bar keeps the page colour and fades out below its edge), **Float** (arrow, title and actions in a floating capsule like the dock), **Tuck** (Fade that slides away while scrolling down and returns on scroll up). Compared two at a time in TasteLab: Fade beat Float and Tuck, and Tuck beat Float. The sketch is `.tastelab/top-bar.html`.
 
 These are the defaults in the showcase (storage key tint4-picks). The round-3 page is kept as round4-tint-v3.html.
 

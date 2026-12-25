@@ -31,6 +31,4 @@ class TopBarTuckTest {
         t.onPostScroll(androidx.compose.ui.geometry.Offset(0f, -500f), androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput)
         assertEquals(1f, t.hidden, 1e-4f)
     }
-
-    @Test fun solidStaysTheDefaultUntilTheUserPicks() = assertEquals(TopBarStyle.Solid, TintConfig().topBar)
 }

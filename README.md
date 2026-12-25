@@ -4,11 +4,12 @@ A design system for Android (Compose), and a reference app that uses every part 
 
 - `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material), so it can move to its own repo later without changes.
 - `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
-- `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick. The showcase stops at round 4: round 5's picks are in `design/BRIEF.md` and `TintConfig`.
+- `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick. The showcase stops at round 4: later picks are in `design/BRIEF.md` and `TintConfig`.
+- `.tastelab/` holds Tint's colours, phone styles and sketches for comparing variants in the browser (the `pick-design` skill).
 
 ## The design in one paragraph
 
-Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the user's locked picks (rounds 3–5, listed in `design/BRIEF.md`). Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
+Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the user's locked picks (listed in `design/BRIEF.md`). Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
 
 ## Using the library
 

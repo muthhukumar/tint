@@ -130,8 +130,8 @@ fun Page(
 }
 
 /**
- * How the top bar looks once a page scrolls under it. Round 6 (24 December): the user didn't like
- * the solid bar, so it is being picked again.
+ * How the top bar looks once a page scrolls under it. Round 6: the user didn't like the solid bar
+ * and picked [Fade] (25 December), which is the default.
  * - [Solid]: the bar fills with the surface colour and ends in a straight edge (the look until round 6).
  * - [Fade]: the bar keeps the page colour and fades out below its edge, so rows dissolve under it instead of being cut.
  * - [Float]: the back arrow, title and actions gather into a floating capsule, like the dock; a short fade keeps the clock clear.

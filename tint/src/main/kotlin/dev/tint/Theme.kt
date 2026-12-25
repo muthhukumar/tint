@@ -56,8 +56,8 @@ data class TintConfig(
     val choice: ChoiceStyle = ChoiceStyle.Filled,
     val reorder: ReorderStyle = ReorderStyle.Ranked,
     val morphClose: MorphClose = MorphClose.Melt,
-    /** Round 6 (24 December), being picked: Solid is the look until now and stays the default until the user picks. */
-    val topBar: TopBarStyle = TopBarStyle.Solid,
+    /** Round 6, picked 25 December: Fade. */
+    val topBar: TopBarStyle = TopBarStyle.Fade,
 )
 
 /* ---------------- tokens ---------------- */

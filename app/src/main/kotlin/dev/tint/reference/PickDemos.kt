@@ -76,7 +76,7 @@ private val SPECS = listOf(
     PickSpec("Reorder list", ReorderStyle.entries, { it.reorder }, { copy(reorder = it) }),
 )
 
-/** Round 6 (24 December): the top bar once a page scrolls under it. Solid is the old look, kept to compare. */
+/** Round 6: the top bar once a page scrolls under it. Fade is picked; the others are kept to compare. */
 private val TOP_BAR = PickSpec("Top bar", TopBarStyle.entries, { it.topBar }, { copy(topBar = it) })
 
 /** The line to paste back: the round-6 pick, then every round-5 component, as chosen now. */
@@ -203,7 +203,7 @@ private fun PicksHeader(state: AppState) {
     val line = picksLine(state.config)
     Column(Modifier.padding(top = 8.dp)) {
         Heading("Round 6")
-        Text("New: how the top bar looks once a page scrolls. Solid is how it looked until now. Copy picks gives the line for what’s on.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
+        Text("How the top bar looks once a page scrolls. Fade is picked and is the default now. Copy picks gives the line for what’s on.", style = Tint.type.caption, color = c.ink2, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
         Column(Modifier.fillMaxWidth().surface(c.surface, c.line, Tint.shapes.group).padding(16.dp)) {
             Text(line, style = Tint.type.caption, color = c.ink)
             Button("Copy picks", {
