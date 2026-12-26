@@ -57,6 +57,9 @@ dependencies {
     api(libs.compose.animation)
     api(libs.activity.compose)
     api(libs.compose.ui.tooling.preview)
+    constraints {
+        api(libs.navigationevent) { because("before 1.2.0 a back swipe crashes the app when the sheet or menu it closes is already gone") }
+    }
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
 }
