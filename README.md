@@ -69,7 +69,7 @@ scripts/ui-test.sh                    # instrumented UI tests (app/src/androidTe
 scripts/run-app.sh                    # build and open in apksim
 scripts/run-app.sh release            # minified build: judge motion here, not in debug
 scripts/motion-frames.sh /tmp/open "tap 179 300" 0.3 0.8   # slow animations 10x, act, capture frames; --reset restores speed
-DEVICE="320x640@2" FONT=1.3 scripts/run-app.sh   # small screen, large text
+DEVICE="320x640@2" scripts/run-app.sh # small screen
 ```
 
 ### Tint as a package
