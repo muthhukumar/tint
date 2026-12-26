@@ -2,9 +2,9 @@
 
 A design system for Android (Compose), and a reference app that uses every part of it.
 
-- `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material), so it can move to its own repo later without changes.
+- `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material).
 - `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
-- `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick. The showcase stops at round 4: later picks are in `design/BRIEF.md` and `TintConfig`.
+- `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick.
 
 ## The design in one paragraph
 
@@ -85,10 +85,10 @@ The version is `tint` in `gradle/libs.versions.toml`. Pushing to `main` tests an
       dependencySubstitution { substitute(module("dev.tint:tint")).using(project(":tint")) }
   }
   // app/build.gradle.kts
-  implementation("dev.tint:tint:1.5.2")   // the `tint` version in gradle/libs.versions.toml
+  implementation("dev.tint:tint:1.5.3")   // the `tint` version in gradle/libs.versions.toml
   ```
 
-- **Use a release:** download `tint-<version>.aar` from [Releases](https://github.com/muthhukumar/tint/releases) and add it to your project's dependencies.
+- **Use a release:** download `tint-<version>.aar` from [Releases](https://github.com/muthhukumar/tint/releases) and add it as a file dependency, along with the Compose dependencies the library uses (see `tint/build.gradle.kts`).
 - **GitHub Packages:** `dev.tint:tint` is also published there, but reading it needs a token with `read:packages`.
 
 ## License
