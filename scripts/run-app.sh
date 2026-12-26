@@ -11,5 +11,5 @@ if [[ "$variant" == "release" ]]; then task="assembleRelease"; apk="app/build/ou
 ./gradlew ":app:$task" -PtintLocal --console=plain -q
 args=""
 [[ -n "${DEVICE:-}" ]] && args="--device $DEVICE"
-EMU_APKSIM_ARGS="$args" ~/kit/scripts/emu launch "$apk"
-~/kit/scripts/emu wait "Today" 20
+EMU_APKSIM_ARGS="$args" kit emu launch "$apk"
+kit emu wait "Today" 20
