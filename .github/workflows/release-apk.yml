@@ -1,17 +1,17 @@
 # release-apk.yml: build a signed release APK on every push to main and publish it as a GitHub
-# Release, which Parcel installs. Copy into <app-repo>/.github/workflows/ (see REPO_SETUP.md).
+# Release.
 #
 # Triggers:
 #   - push to main (code changes)     → Release "v<versionName>-<run>"
 #   - push a tag like v1.4.0          → Release "v1.4.0"
 #   - Actions tab → Run workflow      → Release from the chosen branch
-# Docs-only pushes (Markdown, design/) don't release, to save Actions minutes on private repos.
+# Docs-only pushes (Markdown, design/) don't release, to save Actions minutes.
 #
 # Tint, the library: the app builds against dev.tint:tint from GitHub Packages, at the version
 # `tint` in gradle/libs.versions.toml. The "tint" job runs first: if that version isn't published
 # yet it tests the library, publishes it and makes a GitHub Release "tint-v<version>" with the AAR.
-# That release is marked pre-release on purpose: Parcel skips pre-releases, so it never takes the
-# library for an app update. To release Tint, bump `tint` and push.
+# That release is marked pre-release on purpose: update tools skip pre-releases, so it is never
+# taken as an app update. To release Tint, bump `tint` and push.
 #
 # Secrets (Settings → Secrets and variables → Actions):
 #   RELEASE_KEYSTORE_BASE64   base64 of the app's release keystore file
@@ -110,7 +110,7 @@ jobs:
           cp tint/build/outputs/aar/tint-release.aar "$RUNNER_TEMP/tint-$V.aar"
           gh release create "tint-v$V" "$RUNNER_TEMP/tint-$V.aar" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "Tint $V" \
-            --notes "dev.tint:tint:$V on GitHub Packages (https://github.com/${GITHUB_REPOSITORY}/packages). Pre-release only so Parcel doesn't treat it as an app update."
+            --notes "dev.tint:tint:$V on GitHub Packages (https://github.com/${GITHUB_REPOSITORY}/packages). Pre-release only so update tools don't treat it as an app update."
 
   release:
     needs: tint
@@ -159,7 +159,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           if [[ -z "$KEYSTORE_B64" ]]; then
-            echo "::error::RELEASE_KEYSTORE_BASE64 is not set. Parcel can't install APKs signed with another key."
+            echo "::error::RELEASE_KEYSTORE_BASE64 is not set. Installed apps must be signed with the same key."
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"

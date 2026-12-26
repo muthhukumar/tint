@@ -32,7 +32,7 @@ Settings (segmented control, switches, slider, field) ·
 Components (buttons, chips, tabs, checkbox and radio, a field with validation, progress, badges, skeleton, toast, sheet).
 
 ## Phase 2 is unchanged
-A new Android Compose app built from scratch on the picked system, released through Parcel from a private repo.
+A new Android Compose app built from scratch on the picked system.
 
 ---
 
@@ -91,7 +91,7 @@ Inbox Grouped, Colour Soft, Shape Capsule, Type Mixed, dark mode.
 
 ## Component lab (round 4, v3)
 
-The user asked for the components their other apps share. A keyword scan of 32 apps (Android, web, Tauri, Swift; it skipped weave, weave-program and m3kit, which are design systems) found these, ordered by how many apps use them: text fields (28), switches (25), inline messages (24), dialogs and toasts (19), progress rings (19), permission asks (19), segments and tabs (17), charts (17), selects (17), calendars (16), plus search, sliders, time pickers, PIN pads, timers, flashcards, task rows, badges, empty states and update buttons. The showcase has a lab with 22 of them, each live with three variants. The picks go into the copyable line. The counts come from keyword matches, so treat them as rough.
+The user asked for the components their other apps share. A keyword scan of 32 apps (Android, web, Tauri, Swift) found these, ordered by how many apps use them: text fields (28), switches (25), inline messages (24), dialogs and toasts (19), progress rings (19), permission asks (19), segments and tabs (17), charts (17), selects (17), calendars (16), plus search, sliders, time pickers, PIN pads, timers, flashcards, task rows, badges, empty states and update buttons. The showcase has a lab with 22 of them, each live with three variants. The picks go into the copyable line. The counts come from keyword matches, so treat them as rough.
 
 ## Locked picks (2026-12-23, after round 3)
 
@@ -104,15 +104,15 @@ Round 5 (2026-12-24, tried on the phone; these replace the round-4 picks for the
 
 Grouping (2026-12-24): settings keep the one-card group with dividers. Every other list uses the **stack**: each row its own tile, 3dp apart, only the outer corners fully round, a header with a count that folds the section, and "Show n more" after five rows.
 
-Round 6 (picked 2026-12-25): top bar **Fade**. The user didn't like how the top bar looks once a page scrolls (a solid surface block with a straight edge that cuts the rows). Four styles, switched under Components → Round 6: **Solid** (the look until round 6), **Fade** (the bar keeps the page colour and fades out below its edge), **Float** (arrow, title and actions in a floating capsule like the dock), **Tuck** (Fade that slides away while scrolling down and returns on scroll up). Compared two at a time in TasteLab: Fade beat Float and Tuck, and Tuck beat Float. The sketch is `.tastelab/top-bar.html`.
+Round 6 (picked 2026-12-25): top bar **Fade**. The user didn't like how the top bar looks once a page scrolls (a solid surface block with a straight edge that cuts the rows). Four styles, switched under Components → Round 6: **Solid** (the look until round 6), **Fade** (the bar keeps the page colour and fades out below its edge), **Float** (arrow, title and actions in a floating capsule like the dock), **Tuck** (Fade that slides away while scrolling down and returns on scroll up). Compared two at a time in TasteLab: Fade beat Float and Tuck, and Tuck beat Float.
 
-Round 7, "show the work" (picked 2026-12-25). The user liked that the omp harness shows every step it takes, in a form that fits the step, where others hide it behind a spinner, and wanted that in this design language. Three moments, three versions each, compared in TasteLab on Parcel's screens:
+Round 7, "show the work" (picked 2026-12-25). The user liked that a coding-agent harness shows every step it takes, in a form that fits the step, where others hide it behind a spinner, and wanted that in this design language. Three moments, three versions each, compared in TasteLab:
 
 - A job with steps: **Scenes** (the card becomes a stage of the same size, and each step is its own picture). Beat **Trail** (every step stays as a line and folds to its result) and **Ticker** (the button itself says the step).
 - Looking something up: **Blanks** (the finished layout at once, each gap saying what it waits for). Beat **Answers** (questions answered one by one) and **Sentence** (a paragraph that writes itself).
 - Work you walked away from: **Line-up** (the jobs' marks queue in the dock and fill up). Beat **Speak** (the tab widens to say each step) and **Perch** (a line of words over the dock).
 
-Pictures of the work won each time; the options built on a line of text won nothing. In Tint these are `Stage` with its scenes (`Scenes.kt`), `Blank` (`Loading.kt`) and `Dock(work = ...)` (`DockLine.kt`). They have no `TintConfig` switch: only the pick was built. Frost stays for content when nothing more is known, and `LoadingBar` for a wait that really can't be described. Beyond the sketch: on phones too narrow for every mark, waiting jobs become a "+n" mark, and a 320dp phone shows the running one only. The sketches are `.tastelab/job.html`, `lookup.html` and `dock.html`.
+Pictures of the work won each time; the options built on a line of text won nothing. In Tint these are `Stage` with its scenes (`Scenes.kt`), `Blank` (`Loading.kt`) and `Dock(work = ...)` (`DockLine.kt`). They have no `TintConfig` switch: only the pick was built. Frost stays for content when nothing more is known, and `LoadingBar` for a wait that really can't be described. Beyond the sketch: on phones too narrow for every mark, waiting jobs become a "+n" mark, and a 320dp phone shows the running one only.
 
 These are the defaults in the showcase (storage key tint4-picks). The round-3 page is kept as round4-tint-v3.html.
 

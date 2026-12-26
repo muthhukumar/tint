@@ -5,7 +5,6 @@ A design system for Android (Compose), and a reference app that uses every part 
 - `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material), so it can move to its own repo later without changes.
 - `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
 - `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick. The showcase stops at round 4: later picks are in `design/BRIEF.md` and `TintConfig`.
-- `.tastelab/` holds Tint's colours, phone styles and sketches for comparing variants in the browser (the `pick-design` skill).
 
 ## The design in one paragraph
 
@@ -60,10 +59,10 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 
 ## Build, test, run
 
-Needs JDK 17 and the Android SDK with platform 37.1 (the Compose BOM requires it).
+Needs JDK 17 or newer and the Android SDK with platform 37.1 (the Compose BOM requires it).
 
 ```bash
-./gradlew :app:assembleDebug -PtintLocal   # debug APK, built against the tint/ sources
+./gradlew :app:assembleDebug          # debug APK, built against the tint/ sources
 ./gradlew :tint:testDebugUnitTest     # colour, motion, menu placement and section tests
 scripts/ui-test.sh                    # instrumented UI tests (app/src/androidTest) in apksim
 scripts/run-app.sh                    # build and open in apksim
@@ -72,24 +71,26 @@ scripts/motion-frames.sh /tmp/open "tap 179 300" 0.3 0.8   # slow animations 10x
 DEVICE="320x640@2" scripts/run-app.sh # small screen
 ```
 
-### Tint as a package
+The scripts in `scripts/` use the author's local `apksim` / `kit emu` tooling and are optional; building the library and reference app needs only the Android SDK.
 
-Tint is published as `dev.tint:tint` to GitHub Packages (private). The app depends on the published version, `tint` in `gradle/libs.versions.toml`, the way any other app does; `-PtintLocal` switches it to the `tint/` sources (the scripts above pass it).
+### Using it from source or a release
 
-- **Release Tint:** bump `tint` in `gradle/libs.versions.toml` and push to main. CI tests and publishes that version, makes the release `tint-v<version>` with the AAR, then builds the APK against it. A version can be published only once.
-- **Use it in another app:** add the repository and the dependency. Parcel's `settings.gradle.kts` is a complete, tested example (token from `TINT_PACKAGES_TOKEN`, `gpr.key` or `gh`, and `-PtintLocal`); the `tint` agent skill walks through it.
+The version is `tint` in `gradle/libs.versions.toml`. Pushing to `main` tests and publishes `dev.tint:tint` to GitHub Packages and attaches `tint-<version>.aar` to a GitHub Release `tint-v<version>` (a pre-release, so update apps don't offer it as an app update).
+
+- **Fork or clone this repo:** `app/` already builds against the `tint/` sources. To use the library in another project, include this repo as a composite build:
 
   ```kotlin
-  // settings.gradle.kts, in dependencyResolutionManagement.repositories
-  maven("https://maven.pkg.github.com/muthhukumar/tint") {
-      content { includeGroup("dev.tint") }
-      credentials { username = "muthhukumar"; password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").get() }
+  // settings.gradle.kts
+  includeBuild("../tint") {
+      dependencySubstitution { substitute(module("dev.tint:tint")).using(project(":tint")) }
   }
   // app/build.gradle.kts
-  implementation("dev.tint:tint:1.2.0")   // the `tint` version in gradle/libs.versions.toml
+  implementation("dev.tint:tint:1.5.2")   // the `tint` version in gradle/libs.versions.toml
   ```
 
-  Reading the package needs a token with `read:packages`: locally `gh auth refresh -h github.com -s read:packages` (this repo's settings read `gh auth token`); in another repo's CI, a classic token with `read:packages` saved as a secret.
-- Library releases are marked pre-release so Parcel doesn't offer them as app updates.
+- **Use a release:** download `tint-<version>.aar` from [Releases](https://github.com/muthhukumar/tint/releases) and add it to your project's dependencies.
+- **GitHub Packages:** `dev.tint:tint` is also published there, but reading it needs a token with `read:packages`.
 
-Fonts (Funnel Display, Funnel Sans, Inter) are bundled under the SIL Open Font License; see `licenses/OFL-fonts.txt`.
+## License
+
+MIT. See [LICENSE](LICENSE). Fonts (Funnel Display, Funnel Sans, Inter) are bundled under the SIL Open Font License; see `licenses/OFL-fonts.txt`.

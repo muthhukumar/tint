@@ -36,6 +36,23 @@ publishing {
                 name.set("Tint")
                 description.set("A mobile design system for Compose: tokens, theme and components, with no Material.")
                 url.set("https://github.com/muthhukumar/tint")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("muthhukumar")
+                        name.set("Muthukumar")
+                    }
+                }
+                scm {
+                    connection.set("scm:git:https://github.com/muthhukumar/tint.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/muthhukumar/tint.git")
+                    url.set("https://github.com/muthhukumar/tint")
+                }
             }
         }
     }
