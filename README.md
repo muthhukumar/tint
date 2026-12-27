@@ -2,6 +2,23 @@
 
 A design system for Android (Compose), and a reference app that uses every part of it.
 
+<table>
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="design/screenshots/home.webp"><source media="(prefers-color-scheme: light)" srcset="design/screenshots/home-light.webp"><img src="design/screenshots/home.webp" width="220" alt="Today screen with search bar, featured trip card, stacked list of items, and floating dock"></picture></td>
+    <td align="center"><img src="design/screenshots/object.webp" width="220" alt="Trip to Lisbon item page with tinted header card, checklist, new task field, and settings"></td>
+    <td align="center"><img src="design/screenshots/inbox.webp" width="220" alt="Inbox screen with All, Unread, and Mentions filter chips and stacked message rows grouped by day"></td>
+    <td align="center"><img src="design/screenshots/insights.webp" width="220" alt="Insights screen with Week and Month switch, distance line chart, stat tiles, and budget gauge"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">Today: search, featured cards, each item in its own colour, and the floating dock. Dark or light.</td>
+    <td align="center" valign="top">Item page: header and ticks take that item’s colour, with a task list, add field, and pin switch.</td>
+    <td align="center" valign="top">Inbox: filter by unread or mentions, group by day or sender, swipe left to archive.</td>
+    <td align="center" valign="top">Insights: week or month line chart, stat tiles with trend lines, and a budget gauge.</td>
+  </tr>
+</table>
+
+<p><sub>Screenshots are from the Android emulator and show made-up data.</sub></p>
+
 - `tint/` is the library: tokens, theme and components. It depends on Compose foundation only (no Material).
 - `app/` is the reference app, `dev.tint.reference`. It covers the main patterns an app needs: home with a featured row, grouped lists, an object page, inbox with swipe to archive, settings, privacy with a PIN lock, a calendar agenda, charts, chat, create and pay sheets, and a gallery of all 22 components.
 - `design/` holds the HTML showcase where the design was chosen (`design/showcase/index.html`, plain HTML; `scripts/shoot-showcase.sh` and `scripts/shoot-lab.sh` screenshot it), and `design/BRIEF.md` lists every pick.
@@ -9,6 +26,38 @@ A design system for Android (Compose), and a reference app that uses every part 
 ## The design in one paragraph
 
 Neutral surfaces, with colour coming from each object's own hue: one number generates its whole palette in OKLCH, so every hue has the same lightness. Capsule buttons, 28dp cards, roomy spacing, thin line icons, Funnel Display titles over Inter text, and snappy springs (stiffness 700, damping 0.82). Defaults are the user's locked picks (listed in `design/BRIEF.md`). Every pick can be changed live in the app under You → Appearance, and the app remembers the choice.
+
+## Screens
+
+### Appearance and colour
+
+<table>
+  <tr>
+    <td align="center"><img src="design/screenshots/you.webp" width="220" alt="You screen in dark Graphite mode with Ink accent and live appearance controls"></td>
+    <td align="center"><img src="design/screenshots/colour-red.webp" width="220" alt="You screen in light mode with Colour accent set to red on the hue slider"></td>
+    <td align="center"><img src="design/screenshots/colour-green.webp" width="220" alt="You screen in light mode with Colour accent set to green on the hue slider"></td>
+    <td align="center"><img src="design/screenshots/colour-blue.webp" width="220" alt="You screen in light mode with Colour accent set to blue on the hue slider"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">You (default): dark Graphite surfaces, neutral Ink accent, and live settings that save your choices.</td>
+    <td align="center" valign="top">Light mode, Colour accent (red): drag one hue slider to retint the avatar, switches, and dock.</td>
+    <td align="center" valign="top">Same slider set to green: OKLCH keeps the lightness even across hues.</td>
+    <td align="center" valign="top">Same slider set to blue: one number generates the whole palette.</td>
+  </tr>
+</table>
+
+### Components and progress
+
+<table>
+  <tr>
+    <td align="center"><img src="design/screenshots/work.webp" width="240" alt="Components page showing a transfer speed chart, a lookup card with blanks, and a dock line-up"></td>
+    <td align="center"><img src="design/screenshots/components.webp" width="240" alt="Components page scrolled under the Fade top bar with top bar, card close, and skeleton pickers"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">Show the work: a download step draws speed bars, lookups keep a labelled gap until each field arrives, and running jobs sit in the dock.</td>
+    <td align="center" valign="top">Component gallery: switch top bar styles (Fade shown), card close motion, and loading skeletons live.</td>
+  </tr>
+</table>
 
 ## Using the library
 
