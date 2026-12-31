@@ -84,7 +84,7 @@ jobs:
         if: steps.v.outputs.published == 'false' || steps.v.outputs.released == 'false'
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v5
         if: steps.v.outputs.published == 'false' || steps.v.outputs.released == 'false'
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v5
 

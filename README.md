@@ -108,7 +108,7 @@ Motion has two springs: `Tint.motion.page()` moves whole surfaces (pages, sheets
 
 ## Build, test, run
 
-Needs JDK 17 or newer and the Android SDK with platform 37.1 (the Compose BOM requires it).
+Needs JDK 25 and the Android SDK with platform 37.1 (the Compose BOM requires it).
 
 ```bash
 ./gradlew :app:assembleDebug          # debug APK, built against the tint/ sources
