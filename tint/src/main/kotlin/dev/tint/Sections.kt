@@ -57,8 +57,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
-/* ---------------- sections: lists are stacks; the one-card Group is for settings ---------------- */
-
 /** Which sections are folded and which show all their rows. Survives rotation and process death. */
 @Stable
 class SectionState internal constructor(folded: List<String>, all: List<String>) {
@@ -218,8 +216,6 @@ fun StackColumn(count: Int, modifier: Modifier = Modifier, inset: Dp = 16.dp, fo
         if (footer != null) Box(Modifier.fillMaxWidth().clip(stackShape(count == 0, true)).background(Tint.colors.surface).padding(horizontal = inset)) { footer() }
     }
 }
-
-/* ---------------- pinned header: a small capsule under the top bar while a stack's rows pass beneath it ---------------- */
 
 internal data class SectionHead(val title: String, val count: Int)
 

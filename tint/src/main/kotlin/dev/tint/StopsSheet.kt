@@ -47,8 +47,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/* ---------------- bottom sheet with stops: Peek, Half and Full (picked 24 December) ---------------- */
-
 enum class SheetStop { Peek, Half, Full }
 
 /** Where a [StopsSheet] is resting. Survives rotation. */

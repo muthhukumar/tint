@@ -71,8 +71,6 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.lerp
 import kotlin.math.roundToInt
 
-/* ---------------- page scaffold: large title that collapses into the top bar ---------------- */
-
 /** Height of the top bar under the status bar. */
 private val BarHeight = 56.dp
 
@@ -298,8 +296,6 @@ internal fun tuckScrolled(offset: Float, dy: Float, max: Float): Float = (offset
 /** Where the Tuck bar settles when scrolling stops: whichever end is nearer. */
 internal fun tuckSettled(offset: Float, max: Float): Float = if (offset < -max / 2f) -max else 0f
 
-/* ---------------- groups and rows ---------------- */
-
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) =
     Text(text, style = Tint.type.label.copy(fontSize = Tint.type.caption.fontSize), color = Tint.colors.ink2, modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 8.dp))
@@ -357,8 +353,7 @@ fun ListRow(
 @Composable
 fun Chevron() = Icon(Icons.Chevron, tint = Tint.colors.ink3, size = 16.dp)
 
-/* ---------------- object card (quiet: the icon sits in a soft chip of the object's colour; never a side strip) ---------------- */
-
+/** A quiet object card: its icon sits in a soft chip of the object's colour, never a coloured side strip. */
 @Composable
 fun ObjectCard(
     hue: Float,
@@ -401,8 +396,6 @@ fun HueBar(progress: Float, hue: Float, modifier: Modifier = Modifier, height: D
         Box(Modifier.fillMaxWidth(w).fillMaxHeight().clip(CircleShape).background(p.accent))
     }
 }
-
-/* ---------------- dock (approved: floating, sliding pill, separate plus) ---------------- */
 
 data class DockItem(val icon: TintIcon, val label: String)
 

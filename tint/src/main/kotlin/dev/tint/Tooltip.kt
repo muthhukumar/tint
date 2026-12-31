@@ -43,8 +43,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 
-/* ---------------- tooltip: a card with a title, a line of help and Got it (picked 24 December) ---------------- */
-
 /** Centres the tip on the anchor, below it or above when there isn't room, inside the window. */
 internal fun placeTooltip(a: IntRect, window: IntSize, tip: IntSize, gap: Int, margin: Int, top: Int, bottom: Int): MenuPlacement {
     val x = ((a.left + a.right) / 2 - tip.width / 2).coerceIn(margin, (window.width - tip.width - margin).coerceAtLeast(margin))

@@ -41,8 +41,6 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
-/* ---------------- date picker: the whole month, with arrows to change it (picked 24 December) ---------------- */
-
 /**
  * The days to draw for [month], Monday first: nulls for the blank places before the 1st, then
  * every day of the month.

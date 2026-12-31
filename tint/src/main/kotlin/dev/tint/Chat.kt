@@ -15,8 +15,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/* ---------------- chat: flat messages (picked 24 December) ---------------- */
-
 /**
  * One chat message in the Flat style: theirs is plain text, with the sender's name over the first
  * of a run ([sender], shown when [showSender]: turn it off in a one-to-one chat, where TalkBack still

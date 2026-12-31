@@ -81,8 +81,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
 
-/* ---------------- notices (heads-up) ---------------- */
-
 data class Notice(
     val id: Long,
     val title: String,
@@ -217,8 +215,6 @@ fun BoxScope.NoticeHost(state: NoticeState) {
     }
 }
 
-/* ---------------- scrim ---------------- */
-
 @Composable
 fun Scrim(visible: Boolean, onClick: () -> Unit) {
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
@@ -230,8 +226,6 @@ fun Scrim(visible: Boolean, onClick: () -> Unit) {
         )
     }
 }
-
-/* ---------------- full-screen sheet ---------------- */
 
 @Composable
 fun FullScreenSheet(
@@ -275,8 +269,6 @@ fun FullScreenSheet(
     }
 }
 
-/* ---------------- bottom dialog ---------------- */
-
 @Composable
 fun BottomDialog(
     visible: Boolean,
@@ -319,8 +311,6 @@ fun BottomDialog(
         }
     }
 }
-
-/* ---------------- action sheet (hold menu) ---------------- */
 
 data class SheetAction(val label: String, val icon: TintIcon, val danger: Boolean = false, val onClick: () -> Unit)
 
@@ -395,8 +385,6 @@ fun ActionSheet(
         }
     }
 }
-
-/* ---------------- pull to refresh ---------------- */
 
 /**
  * Wraps a scrolling list. Pull down past [threshold] and let go to call [onRefresh].

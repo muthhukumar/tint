@@ -87,8 +87,6 @@ import dev.tint.Tint
 import dev.tint.surface
 import kotlinx.coroutines.launch
 
-/* ---------------- one thing ---------------- */
-
 @Composable
 fun ThingPage(state: AppState, id: Int) {
     val c = Tint.colors
@@ -152,8 +150,6 @@ fun ThingPage(state: AppState, id: Int) {
     }
 }
 
-/* ---------------- privacy ---------------- */
-
 @Composable
 fun PrivacyPage(state: AppState) {
     var lock by rememberSaveable { mutableStateOf(false) }
@@ -193,8 +189,6 @@ fun PrivacyPage(state: AppState) {
         }
     }
 }
-
-/* ---------------- calendar (agenda) ---------------- */
 
 private val week = listOf(
     AgendaDay("Mon", 21, listOf(AgendaEvent("9:00", "Standup", "Video call", 200f, 15), AgendaEvent("18:30", "Easy 5K", "River path", 150f, 35))),
@@ -287,8 +281,6 @@ fun CalendarPage(state: AppState) {
     }
 }
 
-/* ---------------- insights ---------------- */
-
 @Composable
 fun InsightsPage(state: AppState) {
     var range by rememberSaveable { mutableIntStateOf(0) }
@@ -352,8 +344,6 @@ fun InsightsPage(state: AppState) {
     }
 }
 
-/* ---------------- chat ---------------- */
-
 private data class Bubble(val mine: Boolean, val text: String)
 
 @Composable
@@ -404,7 +394,6 @@ fun ChatPage(state: AppState) {
             item(key = "day") { Text("Today", style = Tint.type.label, color = c.ink3, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), align = androidx.compose.ui.text.style.TextAlign.Center) }
             bubbles.forEachIndexed { i, b ->
                 item(key = "b$i") {
-                    // Flat chat (picked 24 December): theirs is plain text, yours a soft grey bubble.
                     // One to one, so the name is only read by TalkBack, not shown.
                     Box {
                         val anchor = rememberMenuAnchor()

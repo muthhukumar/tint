@@ -55,8 +55,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 
-/* ---------------- popup menu: opens from the thing you tapped, not from the bottom ---------------- */
-
 /**
  * Where a menu opens from. Put [modifier] on the button, row or card that opens the menu and
  * pass [bounds] to [PopupMenu] (useful when the menu lives elsewhere, such as an app-wide layer).

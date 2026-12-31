@@ -35,8 +35,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 
-/* ---------------- rich text: code and quotes are outlined, not filled (picked 24 December) ---------------- */
-
 /** The span style for `inline code` inside a sentence (use with buildAnnotatedString). */
 @Composable
 fun codeSpan(): SpanStyle = SpanStyle(fontFamily = FontFamily.Monospace, fontSize = Tint.type.caption.fontSize, background = Color.Transparent, color = Tint.colors.ink)

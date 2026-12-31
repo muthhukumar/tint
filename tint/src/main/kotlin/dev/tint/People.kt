@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
-/* ---------------- people: avatar group (Stack) and activity feed (Compact), picked 24 December ---------------- */
-
 /** Someone shown in an avatar group. [online] adds a small green dot. */
 data class Person(val name: String, val hue: Float, val online: Boolean = false) {
     val initials: String get() = name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }

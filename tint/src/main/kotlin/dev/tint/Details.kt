@@ -18,8 +18,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/* ---------------- details list: a dotted line joins each label to its value (picked 24 December) ---------------- */
-
 /**
  * Facts about one thing, like a receipt: label on the left, value on the right, joined by a dotted
  * line (picked: Dotted). Each row reads as "label, value" in TalkBack.

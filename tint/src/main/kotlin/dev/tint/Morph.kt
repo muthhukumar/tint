@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
-/* ---------------- card-to-page morph: a page grows out of the card you tapped and shrinks back into it ---------------- */
-
 /** Where a morphable thing is on screen, in window pixels, and how round its corners are. */
 data class MorphOrigin(val bounds: Rect, val radius: Dp)
 

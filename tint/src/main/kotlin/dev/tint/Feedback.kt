@@ -74,8 +74,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* ---------------- inline message (tinted) ---------------- */
-
 enum class MessageKind(val hue: Float, val icon: TintIcon) { Info(250f, Icons.Info), Success(150f, Icons.Check), Warning(75f, Icons.Warn), Error(25f, Icons.Warn) }
 
 /**
@@ -167,8 +165,6 @@ fun InlineMessage(
     }
 }
 
-/* ---------------- empty state (illustrated) ---------------- */
-
 @Composable
 fun EmptyState(
     title: String,
@@ -184,7 +180,6 @@ fun EmptyState(
     val p = Tint.colors.hue(hue)
     Column(modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(150.dp, 112.dp), contentAlignment = Alignment.Center) {
-            // three stacked tinted cards make the illustration
             Box(Modifier.graphicsLayer { rotationZ = -10f; translationX = -46f }.size(78.dp, 92.dp).clip(RoundedCornerShape(20.dp)).background(p.surface))
             Box(Modifier.graphicsLayer { rotationZ = 9f; translationX = 46f }.size(78.dp, 92.dp).clip(RoundedCornerShape(20.dp)).background(p.surface))
             Box(Modifier.size(84.dp, 100.dp).clip(RoundedCornerShape(22.dp)).background(p.surface2), contentAlignment = Alignment.Center) {
@@ -196,8 +191,6 @@ fun EmptyState(
         if (action != null) Button(action, onAction, Modifier.padding(top = 18.dp), small = true, icon = actionIcon)
     }
 }
-
-/* ---------------- permission ask ---------------- */
 
 /**
  * How the app asks before the system permission prompt (round 5, 24 December):
@@ -309,8 +302,6 @@ fun PermissionCard(
     }
 }
 
-/* ---------------- badges (soft) ---------------- */
-
 @Composable
 fun Badge(text: String, hue: Float, modifier: Modifier = Modifier) {
     val p = Tint.colors.hue(hue)
@@ -334,8 +325,7 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/* ---------------- progress ring (gauge: open at the bottom) ---------------- */
-
+/** Progress ring, open at the bottom like a speedometer. */
 @Composable
 fun Gauge(
     progress: Float,
@@ -367,8 +357,6 @@ fun Gauge(
     }
 }
 
-/* ---------------- progress bar (steps) ---------------- */
-
 @Composable
 fun StepsBar(steps: Int, done: Float, hue: Float, modifier: Modifier = Modifier, title: String? = null, detail: String? = null) {
     val c = Tint.colors
@@ -388,8 +376,6 @@ fun StepsBar(steps: Int, done: Float, hue: Float, modifier: Modifier = Modifier,
         }
     }
 }
-
-/* ---------------- update button (fills while downloading) ---------------- */
 
 enum class DownloadState { Idle, Running, Done }
 
@@ -418,8 +404,6 @@ fun DownloadButton(state: DownloadState, progress: Float, onClick: () -> Unit, m
         }
     }
 }
-
-/* ---------------- task row (circle check) ---------------- */
 
 @Composable
 fun TaskRow(
@@ -459,8 +443,6 @@ fun TaskRow(
     }
 }
 
-/* ---------------- checkbox ---------------- */
-
 @Composable
 fun Checkbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val c = Tint.colors
@@ -478,8 +460,6 @@ fun Checkbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mod
         contentAlignment = Alignment.Center,
     ) { Icon(Icons.Check, tint = c.onAccent, size = 16.dp, modifier = Modifier.graphicsLayer { scaleX = s; scaleY = s }) }
 }
-
-/* ---------------- timer (ring) ---------------- */
 
 @Composable
 fun TimerRing(remainingSec: Int, totalSec: Int, running: Boolean, onToggle: () -> Unit, onReset: () -> Unit, hue: Float, modifier: Modifier = Modifier) {
@@ -505,8 +485,6 @@ fun TimerRing(remainingSec: Int, totalSec: Int, running: Boolean, onToggle: () -
         }
     }
 }
-
-/* ---------------- flashcard (reveal) ---------------- */
 
 @Composable
 fun Flashcard(question: String, answer: String, revealed: Boolean, onReveal: () -> Unit, hue: Float, modifier: Modifier = Modifier, onGrade: ((Boolean) -> Unit)? = null) {

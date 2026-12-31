@@ -39,8 +39,6 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 
-/* ---------------- choices: checkbox and radio rows, and a number rating ---------------- */
-
 /**
  * How a chosen option shows (round 5, 24 December; the tick alone was not clear enough):
  * - [Tinted]: the chosen row fills with your colour, its label turns bold and a tick draws in at the end.

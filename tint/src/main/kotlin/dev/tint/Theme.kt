@@ -22,8 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-/* ---------------- configuration: every choice from the showcase is a value here ---------------- */
-
 enum class DarkStyle { Graphite, Black, Tinted }
 enum class Accent { Ink, Colour, Tonal }
 enum class Density { Compact, Comfortable, Roomy }
@@ -46,9 +44,7 @@ data class TintConfig(
     val icons: IconWeight = IconWeight.Thin,
     val strength: ColourStrength = ColourStrength.Soft,
     val type: TypeStyle = TypeStyle.Mixed,
-    /** Picked 24 December: Soft. */
     val buttons: ButtonStyle = ButtonStyle.Soft,
-    // Round 5, picked 24 December on the phone (card close Melt, chosen after the back-arrow fix).
     val skeleton: SkeletonStyle = SkeletonStyle.Frost,
     val search: SearchStyle = SearchStyle.Lifted,
     val message: MessageStyle = MessageStyle.Wash,
@@ -56,11 +52,8 @@ data class TintConfig(
     val choice: ChoiceStyle = ChoiceStyle.Filled,
     val reorder: ReorderStyle = ReorderStyle.Ranked,
     val morphClose: MorphClose = MorphClose.Melt,
-    /** Round 6, picked 25 December: Fade. */
     val topBar: TopBarStyle = TopBarStyle.Fade,
 )
-
-/* ---------------- tokens ---------------- */
 
 @Immutable
 data class TintShapes(

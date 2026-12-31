@@ -51,8 +51,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-/* ---------------- line chart: draws in, scrub to read a value ---------------- */
-
 @Composable
 fun LineChart(
     values: List<Float>,
@@ -91,7 +89,6 @@ fun LineChart(
             val w = size.width
             val h = size.height
             fun pt(i: Int) = Offset(w * i / values.lastIndex, h - (values[i] - min) / (max - min) * h)
-            // grid
             for (g in 1..3) {
                 val y = h * g / 4f
                 drawLine(c.line, Offset(0f, y), Offset(w, y), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)))
@@ -120,8 +117,6 @@ fun LineChart(
     }
 }
 
-/* ---------------- stat tile (with change) ---------------- */
-
 @Composable
 fun StatTile(label: String, value: String, change: Float, modifier: Modifier = Modifier, goodWhenUp: Boolean = true, spark: List<Float> = emptyList()) {
     val c = Tint.colors
@@ -147,8 +142,6 @@ fun StatTile(label: String, value: String, change: Float, modifier: Modifier = M
         }
     }
 }
-
-/* ---------------- calendar (agenda) ---------------- */
 
 data class AgendaEvent(val time: String, val title: String, val place: String, val hue: Float, val minutes: Int = 30)
 data class AgendaDay(val weekday: String, val date: Int, val events: List<AgendaEvent>)

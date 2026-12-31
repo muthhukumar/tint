@@ -69,8 +69,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 
-/* ---------------- selection mode (floating actions, picked 24 December) and the reorder list (handle) ---------------- */
-
 /** Which items are selected, by key. Selection mode is on while anything is selected or [active] was set. */
 @Stable
 class Selection<K> internal constructor() {

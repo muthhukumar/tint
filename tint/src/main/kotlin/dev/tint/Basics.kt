@@ -54,8 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* ---------------- text ---------------- */
-
 @Composable
 fun Text(
     text: String,
@@ -97,8 +95,6 @@ fun Text(
 fun ProvideContentColor(color: Color, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalContentColor provides color, content = content)
 
-/* ---------------- press feedback ---------------- */
-
 /**
  * Tint's press feedback: the element springs down to [scale] while pressed. No ripple.
  * Long press gives a haptic tick.
@@ -127,8 +123,6 @@ fun Modifier.pressable(
             onClick = onClick,
         )
 }
-
-/* ---------------- buttons ---------------- */
 
 enum class ButtonKind { Primary, Secondary, Quiet, Danger }
 
@@ -236,8 +230,6 @@ fun IconButton(
     ) { Icon(icon, tint = tint, size = 22.dp) }
 }
 
-/* ---------------- switch (pill) ---------------- */
-
 @Composable
 fun Switch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, label: String? = null) {
     val c = Tint.colors
@@ -267,8 +259,6 @@ fun Switch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modif
         Box(Modifier.offset(x = x - stretch * travel, y = 3.dp).size(22.dp + stretch, 22.dp).clip(CircleShape).background(knob))
     }
 }
-
-/* ---------------- segmented control (sliding pill) ---------------- */
 
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -312,8 +302,6 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
     }
 }
 
-/* ---------------- chips (solid) ---------------- */
-
 @Composable
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, icon: TintIcon? = null) {
     val c = Tint.colors
@@ -340,8 +328,6 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifi
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = content)
-
-/* ---------------- small pieces ---------------- */
 
 /** A tinted square with the object's icon: the main way colour shows on quiet surfaces. */
 @Composable

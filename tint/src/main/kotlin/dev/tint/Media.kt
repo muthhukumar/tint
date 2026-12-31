@@ -31,8 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* ---------------- media: card with text on the picture, and file tiles (picked 24 December) ---------------- */
-
 /**
  * A drawn stand-in picture (hills under a sun) in the colour of [hue], for demos and for things
  * that have no photo yet. Not announced by TalkBack.

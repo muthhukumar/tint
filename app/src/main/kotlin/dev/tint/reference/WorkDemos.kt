@@ -52,8 +52,7 @@ import dev.tint.bleed
 import kotlinx.coroutines.delay
 import kotlin.math.sin
 
-/* Round 7 (25 December), "show the work": Scenes, Blanks and Line-up. The work here is pretend, and slower than real. */
-
+/** The demos of work: pretend jobs, deliberately slower than real so each state can be seen. */
 fun LazyListScope.showTheWork(state: AppState) {
     item(key = "w-head") {
         Column {
@@ -80,8 +79,6 @@ fun LazyListScope.showTheWork(state: AppState) {
         }
     }
 }
-
-/* ---------------- a job with steps ---------------- */
 
 private sealed interface Step {
     data class Download(val meter: TransferMeter) : Step
@@ -168,8 +165,6 @@ private fun Letter(letter: String, hue: Float, size: Dp) {
     }
 }
 
-/* ---------------- looking something up ---------------- */
-
 private class Release(val tag: String, val apk: String?)
 
 @Composable
@@ -212,8 +207,6 @@ private fun LookupDemo() {
         }
     }
 }
-
-/* ---------------- work in the dock ---------------- */
 
 /** Three pretend updates, one after another as Parcel runs them. Ends with only the failed one left in [show]. */
 internal suspend fun playWork(fails: Boolean, show: (List<DockWork>) -> Unit) {

@@ -27,8 +27,6 @@ import dev.tint.TintConfig
 import dev.tint.TintIcon
 import dev.tint.TypeStyle
 
-/* ---------------- sample content ---------------- */
-
 data class Task(val title: String, val done: Boolean = false)
 
 data class Thing(
@@ -76,8 +74,6 @@ object Sample {
     val hues = listOf(35f, 85f, 150f, 200f, 265f, 320f)
 }
 
-/* ---------------- navigation ---------------- */
-
 sealed interface Route {
     data object Tabs : Route
     data class ThingPage(val id: Int) : Route
@@ -87,8 +83,6 @@ sealed interface Route {
     data object Chat : Route
     data object Components : Route
 }
-
-/* ---------------- app state ---------------- */
 
 @Stable
 class AppState(private val prefs: android.content.SharedPreferences) {
@@ -109,7 +103,6 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var menuAnchor by mutableStateOf<androidx.compose.ui.unit.IntRect?>(null)
     fun openMenu(id: Int, anchor: androidx.compose.ui.unit.IntRect?) { menuAnchor = anchor; menuFor = id }
 
-    /* --- profile and inbox preferences (saved) --- */
     var profileName by mutableStateOf(prefs.getString("profileName", null) ?: "Sam Rivera")
         private set
     fun rename(name: String) { val n = name.trim().ifEmpty { "Sam Rivera" }; profileName = n; prefs.edit().putString("profileName", n).apply() }
@@ -128,7 +121,6 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var signOutOpen by mutableStateOf(false)
     var lockOpen by mutableStateOf(false)
 
-    /* --- page stack (Tint's PageStack, shown by StackHost) --- */
     val pages = dev.tint.PageStack<Route>(Route.Tabs)
     val stack get() = pages.entries
     /** Cards and rows that pages grow out of. */
@@ -136,14 +128,12 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     fun push(route: Route, origin: String? = null) = pages.push(route, origin)
     fun pop() = pages.pop()
 
-    /* --- pretend updates for the dock's line-up; they go on while you move around the app --- */
     var work by mutableStateOf(emptyList<dev.tint.DockWork>())
     /** Counts starts, so starting again restarts it: null until the first one. */
     var workRun by mutableStateOf<Pair<Int, Boolean>?>(null)
         private set
     fun startWork(fails: Boolean) { workRun = ((workRun?.first ?: 0) + 1) to fails }
 
-    /* --- things --- */
     fun thing(id: Int) = things.firstOrNull { it.id == id }
     fun update(id: Int, f: (Thing) -> Thing) {
         val i = things.indexOfFirst { it.id == id }
@@ -171,7 +161,6 @@ class AppState(private val prefs: android.content.SharedPreferences) {
         notices.show("Message archived", m.title, m.hue, Icons.Archive) { messages.add(i.coerceAtMost(messages.size), m) }
     }
 
-    /* --- settings --- */
     fun applyConfig(c: TintConfig) { config = c; saveConfig(c) }
     fun applyFollowSystem(v: Boolean) { followSystem = v; prefs.edit().putBoolean("followSystem", v).apply() }
 

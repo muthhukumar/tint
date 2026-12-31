@@ -42,8 +42,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/* ---------------- hold to confirm: the fill grows while the finger stays down ---------------- */
-
 @Composable
 fun HoldToConfirm(
     label: String,
@@ -100,8 +98,6 @@ fun HoldToConfirm(
         )
     }
 }
-
-/* ---------------- swipe a row left to act on it ---------------- */
 
 @Composable
 fun SwipeRow(

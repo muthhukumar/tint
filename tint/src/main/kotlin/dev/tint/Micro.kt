@@ -142,8 +142,6 @@ internal fun leadingNumber(text: String): Int? =
 
 private class RollDirection(var last: Int?, var up: Boolean = true)
 
-/* ---------------- lists that animate their changes ---------------- */
-
 /**
  * The order to draw an animated list in: [now] in its own order, with items that have just left
  * kept where they were in [shown], so they can shrink out in place instead of vanishing.

@@ -44,8 +44,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
-/* ---------------- steps: page dots (Stretch), multi-step header (Bar), accordion (Card) ---------------- */
-
 /**
  * Dots under a pager; the current one stretches into a short pill (picked: Stretch). Each dot is
  * a 32dp tap target that jumps to its page when [onSelect] is given.

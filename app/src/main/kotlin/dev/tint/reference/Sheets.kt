@@ -70,8 +70,6 @@ private val kinds: List<Pair<String, TintIcon>> = listOf(
     "List" to Icons.Bag, "Home" to Icons.Layers, "Notes" to Icons.Note,
 )
 
-/* ---------------- create (full-screen sheet) ---------------- */
-
 @Composable
 fun CreateSheet(state: AppState) {
     val c = Tint.colors
@@ -145,8 +143,6 @@ fun CreateSheet(state: AppState) {
     }
 }
 
-/* ---------------- pay (hold to confirm) ---------------- */
-
 private val currencies = listOf(SelectOption("EUR", "Euro", "€"), SelectOption("USD", "US dollar", "$"), SelectOption("GBP", "British pound", "£"), SelectOption("INR", "Indian rupee", "₹"))
 
 @Composable
@@ -194,8 +190,6 @@ fun PaySheet(state: AppState) {
     }
 }
 
-/* ---------------- lock (PIN) ---------------- */
-
 @Composable
 fun LockSheet(state: AppState) {
     var done by remember { mutableStateOf(false) }
@@ -213,8 +207,6 @@ fun LockSheet(state: AppState) {
         }
     }
 }
-
-/* ---------------- menu for a thing: opens from the card, row or ⋮ that was pressed ---------------- */
 
 @Composable
 fun ThingMenu(state: AppState) {
@@ -249,8 +241,6 @@ fun ThingMenu(state: AppState) {
         }
     }
 }
-
-/* ---------------- sign out (bottom dialog) ---------------- */
 
 @Composable
 fun SignOutDialog(state: AppState) {

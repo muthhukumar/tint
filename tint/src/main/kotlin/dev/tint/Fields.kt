@@ -68,8 +68,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-/* ---------------- fields: password with meter, code entry in a capsule, growing note, tags with suggestions ---------------- */
-
 /** The outlined frame of [OutlinedField], with the label sitting on the border. */
 @Composable
 private fun OutlinedFrame(

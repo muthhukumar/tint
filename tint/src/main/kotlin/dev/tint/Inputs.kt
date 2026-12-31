@@ -94,8 +94,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/* ---------------- outlined text field: label sits on the border ---------------- */
-
 @Composable
 fun OutlinedField(
     label: String,
@@ -158,8 +156,6 @@ fun OutlinedField(
         if (msg != null) Text(msg, style = Tint.type.caption, color = if (isError) c.error else c.ink2, modifier = Modifier.padding(start = 20.dp, top = 5.dp))
     }
 }
-
-/* ---------------- search header ---------------- */
 
 /**
  * How search sits in a page header (round 5, 24 December):
@@ -303,8 +299,6 @@ fun SearchHeader(
     }
 }
 
-/* ---------------- select: inline (the pick) or in a menu under the field ---------------- */
-
 data class SelectOption(val code: String, val name: String, val symbol: String)
 
 /** The closed select: the symbol, the label and the chosen name, with a chevron that turns when open. */
@@ -405,16 +399,12 @@ fun Radio(selected: Boolean) {
     }
 }
 
-/* ---------------- tabs as chips ---------------- */
-
 @Composable
 fun ChipTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         tabs.forEachIndexed { i, t -> Chip(t, i == selected, { onSelect(i) }) }
     }
 }
-
-/* ---------------- slider: thin track, white knob that grows while dragging ---------------- */
 
 @Composable
 fun ThinSlider(
@@ -475,8 +465,6 @@ fun ThinSlider(
     }
 }
 
-/* ---------------- stepper as a settings row ---------------- */
-
 @Composable
 fun StepperRow(
     title: String,
@@ -513,8 +501,6 @@ private fun StepButton(icon: TintIcon, desc: String, enabled: Boolean, onClick: 
         contentAlignment = Alignment.Center,
     ) { Icon(icon, size = 18.dp) }
 }
-
-/* ---------------- time picker: type it ---------------- */
 
 @Composable
 fun TimeInput(hour: Int, minute: Int, pm: Boolean, onChange: (h: Int, m: Int, pm: Boolean) -> Unit, modifier: Modifier = Modifier) {
@@ -571,8 +557,6 @@ fun TimeInput(hour: Int, minute: Int, pm: Boolean, onChange: (h: Int, m: Int, pm
         }
     }
 }
-
-/* ---------------- PIN pad: round keys, dots that fill ---------------- */
 
 @Composable
 fun PinPad(

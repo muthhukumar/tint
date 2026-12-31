@@ -49,8 +49,6 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/* ---------------- scenes (round 7, picked 25 December): a card that plays the work it is doing ---------------- */
-
 /** How far a scene rises as it comes and goes. */
 private val SceneRise = 10.dp
 
@@ -114,8 +112,6 @@ private fun Scene(e: AnimatedEntry<Any>, content: @Composable () -> Unit) {
         propagateMinConstraints = true,
     ) { content() }
 }
-
-/* ---------------- bytes moving ---------------- */
 
 /**
  * Turns "this many bytes so far" into what [TransferScene] draws. Make one per transfer and [report] to it
@@ -210,8 +206,6 @@ fun TransferScene(meter: TransferMeter, hue: Float, modifier: Modifier = Modifie
     }
 }
 
-/* ---------------- things being verified ---------------- */
-
 /** One thing being checked: what it is, what was found, and whether it passed (null: not checked yet). */
 @Immutable
 data class Check(val label: String, val value: String, val passed: Boolean? = null)
@@ -263,8 +257,6 @@ private fun CheckTile(check: Check, hue: Float) {
         Text(check.value, style = Tint.type.caption.copy(fontWeight = Tint.type.rowStrong.fontWeight), color = value)
     }
 }
-
-/* ---------------- a step that can't be measured, and a stop ---------------- */
 
 /** A step with nothing to count: the object itself, what is happening to it, and what to expect. No made-up progress. */
 @Composable

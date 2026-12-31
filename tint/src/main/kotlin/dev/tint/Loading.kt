@@ -57,8 +57,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* ---------------- loading: a short bar sliding along a track (picked 24 December), and the blur skeleton ---------------- */
-
 /**
  * The loading indicator: a short bar that slides along a rounded track. Give it a width; it is
  * 4dp tall. TalkBack reads it as "Loading" (an indeterminate progress bar).

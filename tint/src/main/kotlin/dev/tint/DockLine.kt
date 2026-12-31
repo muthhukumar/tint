@@ -44,8 +44,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-/* ---------------- the dock's line-up (round 7, 25 December): what is running queues in the dock ---------------- */
-
 enum class WorkState { Waiting, Working, Done, Failed }
 
 /**
